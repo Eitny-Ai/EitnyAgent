@@ -7,7 +7,7 @@ import { isPortAnswering } from "./daemon-launch-guard.js";
  * Wait for a stopped model server to really let go of its port.
  *
  * On Windows `taskkill /F` returns before the process has exited and
- * its listening socket is closed, and Atomic Core's unload of its own
+ * its listening socket is closed, and Eitny Core's unload of its own
  * llama-server can return the same way. A model switch then started the
  * next server on the same port at once, and it failed with "address
  * already in use" (ATO-304, ATO-278). The POSIX stop already waits for
@@ -81,7 +81,7 @@ export function noteReleaseTimeout(
   try {
     appendFileSync(
       logPath,
-      `\n[atomic-agent] stop: ${what} ${result.waitedMs}ms after the stop; carrying on\n`,
+      `\n[eitny-agent] stop: ${what} ${result.waitedMs}ms after the stop; carrying on\n`,
     );
   } catch {
     /* no note: the start below reports its own failure */

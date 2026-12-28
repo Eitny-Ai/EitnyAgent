@@ -2,7 +2,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { coreDaemonEnv } from "./core-env.js";
 
 /**
- * The environment Atomic Core gives the llama-server it installed, for the
+ * The environment Eitny Core gives the llama-server it installed, for the
  * one run the agent makes of that binary itself: `--list-devices`, read for
  * the device pick and the context fit before Core is asked to load.
  *
@@ -111,7 +111,7 @@ export function coreBackendSpawn(
   const base = opts.baseEnv ?? process.env;
   const env = coreDaemonEnv(base);
   // Core reports to nobody from a device listing; the flag is for its daemon.
-  delete env.ATOMIC_CORE_TELEMETRY;
+  delete env.EITNY_CORE_TELEMETRY;
   const exeDir = exeDirOf(binPath);
   const cuda = coreCudaPaths(opts.probe ?? nodeCudaProbe(platform, base));
   switch (platform) {

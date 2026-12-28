@@ -16,7 +16,7 @@ import { formatUsageReportText } from "../session/usage-report-format.js";
  * Read-only. Precedent: `ccusage daily`, Claude Code `/usage`, OpenCode
  * `stats --days --tools --models --project`.
  */
-const HELP = usageHelp("atomic-agent usage");
+const HELP = usageHelp("eitny-agent usage");
 
 export interface UsageCommandDeps {
   write?: (text: string) => void;

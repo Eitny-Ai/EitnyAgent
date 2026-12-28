@@ -11,7 +11,7 @@ import {
  * Like OpenCode's `pair --remote` (MIT), which prints its REMOTE_WARNING
  * before it opens anything: the warning comes first, then a Cloudflare
  * quick tunnel (no account, a random trycloudflare.com address) in front
- * of serve. cloudflared has to be on PATH; atomic-agent never downloads it.
+ * of serve. cloudflared has to be on PATH; eitny-agent never downloads it.
  *
  * Unlike `atag serve --tunnel` (webhooks only, its own gateway), this
  * tunnel reaches the whole API, because the panel needs chat and

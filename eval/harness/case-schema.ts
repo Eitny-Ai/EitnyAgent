@@ -3,7 +3,7 @@
  *
  * A case is a self-contained scenario:
  * - `setup` materialises files / state into the per-case temp workspace.
- * - `prompt` is the user message handed to `atomic-agent run`.
+ * - `prompt` is the user message handed to `eitny-agent run`.
  * - `expectations` are machine-checkable predicates over the outcome:
  *     - text predicates on the assistant reply
  *     - filesystem predicates on the workspace
@@ -75,7 +75,7 @@ export type CapabilityAxis =
 export interface EvalSetupContext {
   /** Per-case temp working directory; passed to the agent as --cwd. */
   workingDir: string;
-  /** Per-case temp state directory; receives ATOMIC_AGENT_STATE_DIR. */
+  /** Per-case temp state directory; receives EITNY_AGENT_STATE_DIR. */
   stateDir: string;
   /** URL of the eval-local mock HTTP server, if started. */
   mockHttpUrl: string | null;

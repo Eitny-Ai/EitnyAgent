@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { parseRunArgs } from "./run-agent.js";
 
-/** ATO-586: `atomic-agent run --incognito`. */
+/** ATO-586: `eitny-agent run --incognito`. */
 describe("run --incognito", () => {
   it("is off unless asked for", () => {
     expect(parseRunArgs([])).toMatchObject({ incognito: false });

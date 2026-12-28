@@ -30,7 +30,7 @@ const TOKENS: OAuthTokens = {
   expiresAt: 1_900_000_000_000,
 };
 
-describe("atomic-agent login chatgpt --json (ATO-2510)", () => {
+describe("eitny-agent login chatgpt --json (ATO-2510)", () => {
   let dir: string;
   let store: FileTokenStore;
   let out: string;

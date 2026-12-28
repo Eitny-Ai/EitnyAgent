@@ -3,7 +3,7 @@ import { CoreRequestError, type CoreControlClient } from "./core-client.js";
 import { submitUnlessAborted } from "./core-image.js";
 
 /**
- * Video generation through Atomic Core's video jobs (`src/server/control/routes/diffusion-video.ts`
+ * Video generation through Eitny Core's video jobs (`src/server/control/routes/diffusion-video.ts`
  * in atomic-chat-core; the same at v0.16.0, v0.18.6, v0.24.10 and v0.24.16):
  *
  * - `POST /atomic/v1/diffusion/video/jobs` takes a `VideoGenerateRequest`
@@ -115,11 +115,11 @@ export function describeCoreVideoError(code: string | undefined, message: string
   const why = message.replace(/\.$/, "");
   switch (code) {
     case "JOB_BUSY":
-      return "Atomic Core is already running 4 cloud generations. Wait for one to finish and try again.";
+      return "Eitny Core is already running 4 cloud generations. Wait for one to finish and try again.";
     case "QUEUE_FULL":
-      return "Atomic Core's generation queue is full. Try again in a moment.";
+      return "Eitny Core's generation queue is full. Try again in a moment.";
     case "REMOTE_NOT_CONFIGURED":
-      return "The cloud video provider is not set up in Atomic Core. Check that an OpenRouter key is configured.";
+      return "The cloud video provider is not set up in Eitny Core. Check that an OpenRouter key is configured.";
     case "REMOTE_AUTH_FAILED":
       return "OpenRouter refused the API key. Check the key in your provider settings.";
     case "REMOTE_QUOTA":
@@ -137,7 +137,7 @@ export function describeCoreVideoError(code: string | undefined, message: string
     case "REMOTE_UNAVAILABLE":
       return `The cloud video provider is unavailable right now (${why}). Try again later.`;
     case "INVALID_REQUEST":
-      return `Atomic Core rejected the video request (${why}).`;
+      return `Eitny Core rejected the video request (${why}).`;
     default:
       return `Video generation failed: ${why}.`;
   }
@@ -189,7 +189,7 @@ export async function runCoreVideoJob(client: CoreControlClient, request: CoreVi
   let jobId: string;
   try {
     const answer = await submitUnlessAborted(client, "/diffusion/video/jobs", request, opts.signal);
-    if (typeof answer.jobId !== "string" || answer.jobId.length === 0) throw new CoreVideoError("Atomic Core did not return a video job id.", "BAD_ANSWER");
+    if (typeof answer.jobId !== "string" || answer.jobId.length === 0) throw new CoreVideoError("Eitny Core did not return a video job id.", "BAD_ANSWER");
     jobId = answer.jobId;
   } catch (err) { throw toVideoError(err); }
 
@@ -206,7 +206,7 @@ export async function runCoreVideoJob(client: CoreControlClient, request: CoreVi
       opts.signal?.throwIfAborted();
       if (Date.now() > deadline) {
         await cancel();
-        throw new CoreVideoError(`The video was not ready after ${Math.round(timeoutMs / 60_000)} minutes, so Atomic Agent stopped waiting. OpenRouter may still finish and bill it.`, "TIMEOUT");
+        throw new CoreVideoError(`The video was not ready after ${Math.round(timeoutMs / 60_000)} minutes, so Eitny Agent stopped waiting. OpenRouter may still finish and bill it.`, "TIMEOUT");
       }
       let job: CoreVideoJob | null;
       try {
@@ -217,12 +217,12 @@ export async function runCoreVideoJob(client: CoreControlClient, request: CoreVi
         // A dropped poll is not a failed job; give up only when Core stays unreachable.
         if (++misses >= 5) {
           await cancel();
-          throw new CoreVideoError("Atomic Core stopped answering while the video was being made.", "CORE_UNREACHABLE", { cause: err });
+          throw new CoreVideoError("Eitny Core stopped answering while the video was being made.", "CORE_UNREACHABLE", { cause: err });
         }
         await delay(pollMs, undefined, sig);
         continue;
       }
-      if (!job) throw new CoreVideoError("Atomic Core lost track of the video job.", "JOB_NOT_FOUND");
+      if (!job) throw new CoreVideoError("Eitny Core lost track of the video job.", "JOB_NOT_FOUND");
       if (job.progress) opts.onProgress?.(job.progress);
       if (TERMINAL.has(job.state)) {
         if (job.state === "completed") {

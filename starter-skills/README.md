@@ -1,21 +1,21 @@
 # Starter skills
 
 These folders are **installed automatically** into your global skills directory
-(`<stateDir>/skills/<name>/`, default `<stateDir>` = `~/.atomic-agent`) on every
+(`<stateDir>/skills/<name>/`, default `<stateDir>` = `~/.eitny-agent`) on every
 agent runtime boot. Existing directories with the same name are **replaced** by
 the bundled copy so upgrades refresh starter `SKILL.md` files.
 
-Override the source tree with `ATOMIC_AGENT_STARTER_SKILLS_DIR` pointing at a
+Override the source tree with `EITNY_AGENT_STARTER_SKILLS_DIR` pointing at a
 directory that contains the same layout (e.g. `skill-creator/SKILL.md`).
 
 Do not reuse a **built-in starter skill name** for unrelated custom work under
 the global skills dir — it will be replaced on the next boot. Use a distinct
-`name` or a project-local `.atomic-agent/skills/` tree instead.
+`name` or a project-local `.eitny-agent/skills/` tree instead.
 
 ## Skill Lab tasks (`evals/`)
 
 Some starters ship an `evals/` folder: a `tasks.yaml` with fixtures and check
-scripts for `atomic-agent skill eval <name>` (with the skill vs without it).
+scripts for `eitny-agent skill eval <name>` (with the skill vs without it).
 The seeder does **not** copy `evals/` into the global skills dir, so the model
 never sees the expected answers; `skill eval` reads them from this tree. See
 `src/skills/eval/README.md`. Only these packaged tasks run without `--tasks`;
@@ -37,7 +37,7 @@ an installed skill's own tasks file has to be named with `--tasks`.
 | `obsidian/` | Read / search / write notes in an Obsidian vault | `OBSIDIAN_VAULT_PATH` env var (default `~/Documents/Obsidian Vault`) |
 | `apple-notes/` | Manage Apple Notes via the `memo` CLI | macOS + `brew install antoniorodr/memo/memo` + Automation permission |
 | `apple-reminders/` | Manage Apple Reminders via the `remindctl` CLI | macOS + `brew install steipete/tap/remindctl` + Reminders permission |
-| `notion/` | Notion REST API (pages, databases, blocks) | `NOTION_API_KEY` in `~/.atomic-agent/.env` + page sharing |
+| `notion/` | Notion REST API (pages, databases, blocks) | `NOTION_API_KEY` in `~/.eitny-agent/.env` + page sharing |
 | `gog-workspace/` | Google Workspace access through the `gog` CLI | `gog` installed + OAuth client JSON added with `gog auth credentials` / `gog auth add` |
 | `pdf/` | Merge / split / extract / render / OCR PDFs | `brew install qpdf poppler` (`ocrmypdf` for OCR) |
 | `xlsx/` | Create / edit Excel workbooks (reads via `os.fs.read_document`) | `python3` + `openpyxl` |
@@ -55,7 +55,7 @@ an installed skill's own tasks file has to be named with `--tasks`.
 | `pr-autofix/` | Fix a PR's failing CI, merge conflict and team review comments: read them (`github.pr.checks`), fix in a worktree of the PR branch (conflicts by merging the base), push to that branch only (`github.pr.autofix`), then reply to each addressed review comment in its thread (`github.pr.review.reply`, a draft the user approves); opt-in per PR, at most 3 attempts, every push asks; optional built-in background watch (`github.pr.autofix` `watch`) | GitHub connected in Integrations, Remote sync on |
 | `pre-push-check/` | Before pushing code the agent wrote, asks three questions about it (what changed, what could break, how to check); `/skill disable pre-push-check` turns it off | none |
 | `release-check/` | Only on an explicit "prepare a release" request: clean build from a fresh checkout, package contents, metadata, stubs and secrets, edge cases, verdict tied to one commit hash; never sends code to another provider without asking | none |
-| `traffic-analytics/` | "Why did traffic drop" and other reports from your own GA4, Search Console and PostHog; never invents numbers | Your own Google service account key and/or PostHog personal API key in `~/.atomic-agent/traffic-analytics.json` |
+| `traffic-analytics/` | "Why did traffic drop" and other reports from your own GA4, Search Console and PostHog; never invents numbers | Your own Google service account key and/or PostHog personal API key in `~/.eitny-agent/traffic-analytics.json` |
 | `lead-research/` | Companies and business contacts from open sources (websites, GitHub, Apify with your key), one source per row; GDPR-safe, never scrapes LinkedIn or X | none (Apify only with your own key) |
 | `email-drafts/` | Outreach and follow-up emails as drafts only (Gmail via `gog`, or local files for Atomic Mail); never sends | `gog` signed in for Gmail drafts |
 | `landing-cro-review/` | Landing page review from a browser screenshot against a conversion checklist | a vision-capable model for the screenshot part |

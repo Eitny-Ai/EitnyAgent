@@ -88,7 +88,7 @@ export async function runLaunchConfig(
   // The token the setting points at must exist before the CLI first reads it.
   const lasting = (deps.lastingToken ?? lastingToken)(deps.stateDir);
   if ("error" in lasting) {
-    deps.writeErr(`launch: could not save the key for ${integration.displayName} in the Atomic Agent folder; nothing was changed.\n`);
+    deps.writeErr(`launch: could not save the key for ${integration.displayName} in the Eitny Agent folder; nothing was changed.\n`);
     return 1;
   }
   const applied = applyLaunchConfig(deps.stateDir, integration.id, spec, fs);

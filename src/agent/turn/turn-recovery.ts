@@ -4,7 +4,7 @@ import { findOfflineNetworkError, offlineTurnSentence } from "../../llm/offline-
 import type { AgentLoopDependencies, LocalEngineVerdict, RunTurnOptions } from "../agent-contract.js";
 import type { SessionState } from "../../session/session-state.js";
 import type { ToolCallTransport } from "../../llm/provider/completion-types.js";
-import { AtomicChatNotRunningError, CancelledError, LlamaServerError, LlmFailure, LocalEngineDownError, LocalPortTakenError, TransportError, classifyFailure, isRequestSizeRejection } from "../../llm/index.js";
+import { EitnyChatNotRunningError, CancelledError, LlamaServerError, LlmFailure, LocalEngineDownError, LocalPortTakenError, TransportError, classifyFailure, isRequestSizeRejection } from "../../llm/index.js";
 import type { LlmFailureCategory, TruncationDetail } from "../../llm/index.js";
 import { readFailingLink } from "../../llm/fallback/failed-attempts.js";
 import { describeFailedLinks } from "../../llm/fallback/failed-links.js";
@@ -652,7 +652,7 @@ export function recoverTurnStep(
   // below, unchanged; so does every other link, an external server
   // included, because the runtime answers `unknown` for them.
   //
-  // The Atomic Chat app's server (`atomic_chat_app`, ATO-1278) is judged
+  // The EitnyChat app's server (`eitny_chat_app`, ATO-1278) is judged
   // the same way with less to read: nothing here starts that app, so a
   // connection it refuses outright (`ECONNREFUSED`, not a reset, a timeout
   // or an HTTP error) for a short start grace means it is not open. The
@@ -692,19 +692,19 @@ export function recoverTurnStep(
     } else {
       turn.lockNoProcessSinceWaitedMs = null;
     }
-    const atomicChatRefused =
-      engineState === "atomic_chat_app" && readErrnoCode(err) === "ECONNREFUSED";
-    localEngineGone = engineState === "dead" || atomicChatRefused;
+    const eitnyChatRefused =
+      engineState === "eitny_chat_app" && readErrnoCode(err) === "ECONNREFUSED";
+    localEngineGone = engineState === "dead" || eitnyChatRefused;
     const graceSpent =
       !providerWaitCfg.enabled ||
       turn.outageWaitedMs >=
         Math.min(
-          atomicChatRefused ? ATOMIC_CHAT_START_GRACE_MS : LOCAL_ENGINE_RESTART_GRACE_MS,
+          eitnyChatRefused ? EITNY_CHAT_START_GRACE_MS : LOCAL_ENGINE_RESTART_GRACE_MS,
           providerWaitCfg.maxWaitMs,
         );
-    if (atomicChatRefused && graceSpent) {
+    if (eitnyChatRefused && graceSpent) {
       localEngineDown = true;
-      deps.logger?.warn("Atomic Chat is not running; ending the turn instead of waiting", {
+      deps.logger?.warn("EitnyChat is not running; ending the turn instead of waiting", {
         sessionId: state.id,
         stepIndex: i,
         waitedMs: turn.outageWaitedMs,
@@ -712,7 +712,7 @@ export function recoverTurnStep(
         causeCode: "ECONNREFUSED",
         ...(failingLink !== undefined ? { providerId: failingLink } : {}),
       });
-      runError = new AtomicChatNotRunningError(failingLink ?? "atomic-chat", err);
+      runError = new EitnyChatNotRunningError(failingLink ?? "eitny-chat", err);
     } else if (localEngineGone && graceSpent) {
       localEngineDown = true;
       const causeCode = readErrnoCode(err);
@@ -818,7 +818,7 @@ export function recoverTurnStep(
   // The managed local model's address refused the key while our engine's
   // process is certainly not there (no pid recorded, or a dead one, and
   // nothing starting): the server that answered is another program on the
-  // port, a second Core or Atomic Chat's own (ATO-1277). "Refused the
+  // port, a second Core or EitnyChat's own (ATO-1277). "Refused the
   // agent's key, restart the model" sent people to restart a model that
   // was not running. Judged by the same engine reading as the refusal
   // above, so only the built-in managed link qualifies; a live or unknown
@@ -1142,11 +1142,11 @@ const LOCAL_ENGINE_GONE_RETRY_MS = 2_000;
  */
 export const LOCAL_ENGINE_NO_PROCESS_CEILING_MS = 90_000;
 /**
- * How long a turn keeps retrying the Atomic Chat app's server while it
- * refuses connections before it ends with `AtomicChatNotRunningError`
+ * How long a turn keeps retrying the EitnyChat app's server while it
+ * refuses connections before it ends with `EitnyChatNotRunningError`
  * (ATO-1278): two quick retries, for an app that is still starting.
  */
-export const ATOMIC_CHAT_START_GRACE_MS = 4_000;
+export const EITNY_CHAT_START_GRACE_MS = 4_000;
 
 /** First backoff after the provider stops answering. */
 const PROVIDER_WAIT_BASE_MS = 2_000;

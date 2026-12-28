@@ -131,7 +131,7 @@ export async function fetchLatestRelease(opts?: {
   }
   const url = `https://api.github.com/repos/${repo}/releases?per_page=${RELEASES_PER_PAGE}`;
   const headers: Record<string, string> = {
-    "User-Agent": "atomic-agent/local-llm-backend",
+    "User-Agent": "eitny-agent/local-llm-backend",
     Accept: "application/vnd.github+json",
   };
   const token = (process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "").trim();
@@ -250,9 +250,9 @@ export async function checkForBackendUpdate(dataDir: string, engine?: ManagedEng
   latestTag: string | null;
   currentTag: string | null;
 }> {
-  if (engine === "atomic-core") {
+  if (engine === "eitny-core") {
     const core = await checkCoreUpdate(dataDir);
-    return { updateAvailable: core.updateAvailable || !isCoreBackendInstalled(dataDir), latestTag: core.requiresAgentUpdate ? `Atomic Core ${core.compatibleVersion}; ${core.latestVersion} needs a newer Agent build` : `Atomic Core ${core.compatibleVersion}`, currentTag: core.currentVersion ? `Atomic Core ${core.currentVersion}` : null };
+    return { updateAvailable: core.updateAvailable || !isCoreBackendInstalled(dataDir), latestTag: core.requiresAgentUpdate ? `Eitny Core ${core.compatibleVersion}; ${core.latestVersion} needs a newer Agent build` : `Eitny Core ${core.compatibleVersion}`, currentTag: core.currentVersion ? `Eitny Core ${core.currentVersion}` : null };
   }
   const current = readBackendVersion(dataDir);
   const { assetName: target, release } = await resolveInstallTarget(false);
@@ -366,7 +366,7 @@ function isNewerRelease(
 }
 
 export function isBackendDownloaded(dataDir: string, engine?: ManagedEngine): boolean {
-  if (engine === "atomic-core") return isCoreBackendInstalled(dataDir);
+  if (engine === "eitny-core") return isCoreBackendInstalled(dataDir);
   try {
     const { binaryName } = resolvePlatformAsset();
     return existsSync(resolveServerBinPath(dataDir, binaryName));
@@ -391,10 +391,10 @@ export async function downloadBackend(
 ): Promise<{
   ok: true;
   tag: string;
-  /** Atomic Core only: false when the new version was installed beside a Core still serving models. */
+  /** Eitny Core only: false when the new version was installed beside a Core still serving models. */
   activated?: boolean;
 }> {
-  if (opts?.engine === "atomic-core") return installCoreBackend(dataDir, opts);
+  if (opts?.engine === "eitny-core") return installCoreBackend(dataDir, opts);
   const { binaryName } = resolveDownloadAsset();
   // Always hit GitHub for an actual install so we don't grab a stale
   // tag from the snapshot cache.
@@ -495,7 +495,7 @@ async function stageAsset(
   const archivePath = join(stagingDir, asset.name);
   await downloadFile(asset.browser_download_url, archivePath, {
     ...opts,
-    userAgent: "atomic-agent/local-llm-backend-download",
+    userAgent: "eitny-agent/local-llm-backend-download",
   });
   await extractBackendArchive(archivePath, stagingDir, binaryName);
 }

@@ -249,7 +249,7 @@ export function selectPromptLlmMeta(state: TuiState): PromptLlmMeta {
     return {
       model: state.localModelsPanel.activeModelId ?? state.llmHealth.model,
       // No engine control on the managed-local route (snapshots hide it); if one is drawn it names no engine.
-      provider: state.localModelsPanel.backend.atomicCoreChoice === true ? LOCAL_SEAT_LABEL : null,
+      provider: state.localModelsPanel.backend.eitnyCoreChoice === true ? LOCAL_SEAT_LABEL : null,
     };
   }
   return {

@@ -143,7 +143,7 @@ import { formatMonitorWakeLine } from "./monitor-wake-line.js";
 import { StarterAutostart } from "./onboarding/starter-autostart-controller.js";
 
 const DEBUG_BUNDLE_TRACE_LIMIT = 10;
-const DEBUG_BUNDLE_DIR_NAME = "atomic-agent-debug";
+const DEBUG_BUNDLE_DIR_NAME = "eitny-agent-debug";
 
 /**
  * A line `notify` puts in the transcript, plus — for the ones that are
@@ -191,7 +191,7 @@ export interface ChatOrchestratorOptions {
    * Facts source for the pre-turn local-model gate. Injectable so tests
    * stay hermetic — the default reads live config + disk, and a test
    * that never passes this would silently depend on the developer's own
-   * `~/.atomic-agent` state.
+   * `~/.eitny-agent` state.
    */
   readGateFacts?: () => LocalTurnGateFacts;
   /**
@@ -458,10 +458,10 @@ export class ChatOrchestrator {
         this.currentController !== null ||
         this.detachedTurns.size > 0 ||
         (this.runtime.turnController?.busySessionIds?.().length ?? 0) > 0,
-      // Atomic Core could not be installed or started: fixed words only
+      // Eitny Core could not be installed or started: fixed words only
       // (stage, reason code), never the message, which may hold a path.
       onLocalEngineFailed: (failure) => {
-        runtime.reportLocalEngineFailed?.({ engine: "atomic-core", stage: failure.stage, reasonCode: failure.reasonCode });
+        runtime.reportLocalEngineFailed?.({ engine: "eitny-core", stage: failure.stage, reasonCode: failure.reasonCode });
       },
       // ATO-4754: the desktop's model download events, sent from the TUI.
       onModelDownloadEvent: (event) => runtime.reportProductEvent?.(event),
@@ -728,7 +728,7 @@ export class ChatOrchestrator {
    */
   private composerRoutePending = false;
 
-  async chooseComposerEngine(engine: "atomic-core" | "llama-server", leg?: "orchestrator" | "worker"): Promise<void> {
+  async chooseComposerEngine(engine: "eitny-core" | "llama-server", leg?: "orchestrator" | "worker"): Promise<void> {
     if (this.currentController || this.detachedTurns.size > 0 || this.runtime.turnController?.busySessionIds?.().length || this.composerRoutePending) {
       this.bus.emit({ type: "composer_notice", text: "Wait for the current work or model change to finish." });
       return;
@@ -2351,7 +2351,7 @@ export class ChatOrchestrator {
 
   /**
    * Dump a zipped snapshot of the TUI state plus NDJSON traces for the
-   * most recent sessions into `~/Documents/atomic-agent-debug/`. The
+   * most recent sessions into `~/Documents/eitny-agent-debug/`. The
    * heavy work (readFile + zip compression) is off-thread via
    * `Promise`, but we stash the snapshot synchronously so the archive
    * reflects the exact UI state at the moment `/dump` was submitted.

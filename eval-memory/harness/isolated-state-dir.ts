@@ -17,7 +17,7 @@
  *  4. Optionally `rm -rf` the directory after the callback returns.
  *
  * The directory layout matches what the agent expects to find under
- * `ATOMIC_AGENT_STATE_DIR` so `multi-turn-driver.ts` can be invoked
+ * `EITNY_AGENT_STATE_DIR` so `multi-turn-driver.ts` can be invoked
  * unchanged.
  */
 
@@ -54,7 +54,7 @@ export interface IsolatedStateDirOptions {
 }
 
 export interface IsolatedStateDirHandle {
-  /** Absolute path to the temp directory (set into ATOMIC_AGENT_STATE_DIR). */
+  /** Absolute path to the temp directory (set into EITNY_AGENT_STATE_DIR). */
   stateDir: string;
   /**
    * Best-effort cleanup. Idempotent. Always safe to call from

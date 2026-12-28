@@ -1,5 +1,5 @@
 /**
- * Drive `atomic-agent run` through N consecutive user turns and
+ * Drive `eitny-agent run` through N consecutive user turns and
  * read the resulting trace file to extract per-turn metrics.
  *
  * Why we go through the CLI rather than constructing `AgentRuntime`
@@ -47,7 +47,7 @@ const SRC_CLI = resolve(REPO_ROOT, "src", "cli", "index.ts");
 export interface MultiTurnOptions {
   /** Absolute path to the working directory for `--cwd`. Often a temp dir. */
   workingDir: string;
-  /** Absolute path to `<stateDir>` (sets `ATOMIC_AGENT_STATE_DIR`). */
+  /** Absolute path to `<stateDir>` (sets `EITNY_AGENT_STATE_DIR`). */
   stateDir: string;
   /** User prompts, in order. One per turn. */
   prompts: readonly string[];
@@ -203,7 +203,7 @@ export async function driveMultiTurn(opts: MultiTurnOptions): Promise<MultiTurnR
       env: {
         ...process.env,
         ...(opts.env ?? {}),
-        ATOMIC_AGENT_STATE_DIR: opts.stateDir,
+        EITNY_AGENT_STATE_DIR: opts.stateDir,
         FORCE_COLOR: "0",
         NO_COLOR: "1",
       },
@@ -221,7 +221,7 @@ export async function driveMultiTurn(opts: MultiTurnOptions): Promise<MultiTurnR
     // overwritten). Surfaced via `MultiTurnResult.stderrAll` for
     // postmortem.
     let resolverOverwriteCount = 0;
-    const driverDebug = process.env.ATOMIC_AGENT_DRIVER_DEBUG === "1";
+    const driverDebug = process.env.EITNY_AGENT_DRIVER_DEBUG === "1";
     const debugLog = (msg: string) => {
       if (driverDebug) process.stderr.write(`[driver] ${msg}\n`);
     };

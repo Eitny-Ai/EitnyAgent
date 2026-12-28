@@ -5,7 +5,7 @@ Owner: repository maintainers
 
 ## Environment
 
-Use Node >=25.7 (the package/Volta floor supports ESM Node SEA) and `npm ci` with the lockfile. Unit tests set an isolated ATOMIC_AGENT_STATE_DIR; never use personal state for fixtures. Root and local AGENTS.md govern contributor work; read the affected areas explicitly even if your client does not discover them automatically.
+Use Node >=25.7 (the package/Volta floor supports ESM Node SEA) and `npm ci` with the lockfile. Unit tests set an isolated EITNY_AGENT_STATE_DIR; never use personal state for fixtures. Root and local AGENTS.md govern contributor work; read the affected areas explicitly even if your client does not discover them automatically.
 
 ## Check surfaces
 

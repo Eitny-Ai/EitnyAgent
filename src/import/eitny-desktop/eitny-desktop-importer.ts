@@ -27,8 +27,8 @@ import {
 } from "../../session/turn-archive.js";
 
 /**
- * The databases of an Atomic Agent state dir this importer reads. The
- * desktop app kept them in its own state dir (`~/.atomic-agent-desktop`)
+ * The databases of an Eitny Agent state dir this importer reads. The
+ * desktop app kept them in its own state dir (`~/.eitny-agent-desktop`)
  * before it moved onto the terminal agent's (ATO-416); the desktop
  * itself moves the plain files (config, `.env`, skills, traces, models).
  */
@@ -52,19 +52,19 @@ export const ATOMIC_DESKTOP_NOT_IMPORTED = [
   "note embeddings",
 ] as const;
 
-export interface AtomicDesktopImportCounts {
+export interface EitnyDesktopImportCounts {
   imported: number;
   skipped: number;
 }
 
-export interface AtomicDesktopImportResult {
+export interface EitnyDesktopImportResult {
   /** `false` when any part failed or the source could not be used. */
   ok: boolean;
-  sessions: AtomicDesktopImportCounts;
-  tasks: AtomicDesktopImportCounts;
+  sessions: EitnyDesktopImportCounts;
+  tasks: EitnyDesktopImportCounts;
   /** Counted per source note; a note too long for the cap lands as several. */
-  notes: AtomicDesktopImportCounts;
-  profileFacts: AtomicDesktopImportCounts;
+  notes: EitnyDesktopImportCounts;
+  profileFacts: EitnyDesktopImportCounts;
   /** Things the operator should know that did not stop the import. */
   warnings: string[];
   /** Why a part (or the whole import) failed; empty when `ok`. */
@@ -72,26 +72,26 @@ export interface AtomicDesktopImportResult {
 }
 
 /** The target state dir's stores, open on its databases. */
-export interface AtomicDesktopImportTargets {
+export interface EitnyDesktopImportTargets {
   sessionStore: SessionStore;
   taskStore: TaskStore;
   memoryStore: MemoryStore;
   profileStore: ProfileStore;
 }
 
-export interface ImportAtomicDesktopOptions {
+export interface ImportEitnyDesktopOptions {
   /** The old desktop state dir. Only read, never written. */
   sourceDir: string;
   /** The state dir the target stores live in; refused when it is the source. */
   targetStateDir: string;
-  targets: AtomicDesktopImportTargets;
+  targets: EitnyDesktopImportTargets;
   /** Where the private snapshots are made (default the OS temp dir). */
   scratchParent?: string;
   /** Rows per write transaction (default 200), so no lock is held for long. */
   batchSize?: number;
   /**
-   * Which databases to merge (default all three). The "Atomic Agent"
-   * import source (atomic-agent-importer.ts) leaves tasks out unless the
+   * Which databases to merge (default all three). The "Eitny Agent"
+   * import source (eitny-agent-importer.ts) leaves tasks out unless the
    * person asks for their scheduled jobs.
    */
   parts?: { sessions?: boolean; tasks?: boolean; memory?: boolean };
@@ -107,7 +107,7 @@ const DEFAULT_BATCH_SIZE = 200;
  * Why `sourceDir` cannot be merged into `targetStateDir`, or `null` when
  * it can: it must be an existing directory other than the target.
  */
-export function checkAtomicDesktopSource(
+export function checkEitnyDesktopSource(
   sourceDir: string,
   targetStateDir: string,
 ): string | null {
@@ -141,10 +141,10 @@ export function checkAtomicDesktopSource(
  * open elsewhere. The parts run independently: one that fails is
  * reported in `errors` and the others still import.
  */
-export async function importAtomicDesktop(
-  options: ImportAtomicDesktopOptions,
-): Promise<AtomicDesktopImportResult> {
-  const result: AtomicDesktopImportResult = {
+export async function importEitnyDesktop(
+  options: ImportEitnyDesktopOptions,
+): Promise<EitnyDesktopImportResult> {
+  const result: EitnyDesktopImportResult = {
     ok: false,
     sessions: { imported: 0, skipped: 0 },
     tasks: { imported: 0, skipped: 0 },
@@ -153,7 +153,7 @@ export async function importAtomicDesktop(
     warnings: [],
     errors: [],
   };
-  const problem = checkAtomicDesktopSource(
+  const problem = checkEitnyDesktopSource(
     options.sourceDir,
     options.targetStateDir,
   );
@@ -172,7 +172,7 @@ export async function importAtomicDesktop(
   const dryRun = options.dryRun === true;
   const onItem = options.onItem ?? (() => {});
   const scratch = mkdtempSync(
-    join(options.scratchParent ?? tmpdir(), "atomic-desktop-import-"),
+    join(options.scratchParent ?? tmpdir(), "eitny-desktop-import-"),
   );
 
   const part = async (
@@ -236,7 +236,7 @@ interface SessionRow {
 function importSessions(
   snapshotFile: string,
   store: SessionStore,
-  result: AtomicDesktopImportResult,
+  result: EitnyDesktopImportResult,
   batchSize: number,
   dryRun = false,
   onItem: (part: "sessions", id: string, imported: boolean) => void = () => {},
@@ -322,7 +322,7 @@ function importSessions(
 function importTasks(
   snapshotFile: string,
   store: TaskStore,
-  result: AtomicDesktopImportResult,
+  result: EitnyDesktopImportResult,
   batchSize: number,
   dryRun = false,
   onItem: (part: "tasks", id: string, imported: boolean) => void = () => {},
@@ -359,8 +359,8 @@ interface NoteRow {
 
 function importMemory(
   snapshotFile: string,
-  targets: AtomicDesktopImportTargets,
-  result: AtomicDesktopImportResult,
+  targets: EitnyDesktopImportTargets,
+  result: EitnyDesktopImportResult,
   dryRun = false,
 ): void {
   // Opening the store migrates the private copy to this binary's schema,
@@ -402,7 +402,7 @@ function importMemory(
 function importNotes(
   notes: readonly NoteRow[],
   store: MemoryStore,
-  result: AtomicDesktopImportResult,
+  result: EitnyDesktopImportResult,
   dryRun = false,
 ): void {
   const counts = result.notes;
@@ -471,7 +471,7 @@ function importNotes(
 function importProfileFacts(
   facts: readonly ProfileFact[],
   store: ProfileStore,
-  result: AtomicDesktopImportResult,
+  result: EitnyDesktopImportResult,
   dryRun = false,
 ): void {
   const counts = result.profileFacts;

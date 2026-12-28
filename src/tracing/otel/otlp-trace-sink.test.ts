@@ -10,7 +10,7 @@ const settings = {
   tracesUrl: "http://localhost:4318/v1/traces",
   headers: { "x-api-key": "k" },
   captureContent: false,
-  serviceName: "atomic-agent",
+  serviceName: "eitny-agent",
   resourceAttributes: { "deployment.environment": "test" },
 };
 
@@ -52,13 +52,13 @@ describe("createOtlpTraceSink", () => {
       rs.resource.attributes.map((a) => [a.key, (a.value as { stringValue: string }).stringValue]),
     );
     expect(resource).toMatchObject({
-      "service.name": "atomic-agent",
+      "service.name": "eitny-agent",
       "service.version": "9.9.9",
       "deployment.environment": "test",
     });
     expect(rs.scopeSpans[0]!.spans.map((s) => s.name)).toEqual([
       "chat m",
-      "invoke_agent atomic-agent",
+      "invoke_agent eitny-agent",
     ]);
     expect(JSON.stringify(bodies)).not.toContain("hello");
   });
@@ -73,7 +73,7 @@ describe("createOtlpTraceSink", () => {
     otlp.sink(turn("s2")[0]!);
     await otlp.shutdown();
     const spans = bodies.flatMap((b) => b.resourceSpans[0]!.scopeSpans[0]!.spans);
-    expect(spans.map((s) => s.name)).toEqual(["invoke_agent atomic-agent"]);
+    expect(spans.map((s) => s.name)).toEqual(["invoke_agent eitny-agent"]);
     // After shutdown the sink ignores events.
     for (const e of turn("s3")) otlp.sink(e);
     await otlp.flush();

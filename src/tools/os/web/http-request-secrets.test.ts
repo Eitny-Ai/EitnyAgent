@@ -6,7 +6,7 @@ import type {
   CommandOptions,
   CommandResult,
 } from "../../../sandbox/command-runner.js";
-import type { AtomicAgentConfig, HttpApprovalMode } from "../../../config/index.js";
+import type { EitnyAgentConfig, HttpApprovalMode } from "../../../config/index.js";
 import type { ToolContext } from "../../tool-registry.js";
 import { buildOsHttpRequestTool } from "./http-request.js";
 import type { HostLookup } from "./web-fetch-ssrf-guard.js";
@@ -50,7 +50,7 @@ function okCurl() {
   });
 }
 
-function httpConfig(approvalMode: HttpApprovalMode): Pick<AtomicAgentConfig, "http"> {
+function httpConfig(approvalMode: HttpApprovalMode): Pick<EitnyAgentConfig, "http"> {
   return {
     http: {
       enabled: true,

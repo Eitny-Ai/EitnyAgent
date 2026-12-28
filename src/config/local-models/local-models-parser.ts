@@ -54,12 +54,12 @@ const UNCHOSEN_PARALLEL = 2;
 /** First version where `parallel` means "let the machine decide" by default. */
 const AUTO_PARALLEL_VERSION = 63;
 /**
- * v77 made Atomic Core the default local engine. Before it the choice was
+ * v77 made Eitny Core the default local engine. Before it the choice was
  * hidden behind an opt-in variable, so a stored `llama-server` (written by
  * every engine-aware build as the default) is not a choice: older files
- * move to `atomic-core`. From v77 an explicit `llama-server` is honoured.
+ * move to `eitny-core`. From v77 an explicit `llama-server` is honoured.
  */
-const ATOMIC_CORE_DEFAULT_VERSION = 77;
+const EITNY_CORE_DEFAULT_VERSION = 77;
 /**
  * v78 made `localModels.reasoningBudgetTokens` default to `0` (no bound).
  * The old default, 1500, was written to every file by the schema, and
@@ -276,7 +276,7 @@ function lenientBackendVariant(raw: unknown, readDefaults: () => UserLocalModels
   if (isBackendVariantPreference(raw) || typeof raw !== "string" || raw.length === 0) {
     return parseBackendVariant(raw, "localModels.managed.backendVariant");
   }
-  emitConfigNoticeOnce(`[atomic-agent] localModels.managed.backendVariant ${JSON.stringify(raw)} is not known to this build; using ${JSON.stringify(readDefaults().managed.backendVariant)}`);
+  emitConfigNoticeOnce(`[eitny-agent] localModels.managed.backendVariant ${JSON.stringify(raw)} is not known to this build; using ${JSON.stringify(readDefaults().managed.backendVariant)}`);
   return readDefaults().managed.backendVariant;
 }
 
@@ -298,7 +298,7 @@ function parseOptionalManagedModelId(
      wrote it. */
   if (!isKnownLocalModelId(s) && !customModels.some((m) => m.id === s)) {
     emitConfigNoticeOnce(
-      `[atomic-agent] ${field} ${JSON.stringify(s)} is a model this build does not know (a newer app may have chosen it); no local model is selected here — update atomic-agent or pick one with \`models use\``,
+      `[eitny-agent] ${field} ${JSON.stringify(s)} is a model this build does not know (a newer app may have chosen it); no local model is selected here — update eitny-agent or pick one with \`models use\``,
     );
     return null;
   }
@@ -352,17 +352,17 @@ function resolveManagedEngine(
   inputVersion: number,
   raw: unknown,
   readDefaults: () => UserLocalModelsConfig,
-): "llama-server" | "atomic-core" {
-  if (raw !== undefined && raw !== "llama-server" && raw !== "atomic-core") {
+): "llama-server" | "eitny-core" {
+  if (raw !== undefined && raw !== "llama-server" && raw !== "eitny-core") {
     // ATO-1239: a string is an engine a newer build knows; it runs on the default here. Anything else is a broken file.
     if (typeof raw !== "string" || raw.length === 0) {
-      throw new ConfigValidationError("localModels.managed.engine", "expected llama-server|atomic-core");
+      throw new ConfigValidationError("localModels.managed.engine", "expected llama-server|eitny-core");
     }
-    emitConfigNoticeOnce(`[atomic-agent] localModels.managed.engine ${JSON.stringify(raw)} is not known to this build; using its default engine`);
-    return readDefaults().managed.engine ?? "atomic-core";
+    emitConfigNoticeOnce(`[eitny-agent] localModels.managed.engine ${JSON.stringify(raw)} is not known to this build; using its default engine`);
+    return readDefaults().managed.engine ?? "eitny-core";
   }
-  if (inputVersion < ATOMIC_CORE_DEFAULT_VERSION) return "atomic-core";
-  return raw ?? readDefaults().managed.engine ?? "atomic-core";
+  if (inputVersion < EITNY_CORE_DEFAULT_VERSION) return "eitny-core";
+  return raw ?? readDefaults().managed.engine ?? "eitny-core";
 }
 
 function resolveManagedAutoUpdate(

@@ -691,8 +691,8 @@ describe("credit-limit (402) recovery", () => {
   });
 });
 
-describe("humanizeOpenAiHttpError: Atomic Chat's API key protection (ATO-1274)", () => {
-  const atomicChat = (status: number, keyProblem?: "missing" | "non_ascii", label = "atomic-chat"): OpenAiHttpError =>
+describe("humanizeOpenAiHttpError: EitnyChat's API key protection (ATO-1274)", () => {
+  const eitnyChat = (status: number, keyProblem?: "missing" | "non_ascii", label = "eitny-chat"): OpenAiHttpError =>
     new OpenAiHttpError(
       `openai provider ${status}: Unauthorized`,
       status,
@@ -706,8 +706,8 @@ describe("humanizeOpenAiHttpError: Atomic Chat's API key protection (ATO-1274)",
 
   it("says the key protection is on and where the key goes, keeping the status", () => {
     for (const status of [401, 403]) {
-      const text = humanizeOpenAiHttpError(atomicChat(status));
-      expect(text).toContain(`Atomic Chat answered ${status}: its API key protection is on and it refused the agent's key.`);
+      const text = humanizeOpenAiHttpError(eitnyChat(status));
+      expect(text).toContain(`EitnyChat answered ${status}: its API key protection is on and it refused the agent's key.`);
       expect(text).toContain("Local API Server settings");
       expect(text).toContain("Providers panel");
       expect(text).not.toContain("did not accept your API key");
@@ -715,17 +715,17 @@ describe("humanizeOpenAiHttpError: Atomic Chat's API key protection (ATO-1274)",
   });
 
   it("with no key sent it says the agent has none, not that a key was refused", () => {
-    const text = humanizeOpenAiHttpError(atomicChat(401, "missing"));
+    const text = humanizeOpenAiHttpError(eitnyChat(401, "missing"));
     expect(text).toContain("the agent has no key for it");
     expect(text).not.toContain("none is set");
   });
 
   it("a key that could not form a header keeps its own words", () => {
-    expect(humanizeOpenAiHttpError(atomicChat(401, "non_ascii"))).toContain("character API keys never contain");
+    expect(humanizeOpenAiHttpError(eitnyChat(401, "non_ascii"))).toContain("character API keys never contain");
   });
 
   it("another provider on the same port keeps the generic words", () => {
-    expect(humanizeOpenAiHttpError(atomicChat(401, undefined, "openai-compatible"))).toContain("did not accept your API key");
+    expect(humanizeOpenAiHttpError(eitnyChat(401, undefined, "openai-compatible"))).toContain("did not accept your API key");
   });
 });
 
@@ -783,16 +783,16 @@ describe("humanizeOpenAiHttpError", () => {
   });
 
   describe("404/405 from a server on this machine (ATO-871)", () => {
-    const local = (status: number, url: string, label = "atomic-chat") =>
+    const local = (status: number, url: string, label = "eitny-chat") =>
       new OpenAiHttpError("raw", status, url, false, null, label);
 
-    it("names Atomic Chat on 1337 and keeps the answered status", () => {
+    it("names EitnyChat on 1337 and keeps the answered status", () => {
       for (const status of [404, 405]) {
         expect(
           humanizeOpenAiHttpError(local(status, "http://127.0.0.1:1337/v1/chat/completions")),
         ).toBe(
-          `The local Atomic Chat server at 127.0.0.1:1337 answered ${status}: the model is not loaded there, ` +
-            "or this address is not its API. Load the model in Atomic Chat, or check the base URL.",
+          `The local EitnyChat server at 127.0.0.1:1337 answered ${status}: the model is not loaded there, ` +
+            "or this address is not its API. Load the model in EitnyChat, or check the base URL.",
         );
       }
     });

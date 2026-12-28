@@ -23,14 +23,14 @@ describe("wizardForOpenAiCompatUrl", () => {
     expect(wizard.baseUrlLine).toBe("http://192.168.1.50:11434");
   });
 
-  it("lands an Atomic Chat URL on its preset, skipping the key screen", () => {
-    // Atomic Chat's Local API Server 404s /health and lists models on
+  it("lands an EitnyChat URL on its preset, skipping the key screen", () => {
+    // EitnyChat's Local API Server 404s /health and lists models on
     // /v1/models, so it reaches the steer exactly like Ollama does.
     const wizard = wizardForOpenAiCompatUrl("http://127.0.0.1:1337");
     expect(wizard).toMatchObject({
       mode: "add",
       kind: "openai-compatible",
-      presetId: "atomic-chat",
+      presetId: "eitny-chat",
       baseUrlLine: "http://127.0.0.1:1337",
       phase: "chat_model_line",
     });

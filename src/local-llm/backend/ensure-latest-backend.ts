@@ -45,7 +45,7 @@ export type AutoUpdateBackendResult =
       action: "update_failed";
       error: string;
       backendUsable: boolean;
-      /** Set when Atomic Core could not be installed: what the UI offers next. */
+      /** Set when Eitny Core could not be installed: what the UI offers next. */
       coreFailure?: CoreFailureInfo;
     };
 
@@ -241,7 +241,7 @@ export async function maybeAutoUpdateBackend(
     now?: () => number;
   },
 ): Promise<AutoUpdateBackendResult> {
-  if (opts.engine === "atomic-core") return ensureCoreEngine(dataDir, opts);
+  if (opts.engine === "eitny-core") return ensureCoreEngine(dataDir, opts);
   if (!opts.enabled) return { action: "skipped" };
   const now = opts.now ?? Date.now;
   const remember = (opts.recheckAfterMs ?? 0) > 0;
@@ -315,7 +315,7 @@ export async function maybeAutoUpdateBackend(
 }
 
 /**
- * The start-path check for Atomic Core. First run must just work: a missing
+ * The start-path check for Eitny Core. First run must just work: a missing
  * Core or backend is installed now, with progress, whatever `enabled` says,
  * because nothing else can serve the selected engine. An install of an older
  * pinned Core moves to this build's pin when `enabled` (autoUpdate) allows
@@ -339,7 +339,7 @@ async function ensureCoreEngine(
 ): Promise<AutoUpdateBackendResult> {
   const installed = isCoreBackendInstalled(dataDir);
   const active = activeCoreVersion(dataDir);
-  const currentTag = `Atomic Core ${active}`;
+  const currentTag = `Eitny Core ${active}`;
   if (installed && (active === CORE_VERSION || !opts.enabled)) return { action: "current", tag: currentTag };
   try {
     if (installed && isCoreBackendInstalled(dataDir, CORE_VERSION)) {
@@ -347,11 +347,11 @@ async function ensureCoreEngine(
       if (opts.keepDaemonRunning || !(await activateCoreVersion(dataDir, CORE_VERSION))) {
         return { action: "deferred", reason: "daemon_live" };
       }
-      return { action: "updated", from: currentTag, to: `Atomic Core ${CORE_VERSION} · ${readCoreBackend(dataDir, CORE_VERSION)?.version ?? "installed"}` };
+      return { action: "updated", from: currentTag, to: `Eitny Core ${CORE_VERSION} · ${readCoreBackend(dataDir, CORE_VERSION)?.version ?? "installed"}` };
     }
     opts.onWillDownload?.();
     const done = await downloadBackend(dataDir, {
-      engine: "atomic-core",
+      engine: "eitny-core",
       onProgress: opts.onProgress,
       signal: opts.signal,
     });

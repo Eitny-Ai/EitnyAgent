@@ -9,19 +9,19 @@ import { isWindowsArm64, WINDOWS_ARM64_NO_BACKEND_MESSAGE } from "../backend/pla
  * sentence instead; the start paths then fall back to the llama-server
  * engine for this machine (`shouldFallBackFromCore`).
  */
-export const CORE_RETRY_HINT = "Retry with: atomic-agent models update (TUI: press R in Models).";
+export const CORE_RETRY_HINT = "Retry with: eitny-agent models update (TUI: press R in Models).";
 
-/** Reasons this computer cannot run Atomic Core at all. */
+/** Reasons this computer cannot run Eitny Core at all. */
 const NO_CORE_FOR_MACHINE: ReadonlySet<CoreFailureReason> = new Set(["no_backend", "unsupported"]);
 
 /**
- * The plain sentence for a computer Atomic Core cannot serve. Windows on
+ * The plain sentence for a computer Eitny Core cannot serve. Windows on
  * ARM keeps the ATO-252 sentence the desktop recognises.
  */
 export function noCoreForMachineSentence(platform: NodeJS.Platform = process.platform, arch: string = process.arch): string {
   return isWindowsArm64(platform, arch)
     ? WINDOWS_ARM64_NO_BACKEND_MESSAGE
-    : "Atomic Chat cannot run local models on this computer.";
+    : "EitnyChat cannot run local models on this computer.";
 }
 
 /** Where Core became unavailable. */
@@ -50,10 +50,10 @@ export interface CoreFailureInfo {
 }
 
 const STAGE_TEXT: Record<CoreFailureStage, string> = {
-  download: "The Atomic Chat engine could not be downloaded",
-  verify: "The downloaded Atomic Chat engine did not pass verification",
-  backend: "Atomic Chat could not install its inference backend",
-  start: "The Atomic Chat engine could not start",
+  download: "The EitnyChat engine could not be downloaded",
+  verify: "The downloaded EitnyChat engine did not pass verification",
+  backend: "EitnyChat could not install its inference backend",
+  start: "The EitnyChat engine could not start",
 };
 
 /** Nothing a retry can change; everything else is worth "download again". */
@@ -101,7 +101,7 @@ export function shouldFallBackFromCore(failure: Pick<CoreFailureInfo, "reasonCod
 }
 
 /** The one line a start prints when it switches this machine to llama.cpp. */
-export const CORE_FALLBACK_LINE = "Atomic Chat has no engine build for this computer, so local models now use the llama.cpp engine (llama-server). Switch back with: atomic-agent models engine atomic-core";
+export const CORE_FALLBACK_LINE = "EitnyChat has no engine build for this computer, so local models now use the llama.cpp engine (llama-server). Switch back with: eitny-agent models engine eitny-core";
 
 /** A short fixed word for an arbitrary failure. */
 export function classifyCoreFailure(err: unknown): CoreFailureReason {

@@ -1,7 +1,7 @@
 import { existsSync, statSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { getConfig, LOCAL_PROVIDER_KIND, type AtomicAgentConfig } from "../config/index.js";
+import { getConfig, LOCAL_PROVIDER_KIND, type EitnyAgentConfig } from "../config/index.js";
 import { isLocalProviderUrl } from "../llm/provider/presets/is-local-provider-url.js";
 import {
   HANDOFF_AGENT_LABEL,
@@ -26,14 +26,14 @@ const notTrashed = (s: SessionState): boolean => !readSessionTrashed(s.metadata)
 
 export const HANDOFF_HELP =
   [
-    "atomic-agent handoff — continue a Claude Code or Codex session here",
+    "eitny-agent handoff — continue a Claude Code or Codex session here",
     "",
     "When Claude Code or Codex stops mid-task (usage limit, say), this reads",
-    "its session, saves it as a new Atomic Agent chat and continues it.",
+    "its session, saves it as a new Eitny Agent chat and continues it.",
     "",
     "Usage:",
-    "  atomic-agent handoff --from claude-code|codex [options]",
-    "  atomic-agent handoff --to claude|codex [--out <file>] [--session <id>]",
+    "  eitny-agent handoff --from claude-code|codex [options]",
+    "  eitny-agent handoff --to claude|codex [--out <file>] [--session <id>]",
     "",
     "Options:",
     "  --from <agent>        claude-code or codex (required)",
@@ -75,7 +75,7 @@ export const HANDOFF_HELP =
  * left whole for the runtime's compaction (`0`).
  */
 export function handoffWindowFor(
-  config: Pick<AtomicAgentConfig, "llm" | "localModels">,
+  config: Pick<EitnyAgentConfig, "llm" | "localModels">,
 ): number {
   const active = config.llm?.providers.find(
     (provider) => provider.id === config.llm?.activeTextProvider,
@@ -306,8 +306,8 @@ export async function handoffToCommand(
   if (!session) {
     stderr(
       parsed.session === "latest"
-        ? "No Atomic Agent chat to hand off yet.\n"
-        : `No Atomic Agent chat with id ${parsed.session}.\n`,
+        ? "No Eitny Agent chat to hand off yet.\n"
+        : `No Eitny Agent chat with id ${parsed.session}.\n`,
     );
     return 1;
   }

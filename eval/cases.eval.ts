@@ -47,7 +47,7 @@ afterAll(async () => {
   judge = null;
 });
 
-describe("atomic-agent eval", () => {
+describe("eitny-agent eval", () => {
   for (const spec of EVAL_CASES) {
     test(`[${spec.category}] ${spec.id}: ${spec.name}`, async () => {
       const result = await runCase(spec, {

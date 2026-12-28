@@ -55,7 +55,7 @@ afterEach(() => {
   loadCoreSessionMock.mockReset();
 });
 
-describe("startDaemon under Atomic Core", () => {
+describe("startDaemon under Eitny Core", () => {
   it("measures the session's speed with the session's key, then carries it over to the next start on Core's backend", async () => {
     const dataDir = mkdtempSync(join(tmpdir(), "daemon-core-speed-"));
     const port = 19_311;
@@ -74,18 +74,18 @@ describe("startDaemon under Atomic Core", () => {
         }
         return new Response("{}", { status: 404 });
       }));
-      const first = await startDaemon({ engine: "atomic-core", dataDir, modelId: MODEL, port, device: "cpu" });
+      const first = await startDaemon({ engine: "eitny-core", dataDir, modelId: MODEL, port, device: "cpu" });
       expect(first.pid).toBe(process.pid);
       expect(first.tokensPerSecond).toBe(18.5);
       expect(completions).toEqual(["Bearer core-session-key"]);
       const record = readThroughputRecord(dataDir, process.pid);
       expect(record?.tokensPerSecond).toBe(18.5);
-      expect(record?.measuredOn).toContain(`Atomic Core ${CORE_VERSION} · b9001`);
+      expect(record?.measuredOn).toContain(`Eitny Core ${CORE_VERSION} · b9001`);
 
       // The model stopped (its pid file gone) and started again on the same backend.
       unlinkSync(resolvePidFilePath(dataDir));
       core.stop();
-      const second = await startDaemon({ engine: "atomic-core", dataDir, modelId: MODEL, port, device: "cpu" });
+      const second = await startDaemon({ engine: "eitny-core", dataDir, modelId: MODEL, port, device: "cpu" });
       expect(second.tokensPerSecond).toBe(18.5);
       expect(completions).toHaveLength(1);
     } finally {
@@ -104,7 +104,7 @@ describe("startDaemon under Atomic Core", () => {
         return new Response("{}", { status: 200 });
       });
       vi.stubGlobal("fetch", fetchMock);
-      const result = await startDaemon({ engine: "atomic-core", dataDir, modelId: MODEL, port, device: "cpu", throughputProbe: false });
+      const result = await startDaemon({ engine: "eitny-core", dataDir, modelId: MODEL, port, device: "cpu", throughputProbe: false });
       expect(result.tokensPerSecond).toBeNull();
       expect(fetchMock.mock.calls.some(([u]) => String(u).endsWith("/completion"))).toBe(false);
     } finally {
@@ -124,8 +124,8 @@ describe("startDaemon under Atomic Core", () => {
       }));
       // An earlier llama-server-engine run that ran out of memory.
       const log = resolveLogFilePath(dataDir);
-      writeFileSync(log, "[atomic-agent] launch: model old\nggml_metal: kIOGPUCommandBufferCallbackErrorOutOfMemory\n");
-      await startDaemon({ engine: "atomic-core", dataDir, modelId: MODEL, port, device: "cpu", throughputProbe: false });
+      writeFileSync(log, "[eitny-agent] launch: model old\nggml_metal: kIOGPUCommandBufferCallbackErrorOutOfMemory\n");
+      await startDaemon({ engine: "eitny-core", dataDir, modelId: MODEL, port, device: "cpu", throughputProbe: false });
       expect(describeServerFault(readFileSync(log, "utf-8"))).toBeNull();
       // Core appends its llama-server's output to this same log (the load's `logPath`).
       appendFileSync(log, "llama_decode: failed: kIOGPUCommandBufferCallbackErrorOutOfMemory\n");
@@ -147,7 +147,7 @@ describe("startDaemon under Atomic Core", () => {
           if (!core.loaded()) throw new Error("ECONNREFUSED");
           return new Response("{}", { status: 200 });
         }));
-        await startDaemon({ engine: "atomic-core", dataDir, modelId: MODEL, port, device: "auto", throughputProbe: false });
+        await startDaemon({ engine: "eitny-core", dataDir, modelId: MODEL, port, device: "auto", throughputProbe: false });
         const args = core.args();
         // The pick and the context fit read the same table: one run of Core's binary.
         expect(args[args.indexOf("--device") + 1]).toBe("CUDA0");

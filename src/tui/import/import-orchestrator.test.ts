@@ -286,7 +286,7 @@ describe("ImportOrchestrator refreshSessions", () => {
   let orchestrator: ImportOrchestrator;
 
   beforeEach(() => {
-    tmp = mkdtempSync(join(tmpdir(), "atomic-agent-import-"));
+    tmp = mkdtempSync(join(tmpdir(), "eitny-agent-import-"));
     actions = [];
     refreshSessions = vi.fn<() => void>();
     const bus = makeTuiEventBus();

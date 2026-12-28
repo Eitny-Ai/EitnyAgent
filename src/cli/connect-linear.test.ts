@@ -81,7 +81,7 @@ describe("atag connect linear (ATO-2464)", () => {
       waitForCode,
       exchange,
       makeApi: () => ({
-        viewer: async () => ({ id: "app-user", name: "Atomic Agent" }),
+        viewer: async () => ({ id: "app-user", name: "Eitny Agent" }),
         query: async () => ({ users: { nodes: [owner] } }),
       }),
     });

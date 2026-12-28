@@ -96,6 +96,6 @@ function weakKeyError(known: boolean): string {
   return (
     `--remote puts serve on the public internet, and ${why}. ` +
     "Restart atag serve without --api-key (it then uses its generated key) or with a key of at least " +
-    `${MIN_NETWORK_KEY_LENGTH} characters (for example: export ATOMIC_AGENT_API_KEY=$(openssl rand -hex 24)), then run atag pair --remote again`
+    `${MIN_NETWORK_KEY_LENGTH} characters (for example: export EITNY_AGENT_API_KEY=$(openssl rand -hex 24)), then run atag pair --remote again`
   );
 }

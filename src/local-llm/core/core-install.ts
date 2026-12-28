@@ -12,10 +12,10 @@ import { isNewerVersion } from "../../update/compare-semver.js";
 
 
 export function coreAssetName(version: string, platform: NodeJS.Platform = process.platform, arch: string = process.arch): string {
-  if (arch !== "arm64" && arch !== "x64") throw new CoreUnavailableError({ stage: "download", reasonCode: "unsupported", detail: `Atomic Core does not support ${arch}` });
+  if (arch !== "arm64" && arch !== "x64") throw new CoreUnavailableError({ stage: "download", reasonCode: "unsupported", detail: `Eitny Core does not support ${arch}` });
   const cpu = arch === "arm64" ? "aarch64" : "x86_64";
   const target = platform === "darwin" ? "apple-darwin" : platform === "linux" ? "unknown-linux-gnu" : platform === "win32" ? "pc-windows-msvc.exe" : null;
-  if (!target) throw new CoreUnavailableError({ stage: "download", reasonCode: "unsupported", detail: `Atomic Core does not support ${platform}` });
+  if (!target) throw new CoreUnavailableError({ stage: "download", reasonCode: "unsupported", detail: `Eitny Core does not support ${platform}` });
   return `atomic-chat-core-${version}-${cpu}-${target}`;
 }
 
@@ -24,7 +24,7 @@ export function coreChecksum(text: string, asset: string): string {
     const match = /^([a-fA-F0-9]{64})\s+\*?(.+)$/.exec(line.trim());
     return match?.[2] === asset ? [match[1]!.toLowerCase()] : [];
   });
-  if (hashes.length !== 1) throw new CoreUnavailableError({ stage: "verify", reasonCode: "checksum", detail: "Atomic Core checksum manifest is missing or ambiguous for this platform" });
+  if (hashes.length !== 1) throw new CoreUnavailableError({ stage: "verify", reasonCode: "checksum", detail: "Eitny Core checksum manifest is missing or ambiguous for this platform" });
   return hashes[0]!;
 }
 
@@ -51,7 +51,7 @@ function isRetryableFetchFailure(err: unknown): boolean {
 }
 
 class ChecksumFetchError extends Error {
-  constructor(readonly status: number) { super(`Could not fetch Atomic Core checksums (${status})`); }
+  constructor(readonly status: number) { super(`Could not fetch Eitny Core checksums (${status})`); }
 }
 
 /**
@@ -146,12 +146,12 @@ interface CoreReleaseCheckCache { checkedAt: number; latestVersion: string; fail
 
 async function fetchLatestCoreVersion(request: typeof fetch): Promise<string> {
   const response = await request(`https://api.github.com/repos/${CORE_REPO}/releases/latest`, {
-    headers: { Accept: "application/vnd.github+json", "User-Agent": "atomic-agent" },
+    headers: { Accept: "application/vnd.github+json", "User-Agent": "eitny-agent" },
     signal: AbortSignal.timeout(15_000),
   });
-  if (!response.ok) throw new Error(`Could not check Atomic Core updates (${response.status}).`);
+  if (!response.ok) throw new Error(`Could not check Eitny Core updates (${response.status}).`);
   const value = await response.json() as { tag_name?: unknown };
-  if (typeof value.tag_name !== "string" || !/^v?\d+\.\d+\.\d+$/.test(value.tag_name)) throw new Error("Atomic Core release information is invalid.");
+  if (typeof value.tag_name !== "string" || !/^v?\d+\.\d+\.\d+$/.test(value.tag_name)) throw new Error("Eitny Core release information is invalid.");
   return value.tag_name.replace(/^v/, "");
 }
 

@@ -16,9 +16,9 @@ export function resolveServerBinPath(
   binaryName: string,
   engine?: ManagedEngine,
 ): string {
-  if (engine === "atomic-core") {
+  if (engine === "eitny-core") {
     const backend = readCoreBackend(dataDir);
-    if (!backend) throw new Error("Atomic Core backend is not installed.");
+    if (!backend) throw new Error("Eitny Core backend is not installed.");
     return backend.binary;
   }
   return join(resolveBackendDir(dataDir), binaryName);
@@ -89,7 +89,7 @@ export function resolveLogFilePath(dataDir: string): string {
  * The bearer key both managed daemons are launched with (passed via the
  * `LLAMA_API_KEY` env, see `managed-api-key.ts`), next to the pid file so every process that
  * attaches to the daemon finds the same key. Mode 0600. Legacy
- * `llama-server` engine (and External on a managed port) only: Atomic Core
+ * `llama-server` engine (and External on a managed port) only: Eitny Core
  * issues its own per-session key (`coreKeyForUrl` in `core/core-state.ts`).
  */
 export function resolveApiKeyFilePath(dataDir: string): string {

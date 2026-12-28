@@ -96,7 +96,7 @@ export async function findReusableServe(
     if (record.launched === true) continue;
     const baseUrl = loopbackBaseUrl(record.port);
     const health = await readServeHealth(baseUrl, deps.fetch);
-    if (health?.runtime !== "atomic-agent" || health.pid !== record.pid) continue;
+    if (health?.runtime !== "eitny-agent" || health.pid !== record.pid) continue;
     if (folder !== null && (typeof health.workingDir !== "string" || resolve(health.workingDir) !== folder)) continue;
     return { baseUrl, port: record.port, started: false };
   }
@@ -172,7 +172,7 @@ export async function startLaunchServe(
   while (Date.now() < deadline) {
     if (exited) return { error: `atag serve stopped while starting (log: ${logPath})` };
     const health = await readServeHealth(baseUrl, deps.fetch);
-    if (health?.runtime === "atomic-agent" && health.pid === child.pid) {
+    if (health?.runtime === "eitny-agent" && health.pid === child.pid) {
       return { baseUrl, port, started: true };
     }
     await sleep(300);

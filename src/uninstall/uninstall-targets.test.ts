@@ -11,8 +11,8 @@ function input(
   overrides: Partial<UninstallPlanInput> = {},
 ): UninstallPlanInput {
   return {
-    stateDir: "/Users/op/.atomic-agent",
-    execPath: "/Users/op/.local/bin/atomic-agent",
+    stateDir: "/Users/op/.eitny-agent",
+    execPath: "/Users/op/.local/bin/eitny-agent",
     homeDir: "/Users/op",
     platform: "darwin",
     binaryPresent: true,
@@ -26,8 +26,8 @@ describe("planUninstallTargets", () => {
       (t) => t.group === "data",
     );
     expect(data.map((t) => t.path)).toEqual([
-      "/Users/op/.atomic-agent",
-      "/Users/op/Documents/atomic-agent-debug",
+      "/Users/op/.eitny-agent",
+      "/Users/op/Documents/eitny-agent-debug",
     ]);
   });
 
@@ -36,7 +36,7 @@ describe("planUninstallTargets", () => {
       .filter((t) => t.group === "program")
       .map((t) => t.path);
     expect(program).toEqual([
-      "/Users/op/.local/bin/atomic-agent",
+      "/Users/op/.local/bin/eitny-agent",
       "/Users/op/.local/bin/atag",
       "/Users/op/.local/bin/grammars",
       "/Users/op/.local/bin/starter-skills",
@@ -51,12 +51,12 @@ describe("planUninstallTargets", () => {
     const program = planUninstallTargets(
       input({
         platform: "win32",
-        execPath: "C:\\Users\\op\\bin\\atomic-agent.exe",
+        execPath: "C:\\Users\\op\\bin\\eitny-agent.exe",
         homeDir: "C:\\Users\\op",
       }),
     ).filter((t) => t.group === "program");
     expect(program.slice(0, 2).map((t) => t.path.replace(/\\/g, "/"))).toEqual([
-      "C:/Users/op/bin/atomic-agent.exe",
+      "C:/Users/op/bin/eitny-agent.exe",
       "C:/Users/op/bin/atag.cmd",
     ]);
   });
@@ -74,21 +74,21 @@ describe("planUninstallTargets", () => {
   });
 
   it("plans data only when a Linux package owns the program", () => {
-    // The package manager removes /usr/lib/atomic-agent; rm -rf by hand
+    // The package manager removes /usr/lib/eitny-agent; rm -rf by hand
     // would leave dpkg or rpm naming files that are gone.
     const targets = planUninstallTargets(
       input({
         platform: "linux",
-        execPath: "/usr/lib/atomic-agent/atomic-agent",
+        execPath: "/usr/lib/eitny-agent/eitny-agent",
         homeDir: "/home/op",
-        stateDir: "/home/op/.atomic-agent",
+        stateDir: "/home/op/.eitny-agent",
         installSource: "deb",
       }),
     );
     expect(targets.every((t) => t.group === "data")).toBe(true);
     expect(targets.map((t) => t.path)).toEqual([
-      "/home/op/.atomic-agent",
-      "/home/op/Documents/atomic-agent-debug",
+      "/home/op/.eitny-agent",
+      "/home/op/Documents/eitny-agent-debug",
     ]);
   });
 
@@ -100,8 +100,8 @@ describe("planUninstallTargets", () => {
 
 describe("isInstalledBinary", () => {
   it.each([
-    ["/Users/op/.local/bin/atomic-agent", true],
-    ["/Users/op/.local/bin/atomic-agent.exe", true],
+    ["/Users/op/.local/bin/eitny-agent", true],
+    ["/Users/op/.local/bin/eitny-agent.exe", true],
     ["/usr/local/bin/node", false],
     ["/usr/local/bin/node22", false],
     ["/opt/homebrew/bin/tsx", false],
@@ -114,7 +114,7 @@ describe("isSafeToRemove", () => {
   const home = "/Users/op";
 
   it("accepts the paths the plan actually names", () => {
-    expect(isSafeToRemove("/Users/op/.atomic-agent", home)).toBe(true);
+    expect(isSafeToRemove("/Users/op/.eitny-agent", home)).toBe(true);
     expect(isSafeToRemove("/Users/op/.local/bin/atag", home)).toBe(true);
     expect(isSafeToRemove("/opt/aa-state", home)).toBe(true);
   });

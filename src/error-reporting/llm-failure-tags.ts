@@ -9,7 +9,7 @@ import { completionFactsTags, type LlmCompletionFacts } from "./completion-facts
  */
 export interface LlmFailureContext {
   providerId?: string;
-  /** `LocalEngine` from analytics: `atomic-core` / `llama-server` / `external`. */
+  /** `LocalEngine` from analytics: `eitny-core` / `llama-server` / `external`. */
   localEngine?: string;
   outageWaitedMs?: number;
   outageAttempts?: number;
@@ -68,7 +68,7 @@ export interface LlmFailureContext {
    * The local engine reading the outage wait decided "wait or not" on,
    * taken at decision time (ATO-1432): the latest one and the first one
    * in the outage. `LocalEngineState` (`alive` / `dead` / `unknown` /
-   * `atomic_chat_app`) and its reason (`LocalEngineStateReason`:
+   * `eitny_chat_app`) and its reason (`LocalEngineStateReason`:
    * `lock_held`, `pid_unreadable`, `not_local_link`, `not_managed`, ...).
    * Sent as `engine_wait_verdict`, `engine_wait_reason`,
    * `engine_wait_first_verdict`, `engine_wait_first_reason`.
@@ -159,7 +159,7 @@ const KNOWN_PROVIDER_IDS: ReadonlySet<string> = new Set([
   ...BUILT_IN_PROVIDER_IDS,
   ...PROVIDER_PRESETS.map((preset) => preset.id),
 ]);
-const LOCAL_ENGINES: ReadonlySet<string> = new Set(["atomic-core", "llama-server", "external"]);
+const LOCAL_ENGINES: ReadonlySet<string> = new Set(["eitny-core", "llama-server", "external"]);
 const DAEMON_STATES: ReadonlySet<string> = new Set(["alive", "dead", "no_pid", "unknown"]);
 const ENGINE_LIVENESS_REASONS: ReadonlySet<string> = new Set([
   "pid_alive",
@@ -176,13 +176,13 @@ const ENGINE_LIVENESS_REASONS: ReadonlySet<string> = new Set([
   "pid_unreadable",
   "start_pending",
 ]);
-const ENGINE_WAIT_VERDICTS: ReadonlySet<string> = new Set(["alive", "dead", "unknown", "atomic_chat_app"]);
+const ENGINE_WAIT_VERDICTS: ReadonlySet<string> = new Set(["alive", "dead", "unknown", "eitny_chat_app"]);
 const ENGINE_WAIT_REASONS: ReadonlySet<string> = new Set([
   ...ENGINE_LIVENESS_REASONS,
   "not_local_link",
   "not_active_provider",
   "not_managed",
-  "atomic_chat_app",
+  "eitny_chat_app",
   "liveness_probe_failed",
 ]);
 const ENGINE_EXIT_REASONS: ReadonlySet<string> = new Set([
@@ -248,20 +248,20 @@ export type RequestRoute = "chat_completions" | "completion" | "other";
 /**
  * Who usually listens on the failed request's port, as a fixed word:
  * our managed engine, llama.cpp's old default 8080, the 9931 default,
- * Atomic Chat on 1337, Ollama on 11434, or `other`.
+ * EitnyChat on 1337, Ollama on 11434, or `other`.
  */
 export type PortClass =
   | "managed"
   | "legacy_8080"
   | "default_9931"
-  | "atomic_chat_1337"
+  | "eitny_chat_1337"
   | "ollama_11434"
   | "other";
 
 const WELL_KNOWN_PORTS: ReadonlyMap<string, PortClass> = new Map([
   ["8080", "legacy_8080"],
   ["9931", "default_9931"],
-  ["1337", "atomic_chat_1337"],
+  ["1337", "eitny_chat_1337"],
   ["11434", "ollama_11434"],
 ]);
 

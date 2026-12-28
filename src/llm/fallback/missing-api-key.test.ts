@@ -68,7 +68,7 @@ describe("lacksRequiredApiKey", () => {
 
   it("is never a server that may need no key", () => {
     // Local presets: no key exists at all.
-    for (const id of ["lmstudio", "ollama", "atomic-chat"]) {
+    for (const id of ["lmstudio", "ollama", "eitny-chat"]) {
       expect(
         lacksRequiredApiKey({
           id,

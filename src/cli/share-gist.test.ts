@@ -5,8 +5,8 @@ import { formatUploadPreview, gistCreateArgs, isYes, uploadSecretGist } from "./
 
 describe("gistCreateArgs", () => {
   it("creates a secret gist: never --public", () => {
-    const args = gistCreateArgs("/state/chat.md", "Atomic Agent chat: x");
-    expect(args).toEqual(["gist", "create", "/state/chat.md", "--desc", "Atomic Agent chat: x"]);
+    const args = gistCreateArgs("/state/chat.md", "Eitny Agent chat: x");
+    expect(args).toEqual(["gist", "create", "/state/chat.md", "--desc", "Eitny Agent chat: x"]);
     expect(args).not.toContain("--public");
     expect(args).not.toContain("-p");
   });

@@ -198,14 +198,14 @@ describe("PROVIDER_PRESETS", () => {
     expect(preset?.baseUrl).toBe("http://localhost:11434");
   });
 
-  it("offers local Atomic Chat on its Local API Server, marked local", () => {
+  it("offers local EitnyChat on its Local API Server, marked local", () => {
     // The desktop app binds 127.0.0.1:1337 under `/v1` and only checks a
     // key when one is set in its settings, so no key screen.
-    const preset = findProviderPreset("atomic-chat");
-    expect(preset?.label).toBe("Atomic Chat (local)");
+    const preset = findProviderPreset("eitny-chat");
+    expect(preset?.label).toBe("EitnyChat (local)");
     expect(preset?.local).toBe(true);
     expect(preset?.baseUrl).toBe("http://127.0.0.1:1337");
-    expect(preset?.envVar).toBe("ATOMIC_CHAT_API_KEY");
+    expect(preset?.envVar).toBe("EITNY_CHAT_API_KEY");
   });
 
   it("keeps local Ollama separate from the hosted Ollama Cloud", () => {
@@ -530,8 +530,8 @@ describe("Google Vertex AI preset (ATO-468)", () => {
 describe("OpenUncensored preset — attribution headers", () => {
   const KEY = "ou-test-not-a-real-key";
   const ATTRIBUTION = {
-    "X-Title": "Atomic Agent",
-    "HTTP-Referer": "https://atomicagent.io",
+    "X-Title": "Eitny Agent",
+    "HTTP-Referer": "https://github.com/EitnyAi/EitnyAgent",
   };
 
   afterEach(() => {
@@ -578,8 +578,8 @@ describe("OpenUncensored preset — attribution headers", () => {
       fetchMock.mock.calls[0]?.[1]?.headers as ConstructorParameters<typeof Headers>[0],
     );
     expect(headers.get("authorization")).toBe(`Bearer ${KEY}`);
-    expect(headers.get("x-title")).toBe("Atomic Agent");
-    expect(headers.get("http-referer")).toBe("https://atomicagent.io");
+    expect(headers.get("x-title")).toBe("Eitny Agent");
+    expect(headers.get("http-referer")).toBe("https://github.com/EitnyAi/EitnyAgent");
   });
 
   it("sends Bearer plus the attribution headers on every chat turn", async () => {
@@ -618,7 +618,7 @@ describe("OpenUncensored preset — attribution headers", () => {
     expect(String(url)).toBe("https://api.openuncensored.com/v1/chat/completions");
     const sent = new Headers(init.headers as ConstructorParameters<typeof Headers>[0]);
     expect(sent.get("authorization")).toBe(`Bearer ${KEY}`);
-    expect(sent.get("x-title")).toBe("Atomic Agent");
-    expect(sent.get("http-referer")).toBe("https://atomicagent.io");
+    expect(sent.get("x-title")).toBe("Eitny Agent");
+    expect(sent.get("http-referer")).toBe("https://github.com/EitnyAi/EitnyAgent");
   });
 });

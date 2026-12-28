@@ -17,17 +17,17 @@ import { runE1, type E1Mode, type E1Report } from "./runner.js";
  *
  * Env knobs honoured here:
  *
- *  - `ATOMIC_AGENT_EVAL_EMBED_URL`   — embedding daemon base URL.
+ *  - `EITNY_AGENT_EVAL_EMBED_URL`   — embedding daemon base URL.
  *    When present + reachable, hybrid + hybrid+links modes run.
- *  - `ATOMIC_AGENT_EVAL_EMBED_DIM`   — embedding dim (required when
+ *  - `EITNY_AGENT_EVAL_EMBED_DIM`   — embedding dim (required when
  *    EMBED_URL is set).
- *  - `ATOMIC_AGENT_EVAL_EMBED_MODEL` — embedding model id (recorded).
- *  - `ATOMIC_AGENT_E1_MIN_PRECISION_AT_5` — hybrid P@5 floor (default 0.6).
- *  - `ATOMIC_AGENT_E1_MIN_HYBRID_DELTA`   — required hybrid - bm25
+ *  - `EITNY_AGENT_EVAL_EMBED_MODEL` — embedding model id (recorded).
+ *  - `EITNY_AGENT_E1_MIN_PRECISION_AT_5` — hybrid P@5 floor (default 0.6).
+ *  - `EITNY_AGENT_E1_MIN_HYBRID_DELTA`   — required hybrid - bm25
  *    delta (default 0.05).
  *
  * The companion `scripts/run-e1.mjs` brings up the embedding daemon
- * via `atomic-agent models start` and forwards these env vars in;
+ * via `eitny-agent models start` and forwards these env vars in;
  * running this spec via raw vitest is the BM25-only floor mode.
  */
 
@@ -43,18 +43,18 @@ function envNumber(name: string, fallback: number): number {
 function readHybridParams():
   | { url: string; dim: number; model: string }
   | null {
-  const url = process.env.ATOMIC_AGENT_EVAL_EMBED_URL;
+  const url = process.env.EITNY_AGENT_EVAL_EMBED_URL;
   if (!url) return null;
-  const dim = Number(process.env.ATOMIC_AGENT_EVAL_EMBED_DIM ?? "");
+  const dim = Number(process.env.EITNY_AGENT_EVAL_EMBED_DIM ?? "");
   if (!Number.isInteger(dim) || dim <= 0) return null;
-  const model = process.env.ATOMIC_AGENT_EVAL_EMBED_MODEL ?? "unknown";
+  const model = process.env.EITNY_AGENT_EVAL_EMBED_MODEL ?? "unknown";
   return { url, dim, model };
 }
 
 const MIN_PRECISION_BM25_OVERALL = 0.45;
 const MIN_PRECISION_BM25_EASY = 0.7;
-const MIN_HYBRID_P5 = envNumber("ATOMIC_AGENT_E1_MIN_PRECISION_AT_5", 0.6);
-const MIN_HYBRID_DELTA = envNumber("ATOMIC_AGENT_E1_MIN_HYBRID_DELTA", 0.05);
+const MIN_HYBRID_P5 = envNumber("EITNY_AGENT_E1_MIN_PRECISION_AT_5", 0.6);
+const MIN_HYBRID_DELTA = envNumber("EITNY_AGENT_E1_MIN_HYBRID_DELTA", 0.05);
 
 describe.sequential("E1 — recall precision", () => {
   let report: E1Report;

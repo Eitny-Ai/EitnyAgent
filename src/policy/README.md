@@ -7,11 +7,11 @@ Rules an administrator sets for every agent on a machine (ATO-587): which shell 
 
 ## Where the policy comes from
 
-Read at start. No source can loosen another: each one is evaluated on its own and the strictest answer across them wins. A source the user can write (their own file, `ATOMIC_POLICY_URL`, the cache) can only add `ask`, `deny` and allowlist limits; it can never cancel the machine-wide file's `ask` or widen its MCP allowlist.
+Read at start. No source can loosen another: each one is evaluated on its own and the strictest answer across them wins. A source the user can write (their own file, `EITNY_POLICY_URL`, the cache) can only add `ask`, `deny` and allowlist limits; it can never cancel the machine-wide file's `ask` or widen its MCP allowlist.
 
-1. `<stateDir>/policy.json` (usually `~/.atomic-agent/policy.json`).
-2. The machine-wide file: macOS `/Library/Application Support/AtomicAgent/policy.json`, Linux `/etc/atomic-agent/policy.json`, Windows `%ProgramData%\AtomicAgent\policy.json`.
-3. A policy URL, fetched once at start with a 3 s timeout: the machine-wide file's `"url"` field if it has one (the user cannot unset it), else `ATOMIC_POLICY_URL`. A `url` in the user's own file is ignored. A good copy is cached in `<stateDir>/policy-cache.json`; when the fetch fails the cached copy for the same URL is used. A policy server that is down never stops the agent.
+1. `<stateDir>/policy.json` (usually `~/.eitny-agent/policy.json`).
+2. The machine-wide file: macOS `/Library/Application Support/EitnyAgent/policy.json`, Linux `/etc/eitny-agent/policy.json`, Windows `%ProgramData%\EitnyAgent\policy.json`.
+3. A policy URL, fetched once at start with a 3 s timeout: the machine-wide file's `"url"` field if it has one (the user cannot unset it), else `EITNY_POLICY_URL`. A `url` in the user's own file is ignored. A good copy is cached in `<stateDir>/policy-cache.json`; when the fetch fails the cached copy for the same URL is used. A policy server that is down never stops the agent.
 
 A missing file is no policy. A broken file is ignored with a warning in the log and shown as `invalid` by `atag policy show`.
 

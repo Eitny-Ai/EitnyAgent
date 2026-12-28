@@ -46,7 +46,7 @@ describe("AnalyticsClient automation tag (ATO-272)", () => {
     const props = ph.capture.mock.calls[0]![0]!.properties;
     expect(props.test_run).toBe(true);
     expect(props.automation).toBe(true);
-    expect(props.$set).toEqual({ atomic_team: true, automation: true });
+    expect(props.$set).toEqual({ eitny_team: true, automation: true });
   });
 
   it("reads the CI variables from the env given to createAnalyticsClient", () => {
@@ -63,7 +63,7 @@ describe("AnalyticsClient automation tag (ATO-272)", () => {
   it("the kill switch still wins over the CI tag", () => {
     const client = createAnalyticsClient({
       enabled: true, installId: "x", platform: "linux", version: "1.0.0",
-      posthog: posthog(), env: { CI: "true", ATOMIC_AGENT_ANALYTICS: "off" },
+      posthog: posthog(), env: { CI: "true", EITNY_AGENT_ANALYTICS: "off" },
     });
     expect(client).toBeNull();
   });

@@ -3,7 +3,7 @@ import { dirname, join, resolve } from "node:path";
 import { randomUUID } from "node:crypto";
 import { restrictWindowsAcl } from "../../config/windows-acl.js";
 
-export type ManagedEngine = "llama-server" | "atomic-core";
+export type ManagedEngine = "llama-server" | "eitny-core";
 /**
  * Exact releases exercised by the host's control-contract tests. The last
  * one is what this build installs; older entries stay readable so an
@@ -61,7 +61,7 @@ export function isSupportedCoreVersion(version: unknown): boolean {
 }
 export function coreVersionDir(dataDir: string, version: string): string {
   if (!isSupportedCoreVersion(version)) {
-    throw new Error(`Atomic Core ${version} is not supported by this Agent build. Update Agent first.`);
+    throw new Error(`Eitny Core ${version} is not supported by this Agent build. Update Agent first.`);
   }
   return join(coreRoot(dataDir), "versions", version);
 }
@@ -126,7 +126,7 @@ function pidAlive(pid: number): boolean {
 }
 /** The Core daemon that owns `version`'s data folder, when one is ready and alive. */
 function liveCoreOwner(dataDir: string, version: string): { instanceId: string } | null {
-  const lock = readCoreJson<{ instance_id?: string; state?: string; pid?: number }>(join(coreDataDir(dataDir, version), "atomic-core", "instance.lock"));
+  const lock = readCoreJson<{ instance_id?: string; state?: string; pid?: number }>(join(coreDataDir(dataDir, version), "eitny-core", "instance.lock"));
   if (lock?.state !== "ready" || typeof lock.instance_id !== "string" || !Number.isInteger(lock.pid) || lock.pid! < 1) return null;
   return pidAlive(lock.pid!) ? { instanceId: lock.instance_id } : null;
 }

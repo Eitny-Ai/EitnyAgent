@@ -16,7 +16,7 @@ export const osFsRenameMdToMdx: EvalCase = {
     mkdirSync(dir, { recursive: true });
     writeFileSync(
       join(dir, "index.md"),
-      "# Atomic Agent\n\nWelcome.\n",
+      "# Eitny Agent\n\nWelcome.\n",
       "utf8",
     );
   },
@@ -25,7 +25,7 @@ export const osFsRenameMdToMdx: EvalCase = {
     {
       kind: "file_matches",
       path: "docs/index.mdx",
-      pattern: /# Atomic Agent[\s\S]*Welcome\./,
+      pattern: /# Eitny Agent[\s\S]*Welcome\./,
     },
   ],
 };

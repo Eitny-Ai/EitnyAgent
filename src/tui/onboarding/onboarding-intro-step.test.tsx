@@ -100,7 +100,7 @@ describe("OnboardingIntroStep", () => {
     const row = frame
       .split("\n")
       .find((line) =>
-        strip(line).includes("\u2584\u2580\u2588 \u2580\u2588\u2580"),
+        strip(line).includes("\u2588\u2580\u2580 \u2588 \u2580\u2588\u2580"),
       );
     if (row === undefined)
       throw new Error("no frame line carries the wordmark");

@@ -19,7 +19,7 @@ import { CELL_ASPECT } from "./orbit-field.js";
 
 /**
  * The atom, as a glyph: a nucleus inside its shell. Picked over the
- * brand cross because the cross is already the intro splash's orbit
+ * brand mark because the mark is already the intro splash's orbit
  * glyph, and over a bare bullet because a single dot in an empty pane
  * reads as a stuck cursor rather than as an object.
  */

@@ -1,4 +1,4 @@
-import type { AtomicAgentConfig } from "../../config/index.js";
+import type { EitnyAgentConfig } from "../../config/index.js";
 import type { ToolProgressSlide } from "../../agent/agent-contract.js";
 import { DEFAULT_MAX_AUDIO_BYTES, getConfig, getStateSecretDirectories, getStateSecretPaths, getTrustConfigPaths } from "../../config/index.js";
 import type { CreateAgentRuntimeOptions } from "../runtime-contract.js";
@@ -92,7 +92,7 @@ const SECRET_HEADER = /authorization|api[-_]?key|token|secret|password|cookie|au
  * per call, so a key added through `/providers` mid-session is covered.
  */
 export function runtimeKnownSecrets(
-  config: Partial<Pick<AtomicAgentConfig, "llm" | "localModels" | "webhooks" | "mcp">>,
+  config: Partial<Pick<EitnyAgentConfig, "llm" | "localModels" | "webhooks" | "mcp">>,
   env: NodeJS.ProcessEnv = process.env,
 ): KnownSecret[] {
   const out = knownSecretsFromEnv(env);
@@ -134,7 +134,7 @@ export function runtimeKnownSecrets(
 }
 
 export function createRuntimeToolRegistry(
-  config: AtomicAgentConfig,
+  config: EitnyAgentConfig,
   browserBackend: BrowserBackend,
   dangerous: DangerousToolOptions,
   outputSpill?: ToolOutputSpill,
@@ -207,7 +207,7 @@ export function createRuntimeToolRegistry(
  * lists. The user's own Chrome is never read in the background.
  */
 function webFetchRenderer(
-  config: AtomicAgentConfig,
+  config: EitnyAgentConfig,
   backend: BrowserBackend | undefined,
 ): { webFetchRenderPage?: ReturnType<typeof buildBrowserPageRenderer> } {
   if (backend === undefined || !config.browser.enabled) return {};
@@ -221,7 +221,7 @@ function webFetchRenderer(
 }
 
 export function registerRuntimeCoreTools(input: {
-  config: AtomicAgentConfig;
+  config: EitnyAgentConfig;
   toolRegistry: ToolRegistry;
   dangerous: DangerousToolOptions;
   sessionStore: Pick<SessionStore, "listRecentWorkingDirs" | "listSummaryPage" | "listChatLines" | "searchTranscripts" | "listSearchableChatLines" | "load">
@@ -386,7 +386,7 @@ export function registerRuntimeCoreTools(input: {
   // approval gate, so the turn waits like an approval and only the
   // person answers. Registered for the whole process, but each turn
   // offers it only where a question card is drawn (TUI, CLI, Telegram,
-  // an HTTP client sending `X-Atomic-Questions`): `surfaceShowsQuestions`
+  // an HTTP client sending `X-Eitny-Questions`): `surfaceShowsQuestions`
   // in executeTurn. Hidden from the desktop until ATO-1502 ships its card.
   // A call from a turn where it is hidden is answered at once, no question raised.
   toolRegistry.register(buildAskUserTool({
@@ -458,7 +458,7 @@ export function registerRuntimeCoreTools(input: {
 }
 
 export function registerRuntimeVisionTools(input: {
-  config: AtomicAgentConfig;
+  config: EitnyAgentConfig;
   toolRegistry: ToolRegistry;
   resolveCurrentVisionProvider: VisionProviderSource;
   /**
@@ -602,7 +602,7 @@ export function mcpGrammarHookFor(holder: McpGrammarHolder | null | undefined): 
 }
 
 export async function connectRuntimeMcpCatalog(input: {
-  config: AtomicAgentConfig;
+  config: EitnyAgentConfig;
   options: Pick<CreateAgentRuntimeOptions, "handlers">;
   toolRegistry: ToolRegistry;
   logger: StructuredLogger;
@@ -707,7 +707,7 @@ export async function connectRuntimeMcpCatalog(input: {
       pluginServerNames: new Set(pluginMcp.servers.map((s) => s.name)),
     }),
     // ATO-1135: a host that renders MCP Apps pages (the desktop app) says so
-    // with ATOMIC_AGENT_MCP_APPS_UI; only then do clients advertise the
+    // with EITNY_AGENT_MCP_APPS_UI; only then do clients advertise the
     // extension and read a tool's `ui://` page after a call.
     ...(mcpAppsUiFromEnv() ? { appsUi: true } : {}),
     // Admin MCP allowlist (ATO-587), read live so a refreshed policy applies on restart.
@@ -987,7 +987,7 @@ export async function connectRuntimeMcpCatalog(input: {
 }
 
 export function registerRuntimeFusionAndReadScope(input: {
-  config: AtomicAgentConfig;
+  config: EitnyAgentConfig;
   toolRegistry: ToolRegistry;
   runTurn: FusionDelegateDeps["runTurn"];
   createEphemeralSession: FusionDelegateDeps["createEphemeralSession"];

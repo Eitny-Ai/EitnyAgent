@@ -7,10 +7,10 @@ import { isCoreBackendInstalled } from "../local-llm/core/core-backend.js";
 
 /**
  * Write `localModels.managed.engine` to the user config file and drop the cache.
- * The engine is named as chosen (ATO-1265): picking `atomic-core` over a newer
- * build's engine, which reads here as `atomic-core`, still writes the pick.
+ * The engine is named as chosen (ATO-1265): picking `eitny-core` over a newer
+ * build's engine, which reads here as `eitny-core`, still writes the pick.
  */
-export function persistManagedEngine(userConfigFile: string, engine: "atomic-core" | "llama-server"): void {
+export function persistManagedEngine(userConfigFile: string, engine: "eitny-core" | "llama-server"): void {
   const file = ensureUserConfigFileSync(userConfigFile);
   file.localModels.managed.engine = engine;
   writeUserConfigFileSync(userConfigFile, parseUserConfigFile(file), { chosen: ["localModels.managed.engine"] });
@@ -24,10 +24,10 @@ export async function modelsEngineCommand(args: string[]): Promise<number> {
   const action = args[0] ?? "status";
   if (action === "status" || action === "check") {
     const check = action === "check" ? await checkCoreUpdate(dataDir, fetch, true) : undefined;
-    process.stdout.write(JSON.stringify({ engine: cfg.localModels.managed.engine ?? "atomic-core", choiceEnabled: true, installed: isCoreBackendInstalled(dataDir), version: activeCoreVersion(dataDir), compatibleVersion: CORE_VERSION, backend: readCoreBackend(dataDir)?.version ?? null, ...(check ? { check } : {}) }) + "\n");
+    process.stdout.write(JSON.stringify({ engine: cfg.localModels.managed.engine ?? "eitny-core", choiceEnabled: true, installed: isCoreBackendInstalled(dataDir), version: activeCoreVersion(dataDir), compatibleVersion: CORE_VERSION, backend: readCoreBackend(dataDir)?.version ?? null, ...(check ? { check } : {}) }) + "\n");
     return 0;
   }
-  if (action !== "atomic-core" && action !== "llama-server") throw new Error("Usage: models engine [status|check|atomic-core|llama-server]");
+  if (action !== "eitny-core" && action !== "llama-server") throw new Error("Usage: models engine [status|check|eitny-core|llama-server]");
   await selectManagedEngine(dataDir, cfg.localModels.managed.port, cfg.localModels.embeddings.port,
     () => persistManagedEngine(cfg.paths.userConfigFile, action));
   process.stdout.write(`engine: ${action}\n`);

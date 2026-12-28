@@ -1,4 +1,4 @@
-# atomic-agent: contributor instructions
+# eitny-agent: contributor instructions
 
 This is the repository-wide contract. Detailed implementation documents are read only for the task at hand. User working agreements still apply.
 
@@ -65,7 +65,7 @@ Other area entry points (use their underlying domain instructions for shared con
 - [sidecar](src/sidecar/README.md).
 ## Development and checks
 
-Use Node >=25.7 and the lockfile: `npm ci` for setup. Tests isolate ATOMIC_AGENT_STATE_DIR; use disposable fixtures, not personal agent data.
+Use Node >=25.7 and the lockfile: `npm ci` for setup. Tests isolate EITNY_AGENT_STATE_DIR; use disposable fixtures, not personal agent data.
 
 - `npm run imports:check`: production dependency boundaries and runtime cycles; include `imports:self-test` for checker edits.
 - `npm run lint`: production TypeScript only; excludes test files.

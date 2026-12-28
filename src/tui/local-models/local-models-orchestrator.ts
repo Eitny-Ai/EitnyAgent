@@ -231,7 +231,7 @@ export interface LocalModelsOrchestratorHooks {
   /** How often a held landing re-checks `isTurnRunning`. Default 1s. */
   heldLandingPollMs?: number;
   /**
-   * Atomic Core could not be installed or started, and the panel now
+   * Eitny Core could not be installed or started, and the panel now
    * offers "download again". For `local_engine_failed`.
    */
   onLocalEngineFailed?: (failure: CoreFailureInfo) => void;
@@ -504,7 +504,7 @@ export class LocalModelsOrchestrator {
   /** Core loads are cancelled by the owning queue operation and also by Stop,
    * which must reach a non-replacing embedding start the queue would not abort. */
   private async trackCoreStart<T>(outer: AbortSignal | undefined, start: (signal?: AbortSignal) => Promise<T>): Promise<T> {
-    if (getConfig().localModels.managed.engine !== "atomic-core") return start(outer);
+    if (getConfig().localModels.managed.engine !== "eitny-core") return start(outer);
     const abort = new AbortController();
     const pending = start(outer ? AbortSignal.any([outer, abort.signal]) : abort.signal);
     this.coreStarts.set(pending, abort);
@@ -518,14 +518,14 @@ export class LocalModelsOrchestrator {
 
   async shutdown(): Promise<void> {
     this.closing = true;
-    if (getConfig().localModels.managed.engine === "atomic-core") this.backendAbort?.abort();
+    if (getConfig().localModels.managed.engine === "eitny-core") this.backendAbort?.abort();
     // close() aborts every queued operation synchronously, so an owned start
     // sees its own signal first and exits quietly; then reach the rest.
     const closed = this.operations.close();
     await this.cancelCoreStarts();
     await closed;
     this.supervisor.stop();
-    if (getConfig().localModels.managed.engine === "atomic-core") await this.backendPullInFlight;
+    if (getConfig().localModels.managed.engine === "eitny-core") await this.backendPullInFlight;
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
     // A held landing keeps its `done` record: the next launch lands it.
@@ -539,7 +539,7 @@ export class LocalModelsOrchestrator {
     this.activeTimer = null;
     this.stopLogsAutoRefresh();
     // Best-effort tear down the daemon we started. Anything the user
-    // launched via `atomic-agent models start` in another terminal has
+    // launched via `eitny-agent models start` in another terminal has
     // its own pid file and is not our responsibility.
     //
     // Awaited (not fire-and-forget): the daemon is spawned `detached`, so
@@ -564,11 +564,11 @@ export class LocalModelsOrchestrator {
         retired = true;
       }
     }
-    // An idle Atomic Core exits with the TUI whether or not this session
+    // An idle Eitny Core exits with the TUI whether or not this session
     // started a model (a failed load, an install, a status check all start
     // Core). Core itself refuses while any model session or other client
     // remains, so a warm `models start` model keeps it. Bounded, no signal.
-    if (!retired && getConfig().localModels.managed.engine === "atomic-core") {
+    if (!retired && getConfig().localModels.managed.engine === "eitny-core") {
       await retireIdleCore(getConfig().paths.localModelsDataDir);
     }
   }
@@ -647,14 +647,14 @@ export class LocalModelsOrchestrator {
         type: "local_models_snapshot_loaded",
         rows,
         backend: {
-          engine: cfg.localModels.managed.engine ?? "atomic-core",
+          engine: cfg.localModels.managed.engine ?? "eitny-core",
           // Core is the engine and the choice is not part of the normal UI: llama.cpp is offered by the
           // core failure notice (R/L) and `/model engine`, so the composer draws no engine control.
-          atomicCoreChoice: false,
+          eitnyCoreChoice: false,
           currentTag: ver?.tag ?? null,
           latestTag,
           updateAvailable,
-          autoUpdate: cfg.localModels.managed.engine === "atomic-core" ? false : cfg.localModels.managed.autoUpdate,
+          autoUpdate: cfg.localModels.managed.engine === "eitny-core" ? false : cfg.localModels.managed.autoUpdate,
         },
         daemon: {
           running: daemon.running,
@@ -1817,7 +1817,7 @@ export class LocalModelsOrchestrator {
       pull: {
         kind: "backend",
         modelId: "_backend",
-        label: getConfig().localModels.managed.engine === "atomic-core" ? "Atomic Core engine" : "llama.cpp backend",
+        label: getConfig().localModels.managed.engine === "eitny-core" ? "Eitny Core engine" : "llama.cpp backend",
         percent: 0,
         transferredBytes: 0,
         totalBytes: 0,
@@ -1877,7 +1877,7 @@ export class LocalModelsOrchestrator {
   }
 
   /**
-   * This computer has no Atomic Core build (`no_backend`, `unsupported`):
+   * This computer has no Eitny Core build (`no_backend`, `unsupported`):
    * report `local_engine_failed`, switch it to the llama-server engine once
    * with one feed line, and leave the next backend pull to install
    * llama.cpp. A retryable failure keeps Core and its "download again"
@@ -1885,7 +1885,7 @@ export class LocalModelsOrchestrator {
    */
   private async fallBackFromCore(failure: CoreFailureInfo | null | undefined): Promise<boolean> {
     const cfg = getConfig();
-    if (this.closing || cfg.localModels.managed.engine !== "atomic-core" || !failure || !shouldFallBackFromCore(failure)) return false;
+    if (this.closing || cfg.localModels.managed.engine !== "eitny-core" || !failure || !shouldFallBackFromCore(failure)) return false;
     this.hooks?.onLocalEngineFailed?.(failure);
     try {
       await selectManagedEngine(cfg.paths.localModelsDataDir, cfg.localModels.managed.port, cfg.localModels.embeddings.port,
@@ -1900,7 +1900,7 @@ export class LocalModelsOrchestrator {
   }
 
   /**
-   * `R` on the Core notice: download Atomic Core again, then start the
+   * `R` on the Core notice: download Eitny Core again, then start the
    * configured model when it is ready to run, so one key gets the operator
    * back to a working model.
    */
@@ -2107,7 +2107,7 @@ export class LocalModelsOrchestrator {
    * Choose the managed engine. Refused while a local model runs; never
    * stops a model or starts a download (`selectManagedEngine`).
    */
-  async chooseEngine(engine: "atomic-core" | "llama-server", opts: { quietIfSelected?: boolean } = {}): Promise<boolean> {
+  async chooseEngine(engine: "eitny-core" | "llama-server", opts: { quietIfSelected?: boolean } = {}): Promise<boolean> {
     // Queued behind any start or stop instead of racing it, and without
     // replacing it: a load in progress finishes, then the running check in
     // selectManagedEngine refuses the change. Choosing never cancels a model.
@@ -2117,14 +2117,14 @@ export class LocalModelsOrchestrator {
     return this.operations.run(() => this.chooseEngineNow(engine, wanted, opts.quietIfSelected === true), false, false);
   }
 
-  private async chooseEngineNow(engine: "atomic-core" | "llama-server", wanted: () => boolean, quietIfSelected: boolean): Promise<boolean> {
+  private async chooseEngineNow(engine: "eitny-core" | "llama-server", wanted: () => boolean, quietIfSelected: boolean): Promise<boolean> {
     if (!wanted()) return false;
     const cfg = getConfig();
     // A newer build's engine reads here as the default, so picking the default is still a change (ATO-1265).
     const setAside = readSetAsideEnumValueOnDiskSync(cfg.paths.userConfigFile, "localModels.managed.engine") !== undefined;
-    if ((cfg.localModels.managed.engine ?? "atomic-core") === engine && !setAside) {
+    if ((cfg.localModels.managed.engine ?? "eitny-core") === engine && !setAside) {
       // The composer's one local row carries the engine already selected: picking it names no engine.
-      if (!quietIfSelected) this.bus.emit({ type: "composer_notice", text: `${engine === "atomic-core" ? "Atomic Chat" : "Local llama"} is already selected.` });
+      if (!quietIfSelected) this.bus.emit({ type: "composer_notice", text: `${engine === "eitny-core" ? "EitnyChat" : "Local llama"} is already selected.` });
       return true;
     }
     try {
@@ -2133,7 +2133,7 @@ export class LocalModelsOrchestrator {
         () => { if (!wanted()) return; persistUserLocalModelsConfig({ managed: { engine } }); saved = true; });
       if (!saved) return false;
       this.bus.emit({ type: "runtime_info", line: `Local engine: ${engine}. Start your model; a missing engine is installed first (B in Models installs it now).` });
-      this.bus.emit({ type: "composer_notice", text: `Inference engine: ${engine === "atomic-core" ? "Atomic Chat" : "Local llama"}.` });
+      this.bus.emit({ type: "composer_notice", text: `Inference engine: ${engine === "eitny-core" ? "EitnyChat" : "Local llama"}.` });
       await this.refresh();
       return true;
     } catch (err) {
@@ -2151,8 +2151,8 @@ export class LocalModelsOrchestrator {
    * Takes effect on the next start; nothing in flight is cancelled.
    */
   async toggleBackendAutoUpdate(): Promise<void> {
-    if (getConfig().localModels.managed.engine === "atomic-core") {
-      this.bus.emit({ type: "runtime_info", line: "Atomic Core checks for updates in the model panel. Press B to install; running models must be stopped first." });
+    if (getConfig().localModels.managed.engine === "eitny-core") {
+      this.bus.emit({ type: "runtime_info", line: "Eitny Core checks for updates in the model panel. Press B to install; running models must be stopped first." });
       return;
     }
     const next = !getConfig().localModels.managed.autoUpdate;
@@ -2172,7 +2172,7 @@ export class LocalModelsOrchestrator {
     const dataDir = cfg.paths.localModelsDataDir;
     let ids: string[] = [];
     if (isBackendDownloaded(dataDir, getConfig().localModels.managed.engine)) {
-      // Under Atomic Core: Core's own llama-server, run as Core runs it.
+      // Under Eitny Core: Core's own llama-server, run as Core runs it.
       const source = managedDeviceSource(dataDir, getConfig().localModels.managed.engine);
       ids = source ? (await listVulkanDevices(source.binPath, source.spawn)).map((d) => d.id) : [];
     }
@@ -2293,7 +2293,7 @@ export class LocalModelsOrchestrator {
     contextSize?: number;
   }): Promise<boolean> {
     if (this.closing) return false;
-    // Re-read after the backend step: a computer without an Atomic Core
+    // Re-read after the backend step: a computer without an Eitny Core
     // build is switched to llama.cpp there (`fallBackFromCore`).
     let cfg = getConfig();
     if (cfg.localModels.mode !== "managed") {
@@ -2383,7 +2383,7 @@ export class LocalModelsOrchestrator {
       const multiGpu = tensorSplit.length > 0;
       const { binaryName } = resolvePlatformAsset();
       const binPath = resolveServerBinPath(dataDir, binaryName, getConfig().localModels.managed.engine);
-      // Under Atomic Core its llama-server needs the environment Core runs it with.
+      // Under Eitny Core its llama-server needs the environment Core runs it with.
       const spawn = managedDeviceSource(dataDir, getConfig().localModels.managed.engine)?.spawn;
       // The CPU-build retry runs on the CPU: a device picked for (or
       // configured against) the crashing GPU build means nothing to it.
@@ -2506,7 +2506,7 @@ export class LocalModelsOrchestrator {
         this.bus.emit({
           type: "runtime_info",
           line: mmprojFile && result.chat.projectorDropped
-            ? `local-llm: vision disabled — Atomic Chat could not load ${def.mmprojFilename}; the model runs text-only`
+            ? `local-llm: vision disabled — EitnyChat could not load ${def.mmprojFilename}; the model runs text-only`
             : mmprojFile
             ? `local-llm: vision enabled (${def.mmprojFilename})`
             : `local-llm: vision disabled — mmproj not downloaded for ${def.id}`,
@@ -2536,17 +2536,17 @@ export class LocalModelsOrchestrator {
         return false;
       }
       const msg = e instanceof Error ? e.message : String(e);
-      // ATO-344/372: Atomic Core's GPU build crashed loading the model.
+      // ATO-344/372: Eitny Core's GPU build crashed loading the model.
       if (
         !opts?.cpuFallbackAttempted &&
-        getConfig().localModels.managed.engine === "atomic-core" &&
+        getConfig().localModels.managed.engine === "eitny-core" &&
         coreCpuFallbackApplies(dataDir, e)
       ) {
         return await this.fallBackToCoreCpuBuildAndRetry(dataDir, msg, opts?.signal, opts?.contextSize);
       }
       if (
         !opts?.cpuFallbackAttempted &&
-        getConfig().localModels.managed.engine !== "atomic-core" &&
+        getConfig().localModels.managed.engine !== "eitny-core" &&
         shouldFallBackToCpuBackend({
           installedAsset: readBackendVersion(dataDir, getConfig().localModels.managed.engine)?.asset,
           configuredVariant: getConfiguredBackendVariant(),
@@ -2572,7 +2572,7 @@ export class LocalModelsOrchestrator {
   }
 
   /**
-   * Atomic Core's twin of the rescue below (ATO-344/372): Core's GPU build
+   * Eitny Core's twin of the rescue below (ATO-344/372): Core's GPU build
    * crashed loading the model, so install Core's CPU build and retry the
    * start once on device cpu. `coreBackendVariant = "cpu"` is recorded
    * only when that retry serves the model; when it does not, the swap is
@@ -2592,7 +2592,7 @@ export class LocalModelsOrchestrator {
       pull: {
         kind: "backend",
         modelId: "_backend",
-        label: "Atomic Core CPU build",
+        label: "Eitny Core CPU build",
         percent: 0,
         transferredBytes: 0,
         totalBytes: 0,
@@ -2697,7 +2697,7 @@ export class LocalModelsOrchestrator {
       pull: {
         kind: "backend",
         modelId: "_backend",
-        label: getConfig().localModels.managed.engine === "atomic-core" ? "Atomic Core engine" : "llama.cpp backend",
+        label: getConfig().localModels.managed.engine === "eitny-core" ? "Eitny Core engine" : "llama.cpp backend",
         percent: 0,
         transferredBytes: 0,
         totalBytes: 0,
@@ -2783,7 +2783,7 @@ export class LocalModelsOrchestrator {
   async stopDaemon(opts?: { silent?: boolean }): Promise<void> {
     this.stopGeneration++;
     this.chatReadyError = "The model was stopped. Start a model and retry the message.";
-    const core = getConfig().localModels.managed.engine === "atomic-core";
+    const core = getConfig().localModels.managed.engine === "eitny-core";
     if (core) this.backendAbort?.abort();
     // run() aborts the waiting or running start synchronously, so that start
     // sees its own signal and ends without reporting a failure. Core loads the
@@ -3059,9 +3059,9 @@ export class LocalModelsOrchestrator {
     } catch {
       /* best-effort during shutdown */
     }
-    // With the models unloaded, the idle Atomic Core daemon goes too. Core
+    // With the models unloaded, the idle Eitny Core daemon goes too. Core
     // itself refuses while any model session or other client remains.
-    if (cfg.localModels.managed.engine === "atomic-core") {
+    if (cfg.localModels.managed.engine === "eitny-core") {
       await retireIdleCore(cfg.paths.localModelsDataDir);
     }
   }
@@ -3593,7 +3593,7 @@ export class LocalModelsOrchestrator {
    * Build an `EmbeddingDaemonInfo` snapshot for the panel. Reads live
    * pid/health from `getEmbeddingDaemonStatus` so the indicator stays
    * accurate even when the daemon was started outside the TUI (e.g.
-   * `atomic-agent models start` in another terminal).
+   * `eitny-agent models start` in another terminal).
    */
   private async collectEmbeddingDaemonInfo(
     dataDir: string,
@@ -3649,7 +3649,7 @@ export class LocalModelsOrchestrator {
             pull: {
               kind: "backend",
               modelId: "_backend",
-              label: getConfig().localModels.managed.engine === "atomic-core" ? "Atomic Core engine" : "llama.cpp backend",
+              label: getConfig().localModels.managed.engine === "eitny-core" ? "Eitny Core engine" : "llama.cpp backend",
               percent: 0,
               transferredBytes: 0,
               totalBytes: 0,
@@ -3672,7 +3672,7 @@ export class LocalModelsOrchestrator {
         this.bus.emit({ type: "local_models_pull_finished", kind: "backend" });
         this.bus.emit({
           type: "runtime_info",
-          line: getConfig().localModels.managed.engine === "atomic-core"
+          line: getConfig().localModels.managed.engine === "eitny-core"
             ? `local-llm: installed ${result.to}${result.from ? ` (was ${result.from})` : ""}`
             : `local-llm: updated llama.cpp ${result.from ?? "none"} → ${result.to}`,
         });
@@ -3767,15 +3767,15 @@ export class LocalModelsOrchestrator {
     const dataDir = cfg.paths.localModelsDataDir;
     const def = getLocalModelDef(mid);
     if (!isBackendDownloaded(dataDir, getConfig().localModels.managed.engine)) {
-      // llama.cpp is never fetched at launch. Atomic Core is the default
+      // llama.cpp is never fetched at launch. Eitny Core is the default
       // engine, and a model that served yesterday must not silently stay
       // down because its engine changed: install it with progress, then
       // start. A failure leaves the panel's retry / llama.cpp notice.
       // A server still running from before the engine changed is adopted
       // below as it is; the install waits for the next start.
-      if (getConfig().localModels.managed.engine !== "atomic-core" || !isModelDownloaded(dataDir, def)) return;
+      if (getConfig().localModels.managed.engine !== "eitny-core" || !isModelDownloaded(dataDir, def)) return;
       if (!(await getDaemonStatus(dataDir, cfg.localModels.managed.port)).running) {
-        this.bus.emit({ type: "runtime_info", line: "local-llm: installing the Atomic Chat engine…" });
+        this.bus.emit({ type: "runtime_info", line: "local-llm: installing the EitnyChat engine…" });
         await this.pullBackend();
         if (this.operations.signal?.aborted || !isBackendDownloaded(dataDir, getConfig().localModels.managed.engine)) return;
       }
@@ -3947,8 +3947,8 @@ export class LocalModelsOrchestrator {
     if (!isBackendDownloaded(dataDir, getConfig().localModels.managed.engine)) {
       this.bus.emit({
         type: "runtime_info",
-        line: getConfig().localModels.managed.engine === "atomic-core"
-          ? "local-llm: installing the Atomic Chat engine…"
+        line: getConfig().localModels.managed.engine === "eitny-core"
+          ? "local-llm: installing the EitnyChat engine…"
           : "local-llm: downloading llama.cpp backend…",
       });
       await this.pullBackend();

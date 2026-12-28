@@ -31,7 +31,7 @@ const CODE_APPS = [
   ["IntelliJ IDEA", "com.jetbrains.intellij"], ["PyCharm", "com.jetbrains.pycharm"], ["WebStorm", "com.jetbrains.WebStorm"],
   ["Warp Preview", "dev.warp.Warp-Preview"], ["Sublime Text 3", "com.sublimetext.3"], ["MacVim", "org.vim.MacVim"], ["Emacs", "org.gnu.Emacs"],
 ].map(([name, bundleId]) => ({ name: name!, bundleId: bundleId! }));
-/** An agent started outside any terminal (the desktop's own launch is `io.atomicagent.desktop`, blocked anyway). */
+/** An agent started outside any terminal (the desktop's own launch is `io.eitnyagent.desktop`, blocked anyway). */
 const NO_HOST = { PATH: "/usr/bin" };
 
 function setup(host: FakeHostOptions = {}, decision: Decision = { approved: true }) {
@@ -72,7 +72,7 @@ describe("os.screen.click", () => {
     const click = fake.ops()[1]!;
     expect(click).toMatchObject({ op: "click", x: 720, y: 450, button: "left", double: false, expectBundleId: "com.apple.finder" });
     // The action script refuses browsers and the blocked apps once more when it posts; terminals take clicks.
-    expect(click.protectedIds).toEqual(expect.arrayContaining(["com.apple.Safari", "io.atomicagent.desktop"]));
+    expect(click.protectedIds).toEqual(expect.arrayContaining(["com.apple.Safari", "io.eitnyagent.desktop"]));
     expect(click.protectedIds).not.toContain("com.googlecode.iterm2");   // the host Terminal (TERM_PROGRAM) stays in
   });
 

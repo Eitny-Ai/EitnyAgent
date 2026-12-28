@@ -14,7 +14,7 @@ import { resolvePlatformAsset } from "./platform-assets.js";
 /**
  * The llama-server a managed launch is asked `--list-devices` of, and how
  * it is run. Under `llama-server` it is the agent's own build, run as is.
- * Under `atomic-core` it is the build Core recorded for its active backend
+ * Under `eitny-core` it is the build Core recorded for its active backend
  * (`backend.json`), the one Core will load the model with, run with the
  * environment Core runs it with (`coreBackendSpawn`). `null` when Core has
  * no backend installed yet: there is nothing to ask until it does.
@@ -25,7 +25,7 @@ export interface ManagedDeviceSource {
 }
 
 export function managedDeviceSource(dataDir: string, engine?: ManagedEngine): ManagedDeviceSource | null {
-  if (engine === "atomic-core") {
+  if (engine === "eitny-core") {
     const backend = readCoreBackend(dataDir);
     return backend ? { binPath: backend.binary, spawn: coreBackendSpawn(backend.binary) } : null;
   }
@@ -33,7 +33,7 @@ export function managedDeviceSource(dataDir: string, engine?: ManagedEngine): Ma
 }
 
 /** Why a launch has no device table to read: Core's backend is not installed. */
-export const CORE_BACKEND_MISSING = "the Atomic Core backend is not installed yet";
+export const CORE_BACKEND_MISSING = "the Eitny Core backend is not installed yet";
 
 /**
  * The launch's device table (`deviceTableOnce`) on the engine's own

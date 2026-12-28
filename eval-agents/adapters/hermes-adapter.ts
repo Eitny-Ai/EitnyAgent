@@ -20,7 +20,7 @@ const DEFAULT_CLI = "hermes";
  *   --ignore-rules  skip auto-injection of AGENTS.md / memory / preloaded
  *                   skills so each GAIA case is stateless (no cross-case memory
  *                   contamination). NOTE: this also disables Hermes' preloaded
- *                   skill bodies — flip ATOMIC_AGENT_HERMES_STATELESS=0 to run
+ *                   skill bodies — flip EITNY_AGENT_HERMES_STATELESS=0 to run
  *                   "fully stock" Hermes with its global memory + skills.
  *
  * The local llama-server endpoint is NOT passed on the CLI (Hermes has no
@@ -52,7 +52,7 @@ export function createHermesAdapter(): AgentAdapter {
         throw new Error(`${cli} not on PATH`);
       }
 
-      const stateless = process.env.ATOMIC_AGENT_HERMES_STATELESS !== "0";
+      const stateless = process.env.EITNY_AGENT_HERMES_STATELESS !== "0";
       const model = process.env.HERMES_LLM_MODEL;
 
       const args = [

@@ -96,12 +96,12 @@ describe("image.generate", () => {
     const core = fakeCore();
     const { built, request } = tool({ withCore: core.withCore, needsCoreInstall: () => true });
     await built.run({ prompt: "a fox" }, ctx());
-    expect(request).toHaveBeenCalledWith(expect.objectContaining({ reason: expect.stringMatching(/downloads the Atomic Chat engine/) }), expect.anything());
+    expect(request).toHaveBeenCalledWith(expect.objectContaining({ reason: expect.stringMatching(/downloads the EitnyChat engine/) }), expect.anything());
   });
 
   it("answers plainly for local models and a missing key, without touching Core", async () => {
     const withCore = vi.fn() as unknown as typeof withImageCore;
-    expect((await tool({ withCore }).built.run({ prompt: "a fox", model: "local" }, ctx())).summary).toMatch(/not available in Atomic Agent yet/);
+    expect((await tool({ withCore }).built.run({ prompt: "a fox", model: "local" }, ctx())).summary).toMatch(/not available in Eitny Agent yet/);
     expect((await tool({ withCore, openRouterKey: () => undefined }).built.run({ prompt: "a fox" }, ctx())).summary).toMatch(/needs an OpenRouter API key/);
     expect(withCore).not.toHaveBeenCalled();
   });
@@ -256,9 +256,9 @@ describe("ATO-425: generation tails", () => {
     t = 6_500; hooks.onCoreProgress!(100, 100 * 1_048_576, 100 * 1_048_576);  // the end always shows
     t = 7_000; hooks.onCoreProgress!(100, 100 * 1_048_576, 100 * 1_048_576);  // once
     expect(lines).toEqual([
-      expect.stringMatching(/downloading the Atomic Chat engine once/),
-      "downloading the Atomic Chat engine · 45% · 45 of 100 MB",
-      "Atomic Chat engine downloaded, starting it",
+      expect.stringMatching(/downloading the EitnyChat engine once/),
+      "downloading the EitnyChat engine · 45% · 45 of 100 MB",
+      "EitnyChat engine downloaded, starting it",
     ]);
     expect(coreDownloadProgress(undefined)).toEqual({});
   });

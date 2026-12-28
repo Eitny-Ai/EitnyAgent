@@ -12,7 +12,7 @@
 //   node eval/scripts/diagnose-hang.mjs coding-rename-function-across-files --timeout-ms 90000
 //
 // What it does:
-//   1. Resolves managed daemon URL via `atomic-agent models status`. If
+//   1. Resolves managed daemon URL via `eitny-agent models status`. If
 //      down, starts it. Cleans up only if we started it.
 //   2. Creates a fresh temp workspace + state dir (mirrors run-case.ts).
 //   3. Seeds config + skills the same way the harness does.
@@ -89,9 +89,9 @@ async function waitForHealth(url, timeoutMs) {
 }
 
 async function ensureDaemon() {
-  const overrideUrl = process.env.ATOMIC_AGENT_EVAL_LLAMA_URL;
+  const overrideUrl = process.env.EITNY_AGENT_EVAL_LLAMA_URL;
   if (overrideUrl) {
-    log(`using ATOMIC_AGENT_EVAL_LLAMA_URL=${overrideUrl}`);
+    log(`using EITNY_AGENT_EVAL_LLAMA_URL=${overrideUrl}`);
     return { baseUrl: overrideUrl, startedByUs: false };
   }
   const status0 = runCli(["models", "status"], { capture: true });
@@ -156,12 +156,12 @@ async function main() {
   const { installEvalSkills } = await import(
     `file://${resolve(REPO_ROOT, "eval", "harness", "install-eval-skills.ts")}`
   );
-  // seedStateDirConfig reads ATOMIC_AGENT_EVAL_LLAMA_URL from env, so
+  // seedStateDirConfig reads EITNY_AGENT_EVAL_LLAMA_URL from env, so
   // we set it here in case the operator did not export it. The harness
   // (eval:full) does this for us via run-full-eval.mjs; this script
   // mimics the same handshake.
-  if (!process.env.ATOMIC_AGENT_EVAL_LLAMA_URL) {
-    process.env.ATOMIC_AGENT_EVAL_LLAMA_URL = daemon.baseUrl;
+  if (!process.env.EITNY_AGENT_EVAL_LLAMA_URL) {
+    process.env.EITNY_AGENT_EVAL_LLAMA_URL = daemon.baseUrl;
   }
   seedStateDirConfig(stateDir);
   installEvalSkills(stateDir);
@@ -190,9 +190,9 @@ async function main() {
       cwd: REPO_ROOT,
       env: {
         ...process.env,
-        ATOMIC_AGENT_STATE_DIR: stateDir,
+        EITNY_AGENT_STATE_DIR: stateDir,
         // crank logs if the runtime supports a level knob
-        ATOMIC_AGENT_LOG_LEVEL: "debug",
+        EITNY_AGENT_LOG_LEVEL: "debug",
         FORCE_COLOR: "0",
         NO_COLOR: "1",
       },
@@ -283,13 +283,13 @@ async function main() {
   }
 
   // 7. Cleanup workspace + daemon (if we started it).
-  if (process.env.ATOMIC_AGENT_EVAL_KEEP_WORKSPACE === "1") {
-    log(`keeping workspace at ${workspace} (ATOMIC_AGENT_EVAL_KEEP_WORKSPACE=1)`);
+  if (process.env.EITNY_AGENT_EVAL_KEEP_WORKSPACE === "1") {
+    log(`keeping workspace at ${workspace} (EITNY_AGENT_EVAL_KEEP_WORKSPACE=1)`);
   } else {
     rmSync(workspace, { recursive: true, force: true });
   }
-  if (daemon.startedByUs && process.env.ATOMIC_AGENT_EVAL_KEEP_DAEMON !== "1") {
-    log(`stopping daemon (set ATOMIC_AGENT_EVAL_KEEP_DAEMON=1 to keep it)`);
+  if (daemon.startedByUs && process.env.EITNY_AGENT_EVAL_KEEP_DAEMON !== "1") {
+    log(`stopping daemon (set EITNY_AGENT_EVAL_KEEP_DAEMON=1 to keep it)`);
     runCli(["models", "stop"]);
   }
 

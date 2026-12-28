@@ -12,7 +12,7 @@ describe("nonInteractiveStdinError", () => {
   it("refuses a piped stdin with an actionable sentence", () => {
     const message = nonInteractiveStdinError({ isTTY: undefined });
     expect(message).toContain("needs an interactive terminal");
-    expect(message).toContain("atomic-agent run");
+    expect(message).toContain("eitny-agent run");
   });
 
   it("stays silent on a real terminal", () => {

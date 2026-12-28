@@ -27,7 +27,7 @@ const FIRST_FRAME_MAX_BYTES = 20 * 1024 * 1024;
 /** A cloud model's progress is a time-based guess; one line this often is enough. */
 const PROGRESS_EVERY_MS = 20_000;
 
-const NO_LOCAL = "Local video models are not available in Atomic Agent yet. Without `model`, the clip is made in the cloud with the OpenRouter key.";
+const NO_LOCAL = "Local video models are not available in Eitny Agent yet. Without `model`, the clip is made in the cloud with the OpenRouter key.";
 const NO_KEY = "Video generation needs an OpenRouter API key. Add one in the provider settings and try again.";
 
 /** One progress line for the running tool card. */
@@ -104,12 +104,12 @@ export function videoApprovalReason(args: VideoArgs, installFirst: boolean): str
   const source = args.image !== undefined ? ` from ${args.image}` : "";
   return `generate a paid ${args.duration}-second video${source} on OpenRouter with ${model}, billed to the OpenRouter account, and save it in the working folder. ` +
     "Stopping the agent does not cancel the charge: once OpenRouter accepts the clip, it bills it" +
-    (installFirst ? "; first downloads the Atomic Chat engine (about 100 MB)" : "");
+    (installFirst ? "; first downloads the EitnyChat engine (about 100 MB)" : "");
 }
 
 /**
  * `video.generate { prompt, image?, duration?, aspect?, resolution?, audio?, seed?, model? }`
- * — make a short clip through Atomic Chat Core's video jobs
+ * — make a short clip through EitnyChat Core's video jobs
  * (`src/local-llm/core/core-video.ts`) on OpenRouter with the user's key,
  * and save it in the session's working folder. The agent shows it by
  * passing the path to `reply { attachments }`.

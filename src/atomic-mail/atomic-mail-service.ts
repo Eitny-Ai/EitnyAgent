@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomInt } from "node:crypto";
 
-import { getConfig, type AtomicAgentConfig } from "../config/index.js";
+import { getConfig, type EitnyAgentConfig } from "../config/index.js";
 import type { DownloadJob } from "../local-llm/index.js";
 import {
   ATOMIC_MAIL_DOMAIN,
@@ -36,7 +36,7 @@ export const CODE_MAX_ATTEMPTS = 5;
 export interface AtomicMailServiceOptions extends AtomicMailClientOptions {
   stateDir?: string;
   env?: NodeJS.ProcessEnv;
-  config?: () => Pick<AtomicAgentConfig, "atomicMail" | "paths">;
+  config?: () => Pick<EitnyAgentConfig, "atomicMail" | "paths">;
   /** Test seam for the six digits. */
   makeCode?: () => string;
 }
@@ -60,7 +60,7 @@ export class AtomicMailService {
   private readonly client: AtomicMailClient;
   private readonly env: NodeJS.ProcessEnv;
   private readonly config: () => Pick<
-    AtomicAgentConfig,
+    EitnyAgentConfig,
     "atomicMail" | "paths"
   >;
   private readonly makeCode: () => string;

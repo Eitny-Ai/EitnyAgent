@@ -1,6 +1,6 @@
-# Atomic Agent on your own server (ATO-595). See docs/user/self-host.md.
+# Eitny Agent on your own server (ATO-595). See docs/user/self-host.md.
 #
-#   1. Put ATOMIC_AGENT_API_KEY=<a long random string> (16+ characters) and
+#   1. Put EITNY_AGENT_API_KEY=<a long random string> (16+ characters) and
 #      your provider key(s), e.g. ANTHROPIC_API_KEY=..., in a .env file next
 #      to this one.
 #   2. docker compose up -d
@@ -12,13 +12,13 @@
 services:
   agent:
     build: .
-    image: atomic-agent:local
+    image: eitny-agent:local
     restart: unless-stopped
     env_file:
       - path: .env
         required: false
     environment:
-      ATOMIC_AGENT_API_KEY: ${ATOMIC_AGENT_API_KEY:?set ATOMIC_AGENT_API_KEY (16+ characters) in .env}
+      EITNY_AGENT_API_KEY: ${EITNY_AGENT_API_KEY:?set EITNY_AGENT_API_KEY (16+ characters) in .env}
     ports:
       - "127.0.0.1:8787:8787"
     volumes:

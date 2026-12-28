@@ -10,15 +10,15 @@ const CLI_BIN = resolve(REPO_ROOT, "dist", "cli", "index.js");
 /**
  * Memory-eval llama lifecycle, adapted from
  * `eval/scripts/run-full-eval.mjs`. Calls the public CLI surface
- * (`atomic-agent models status|start|stop`) so we never reach into
+ * (`eitny-agent models status|start|stop`) so we never reach into
  * private daemon-lifecycle internals — the same path an operator
  * would use by hand.
  *
- * Honours `ATOMIC_AGENT_EVAL_LLAMA_URL` as an explicit bypass:
+ * Honours `EITNY_AGENT_EVAL_LLAMA_URL` as an explicit bypass:
  * when set, the lifecycle is a no-op and the URL is returned as-is
  * (operator owns the daemon out of band).
  *
- * Honours `ATOMIC_AGENT_EVAL_KEEP_DAEMON=1` for back-to-back
+ * Honours `EITNY_AGENT_EVAL_KEEP_DAEMON=1` for back-to-back
  * experiment runs.
  *
  * Throws clearly when the build is stale (CLI binary missing) —
@@ -108,9 +108,9 @@ async function waitForHealth(url: string, timeoutMs: number): Promise<void> {
 export async function bringUpLlama(
   opts: { healthTimeoutMs?: number } = {},
 ): Promise<LlamaHandle> {
-  const overrideUrl = process.env.ATOMIC_AGENT_EVAL_LLAMA_URL;
+  const overrideUrl = process.env.EITNY_AGENT_EVAL_LLAMA_URL;
   if (overrideUrl && overrideUrl.length > 0) {
-    log(`using ATOMIC_AGENT_EVAL_LLAMA_URL=${overrideUrl} (skipping managed daemon control)`);
+    log(`using EITNY_AGENT_EVAL_LLAMA_URL=${overrideUrl} (skipping managed daemon control)`);
     // Don't fail eagerly here — the operator may want to start their daemon
     // after the harness; let runners decide.
     return {
@@ -123,7 +123,7 @@ export async function bringUpLlama(
   const status0 = runCli(["models", "status"], { capture: true });
   if (status0.status !== 0) {
     throw new Error(
-      `\`atomic-agent models status\` failed:\n${status0.stderr || status0.stdout}`,
+      `\`eitny-agent models status\` failed:\n${status0.stderr || status0.stdout}`,
     );
   }
   const info = parseStatus(status0.stdout);
@@ -138,7 +138,7 @@ export async function bringUpLlama(
     log("daemon is down, starting (this can take 30-90s on first load)...");
     const start = runCli(["models", "start"]);
     if (start.status !== 0) {
-      throw new Error(`\`atomic-agent models start\` exited with code ${start.status}`);
+      throw new Error(`\`eitny-agent models start\` exited with code ${start.status}`);
     }
   } else {
     log("daemon already healthy, reusing it");
@@ -155,8 +155,8 @@ export async function bringUpLlama(
       log("daemon was already up when we started — leaving it running");
       return;
     }
-    if (process.env.ATOMIC_AGENT_EVAL_KEEP_DAEMON === "1") {
-      log("ATOMIC_AGENT_EVAL_KEEP_DAEMON=1 — leaving daemon up");
+    if (process.env.EITNY_AGENT_EVAL_KEEP_DAEMON === "1") {
+      log("EITNY_AGENT_EVAL_KEEP_DAEMON=1 — leaving daemon up");
       return;
     }
     log("stopping managed daemon");
@@ -183,14 +183,14 @@ export async function probeEmbeddingDaemon(opts?: {
   // The managed lifecycle resolves chat + embedding URLs from the same
   // `<stateDir>/config.json`. Without a separate `models status
   // --embedding` flag, we lean on the operator-set override; otherwise
-  // we read it from `atomic-agent llama embed-status` if it exists.
+  // we read it from `eitny-agent llama embed-status` if it exists.
   // For v0 we accept an explicit URL parameter and try the user-config
   // default port 18992 as a fallback. This is conservative — better to
   // skip hybrid mode than to silently route to the wrong endpoint.
   const candidates: string[] = [];
   if (opts?.url) candidates.push(opts.url);
-  if (process.env.ATOMIC_AGENT_EVAL_EMBED_URL) {
-    candidates.push(process.env.ATOMIC_AGENT_EVAL_EMBED_URL);
+  if (process.env.EITNY_AGENT_EVAL_EMBED_URL) {
+    candidates.push(process.env.EITNY_AGENT_EVAL_EMBED_URL);
   }
   candidates.push("http://127.0.0.1:18992");
   const timeoutMs = opts?.timeoutMs ?? 2_000;

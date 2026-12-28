@@ -8,17 +8,17 @@ import {
 import { findHiddenCharacters } from "./hidden-characters.js";
 
 /**
- * A recipe as the `atomicagent://recipe/open` link the desktop opens
+ * A recipe as the `eitnyagent://recipe/open` link the desktop opens
  * (ATO-1615, desktop/main/deeplink.ts):
  *
- *   atomicagent://recipe/open?title=Weekly%20report&prompt=Summarise%20%7B%7Bfolder%7D%7D&param=folder=~/Notes
+ *   eitnyagent://recipe/open?title=Weekly%20report&prompt=Summarise%20%7B%7Bfolder%7D%7D&param=folder=~/Notes
  *
  * The whole recipe travels in the link; nothing is downloaded. The limits
  * here are the desktop parser's, so a link made here is one the app takes
  * and a link the app would refuse is refused here too.
  */
 
-export const RECIPE_LINK_PREFIX = "atomicagent://recipe/open";
+export const RECIPE_LINK_PREFIX = "eitnyagent://recipe/open";
 /** DEEPLINK_MAX_LENGTH: a whole link. */
 export const RECIPE_LINK_MAX_LENGTH = 8192;
 /** DEEPLINK_MAX_VALUE / DEEPLINK_MAX_TEXT: one value, and the prompt's. */
@@ -60,7 +60,7 @@ export function recipeToLink(recipe: Recipe): RecipeLinkResult {
 }
 
 /**
- * An `atomicagent://recipe/open` link back into a recipe, with the desktop
+ * An `eitnyagent://recipe/open` link back into a recipe, with the desktop
  * parser's shape rules (scheme, host, path, key names, repeat counts,
  * lengths, control characters) and then the recipe rules every file gets.
  * Never throws. Invisible characters are left for `checkRecipe` to report.
@@ -70,7 +70,7 @@ export function parseRecipeLink(raw: string): RecipeParseResult {
   const text = raw.trim();
   if (!text) return { ok: false, error: "The link is empty." };
   if (text.length > RECIPE_LINK_MAX_LENGTH) return { ok: false, error: `The link is too long (over ${RECIPE_LINK_MAX_LENGTH} characters).` };
-  if (!text.toLowerCase().startsWith("atomicagent://")) return { ok: false, error: "Not an atomicagent:// link." };
+  if (!text.toLowerCase().startsWith("eitnyagent://")) return { ok: false, error: "Not an eitnyagent:// link." };
   if (CONTROL_RE.test(text)) return { ok: false, error: "The link holds control characters." };
   let url: URL;
   try {
@@ -80,9 +80,9 @@ export function parseRecipeLink(raw: string): RecipeParseResult {
   }
   if (url.username || url.password || url.port) return { ok: false, error: "The link carries a user, password or port, which no recipe link has." };
   if (url.hash && url.hash !== "#") return { ok: false, error: "The link carries a #fragment, which no recipe link has." };
-  if (url.hostname.toLowerCase() !== "recipe") return { ok: false, error: "Not a recipe link (atomicagent://recipe/open)." };
+  if (url.hostname.toLowerCase() !== "recipe") return { ok: false, error: "Not a recipe link (eitnyagent://recipe/open)." };
   const path = url.pathname.split("/").filter((s) => s.length > 0).map((s) => s.toLowerCase()).join("/");
-  if (path !== "open" && path !== "") return { ok: false, error: "The recipe link can only open a recipe (atomicagent://recipe/open)." };
+  if (path !== "open" && path !== "") return { ok: false, error: "The recipe link can only open a recipe (eitnyagent://recipe/open)." };
   const values = new Map<string, string[]>();
   const pairs: Array<[string, string]> = [];
   url.searchParams.forEach((value, key) => { pairs.push([key, value]); });
@@ -100,7 +100,7 @@ export function parseRecipeLink(raw: string): RecipeParseResult {
   }
   for (const [key, list] of values) {
     const max = LINK_KEYS[key];
-    if (max === undefined) return { ok: false, error: `The link has a parameter Atomic Agent does not take here ("${key}").` };
+    if (max === undefined) return { ok: false, error: `The link has a parameter Eitny Agent does not take here ("${key}").` };
     if (list.length > max) return { ok: false, error: max === 1 ? `The parameter "${key}" is given more than once.` : `The parameter "${key}" is given more than ${max} times.` };
   }
   const one = (key: string): string | undefined => values.get(key)?.[0];

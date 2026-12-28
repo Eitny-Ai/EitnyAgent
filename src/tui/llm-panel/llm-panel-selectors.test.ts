@@ -280,12 +280,12 @@ describe("llm-panel selectors", () => {
       configMode: "managed" as const,
       activeModelId: "qwen-3.5-4b" as LocalModelDef["id"],
     };
-    const offered = (engine: "llama-server" | "atomic-core"): TuiState => ({
+    const offered = (engine: "llama-server" | "eitny-core"): TuiState => ({
       ...base,
-      localModelsPanel: { ...panel, backend: { ...panel.backend, engine, atomicCoreChoice: true } },
+      localModelsPanel: { ...panel, backend: { ...panel.backend, engine, eitnyCoreChoice: true } },
     });
     expect(selectPromptLlmMeta(offered("llama-server")).provider).toBe("Local");
-    expect(selectPromptLlmMeta(offered("atomic-core")).provider).toBe("Local");
+    expect(selectPromptLlmMeta(offered("eitny-core")).provider).toBe("Local");
   });
 
   it("falls back to the probe's label while no catalog id is chosen", () => {

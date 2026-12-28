@@ -93,7 +93,7 @@ function printPlan(plan, opts) {
     if (opts["server-url"]) out.push(`  server: use existing ${opts["server-url"]}`);
     else out.push(`  server: ${c.server.bin} ${c.server.args.join(" ")}`);
   }
-  out.push(``, `agent config seeded per run (fresh state dir, never ~/.atomic-agent; thinking set per cell):`);
+  out.push(``, `agent config seeded per run (fresh state dir, never ~/.eitny-agent; thinking set per cell):`);
   out.push(`  ${JSON.stringify(buildAgentConfig({ serverUrl: "<server-url>", thinking: "off", maxSteps: "<task.maxSteps>" }))}`);
   out.push(``, `runs: ${plan.runs}; worst case (every run hits its timeout): ${(plan.worstSec / 3600).toFixed(1)} h`);
   out.push(`typical guess (runs end at ~20% of the timeout; not measured yet): ${((plan.worstSec * 0.2) / 3600).toFixed(1)} h`);

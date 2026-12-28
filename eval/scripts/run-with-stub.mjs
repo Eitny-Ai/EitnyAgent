@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const REPO_ROOT = resolve(HERE, "..", "..");
 const STUB_PATH = resolve(HERE, "stub-llama-server.mjs");
-const PORT = Number(process.env.ATOMIC_AGENT_EVAL_STUB_PORT ?? 18991);
+const PORT = Number(process.env.EITNY_AGENT_EVAL_STUB_PORT ?? 18991);
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 
 const stub = spawn(process.execPath, [STUB_PATH, "--port", String(PORT)], {
@@ -61,7 +61,7 @@ try {
     ["vitest", "run", "--config", "eval/vitest.config.ts"],
     {
       cwd: REPO_ROOT,
-      env: { ...process.env, ATOMIC_AGENT_EVAL_LLAMA_URL: BASE_URL },
+      env: { ...process.env, EITNY_AGENT_EVAL_LLAMA_URL: BASE_URL },
       stdio: "inherit",
     },
   );

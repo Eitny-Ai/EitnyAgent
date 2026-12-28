@@ -2,7 +2,7 @@
  * Which sessions have a host that can draw `os.screen.point` marks on
  * this computer's screen (ATO-1018): today only the desktop app, on the
  * chat stream it opens to its own local agent with
- * `X-Atomic-Screen-Overlay: 1`.
+ * `X-Eitny-Screen-Overlay: 1`.
  *
  * Off by default, so the TUI, channels, tasks and a remote desktop get
  * the plain "marks need the desktop app" answer instead of marks that

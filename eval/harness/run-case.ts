@@ -128,7 +128,7 @@ export async function runCase(
 /**
  * Hard wall-clock cap per case. Defaults to 300_000 ms (5 min) — enough
  * head-room for a 9B-class model to finish 5–8 step coding cases at
- * 5–15 s/step. Override with `ATOMIC_AGENT_EVAL_TIMEOUT_MS` for slower
+ * 5–15 s/step. Override with `EITNY_AGENT_EVAL_TIMEOUT_MS` for slower
  * models or longer corpora. `RunCaseDependencies.timeoutMs` wins over
  * the env value when set (used by harness-internal tests).
  */
@@ -136,7 +136,7 @@ function resolveCaseTimeoutMs(deps: RunCaseDependencies): number {
   if (typeof deps.timeoutMs === "number" && deps.timeoutMs > 0) {
     return deps.timeoutMs;
   }
-  const raw = process.env.ATOMIC_AGENT_EVAL_TIMEOUT_MS;
+  const raw = process.env.EITNY_AGENT_EVAL_TIMEOUT_MS;
   if (raw) {
     const parsed = Number.parseInt(raw, 10);
     if (Number.isFinite(parsed) && parsed > 0) return parsed;

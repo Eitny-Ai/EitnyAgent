@@ -10,9 +10,9 @@ describe("renderWebhookTemplate", () => {
 
   it("traverses nested paths", () => {
     const out = renderWebhookTemplate("repo={{body.repository.full_name}}", {
-      repository: { full_name: "atomicbot/atomic-agent" },
+      repository: { full_name: "eitny/eitny-agent" },
     });
-    expect(out).toBe("repo=atomicbot/atomic-agent");
+    expect(out).toBe("repo=eitny/eitny-agent");
   });
 
   it("substitutes numbers and booleans as their string form", () => {

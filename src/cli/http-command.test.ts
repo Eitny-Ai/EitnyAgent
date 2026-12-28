@@ -72,7 +72,7 @@ describe("atag http tokens (ATO-583)", () => {
   ])("usage error for %j is exit 2", async (args) => {
     const out = await run(args);
     expect(out.code).toBe(2);
-    expect(out.err).toContain("Usage: atomic-agent http tokens");
+    expect(out.err).toContain("Usage: eitny-agent http tokens");
   });
 
   it("--help prints the roles and exits 0", async () => {

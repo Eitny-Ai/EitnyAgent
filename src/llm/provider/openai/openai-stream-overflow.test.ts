@@ -9,7 +9,7 @@ import {
 } from "../../reliability/request-size-rejection.js";
 
 /**
- * ATO-2420: llama.cpp (Atomic Chat on 1337, an external llama-server on
+ * ATO-2420: llama.cpp (EitnyChat on 1337, an external llama-server on
  * its OpenAI route) reports an overflow after the stream opened as an
  * `error:` event line, not a `data:` one. Read only for `data:` lines,
  * the stream ended as an empty reply and the overflow compaction never
@@ -50,7 +50,7 @@ function asHttpError(err: OpenAiSseError): OpenAiHttpError {
     "http://127.0.0.1:1337/v1/chat/completions",
     false,
     null,
-    "atomic-chat",
+    "eitny-chat",
     undefined,
     { cause: err, streamError: err.message },
   );

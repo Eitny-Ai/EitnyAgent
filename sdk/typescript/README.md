@@ -1,24 +1,24 @@
-# @atomicagent/sdk (TypeScript)
+# @eitnyagent/sdk (TypeScript)
 
-A thin typed client for Atomic Agent. It starts the agent's NDJSON sidecar as a child process and gives you threads, turns and typed events. No dependencies beyond Node built-ins.
+A thin typed client for Eitny Agent. It starts the agent's NDJSON sidecar as a child process and gives you threads, turns and typed events. No dependencies beyond Node built-ins.
 
 Not published to npm yet: build it from this folder (`npx tsc -p tsconfig.json`) or import `src/` directly.
 
 ## Requirements
 
-- Atomic Agent installed from npm (`npm i -g atomic-agent`), which puts the `atomic-agent-sidecar` command on your PATH.
-- Or a source checkout: pass `binary: "/path/to/atomic-agent/dist/sidecar/main.js"`. A `.js` path is run with the current Node.
+- Eitny Agent installed from npm (`npm i -g eitny-agent`), which puts the `eitny-agent-sidecar` command on your PATH.
+- Or a source checkout: pass `binary: "/path/to/eitny-agent/dist/sidecar/main.js"`. A `.js` path is run with the current Node.
 
-The single-file release binary has no sidecar mode; for that build use the HTTP API (`atomic-agent serve`).
+The single-file release binary has no sidecar mode; for that build use the HTTP API (`eitny-agent serve`).
 
 ## Quickstart
 
 ```ts
-import { AtomicAgent } from "@atomicagent/sdk";
+import { EitnyAgent } from "@eitnyagent/sdk";
 
-const agent = new AtomicAgent({
-  // binary: "/path/to/atomic-agent/dist/sidecar/main.js",
-  // env: { ATOMIC_AGENT_STATE_DIR: "/tmp/agent-state" },
+const agent = new EitnyAgent({
+  // binary: "/path/to/eitny-agent/dist/sidecar/main.js",
+  // env: { EITNY_AGENT_STATE_DIR: "/tmp/agent-state" },
 });
 
 const thread = await agent.startThread({ workingDir: process.cwd() });
@@ -46,7 +46,7 @@ const { reason, stepCount } = await result;
 The agent asks before shell commands, file writes outside the workspace and similar steps. Answer with `onApprovalRequest`:
 
 ```ts
-const agent = new AtomicAgent({
+const agent = new EitnyAgent({
   onApprovalRequest: async (req) => {
     console.log(req.tool, req.reason, req.preview);
     return req.tool === "os.shell" ? { approved: true, grant: "session" } : false;
@@ -71,10 +71,10 @@ A cancel stops only the turn in flight (and any `run()` queued behind it). The t
 
 ## Things to know
 
-- One process hosts one session. `startThread()` replaces the previous thread of the same `AtomicAgent`; use several `AtomicAgent`s for parallel sessions.
+- One process hosts one session. `startThread()` replaces the previous thread of the same `EitnyAgent`; use several `EitnyAgent`s for parallel sessions.
 - Turns on one thread run in order; the sidecar queues a second `run()` behind the first.
 - `env` is added on top of `process.env`.
-- Failed requests reject with `AtomicAgentError` (`code`, `requestType`); a process that fails to start or exits rejects with `SidecarExitedError` (`exitCode`, last `stderr`).
+- Failed requests reject with `EitnyAgentError` (`code`, `requestType`); a process that fails to start or exits rejects with `SidecarExitedError` (`exitCode`, last `stderr`).
 
 ## Protocol types
 

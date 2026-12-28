@@ -110,17 +110,17 @@ describe("a turn's status in the session store", () => {
     stateDir = mkdtempSync(join(tmpdir(), "atomic-runtime-turn-status-"));
     workingDir = mkdtempSync(join(tmpdir(), "atomic-cwd-turn-status-"));
     dbFile = join(stateDir, "sessions.sqlite");
-    mkdirSync(join(workingDir, ".atomic-agent", "skills"), { recursive: true });
-    process.env.ATOMIC_AGENT_STATE_DIR = stateDir;
-    process.env.ATOMIC_AGENT_GRAMMARS_DIR = join(process.cwd(), "grammars");
+    mkdirSync(join(workingDir, ".eitny-agent", "skills"), { recursive: true });
+    process.env.EITNY_AGENT_STATE_DIR = stateDir;
+    process.env.EITNY_AGENT_GRAMMARS_DIR = join(process.cwd(), "grammars");
     resetConfigCache();
   });
 
   afterEach(() => {
     rmSync(stateDir, { recursive: true, force: true });
     rmSync(workingDir, { recursive: true, force: true });
-    delete process.env.ATOMIC_AGENT_STATE_DIR;
-    delete process.env.ATOMIC_AGENT_GRAMMARS_DIR;
+    delete process.env.EITNY_AGENT_STATE_DIR;
+    delete process.env.EITNY_AGENT_GRAMMARS_DIR;
     resetConfigCache();
   });
 

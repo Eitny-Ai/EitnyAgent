@@ -1,5 +1,5 @@
 /**
- * Drive a sequence of `atomic-agent run` sessions against a SHARED
+ * Drive a sequence of `eitny-agent run` sessions against a SHARED
  * `<stateDir>`, with optional consolidator-tick injection between
  * sessions. Each session is a fresh CLI subprocess (so a fresh
  * `sessionId`, a fresh `### conversation` tail, a fresh reflection

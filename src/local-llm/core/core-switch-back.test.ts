@@ -16,7 +16,7 @@ it("ends a failed Core start with the retry hint only", async () => {
   const err = await ensureCore(fixture(), CORE_VERSION).catch((e: unknown) => e);
   expect(err).toBeInstanceOf(CoreUnavailableError);
   expect(err).toMatchObject({ stage: "start", reasonCode: "not_installed", retryable: true });
-  expect((err as Error).message).toBe(`The Atomic Chat engine could not start: it is not installed yet. ${CORE_RETRY_HINT}`);
+  expect((err as Error).message).toBe(`The EitnyChat engine could not start: it is not installed yet. ${CORE_RETRY_HINT}`);
   expect((err as Error).message).not.toMatch(/llama/i);
 });
 
@@ -28,8 +28,8 @@ it("ends a missing backend with the retry hint and no llama.cpp", async () => {
 });
 
 it("wraps once, keeps the first stage and leaves cancellation alone", () => {
-  const first = toCoreUnavailable(new Error("Atomic Core did not become ready."), "start") as CoreUnavailableError;
-  expect(first.reason).toBe("The Atomic Chat engine could not start: Atomic Core did not become ready.");
+  const first = toCoreUnavailable(new Error("Eitny Core did not become ready."), "start") as CoreUnavailableError;
+  expect(first.reason).toBe("The EitnyChat engine could not start: Eitny Core did not become ready.");
   expect(toCoreUnavailable(first, "backend")).toBe(first);
   const abort = new AbortController();
   abort.abort();
@@ -42,7 +42,7 @@ it("wraps once, keeps the first stage and leaves cancellation alone", () => {
 
 it("classifies failures into fixed words with a retry decision", () => {
   const network = toCoreUnavailable(new TypeError("fetch failed"), "download") as CoreUnavailableError;
-  expect(network.info).toMatchObject({ stage: "download", reasonCode: "network", retryable: true, reason: "The Atomic Chat engine could not be downloaded: fetch failed." });
+  expect(network.info).toMatchObject({ stage: "download", reasonCode: "network", retryable: true, reason: "The EitnyChat engine could not be downloaded: fetch failed." });
   const server = toCoreUnavailable(Object.assign(new Error("bad gateway"), { status: 502 }), "backend") as CoreUnavailableError;
   expect(server.info).toMatchObject({ stage: "backend", reasonCode: "server", retryable: true });
   const disk = toCoreUnavailable(Object.assign(new Error("no space"), { code: "ENOSPC" }), "download") as CoreUnavailableError;

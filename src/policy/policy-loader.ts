@@ -9,7 +9,7 @@ import type {
 import { parsePolicyFile, parsePolicyText, type PolicyFile } from "./policy-schema.js";
 
 /** Env var naming a policy to fetch at start (like Goose's `GOOSE_ALLOWLIST`). */
-export const POLICY_URL_ENV = "ATOMIC_POLICY_URL";
+export const POLICY_URL_ENV = "EITNY_POLICY_URL";
 export const USER_POLICY_FILE = "policy.json";
 export const POLICY_CACHE_FILE = "policy-cache.json";
 const DEFAULT_FETCH_TIMEOUT_MS = 3_000;
@@ -28,9 +28,9 @@ export interface PolicyLoaderDeps {
 
 /** The machine-wide file an administrator (MDM, Ansible, GPO) puts in place. */
 export function systemPolicyPath(platform: NodeJS.Platform, env: NodeJS.ProcessEnv): string {
-  if (platform === "darwin") return "/Library/Application Support/AtomicAgent/policy.json";
-  if (platform === "win32") return win32.join(env.ProgramData ?? "C:\\ProgramData", "AtomicAgent", "policy.json");
-  return posix.join("/etc", "atomic-agent", "policy.json");
+  if (platform === "darwin") return "/Library/Application Support/EitnyAgent/policy.json";
+  if (platform === "win32") return win32.join(env.ProgramData ?? "C:\\ProgramData", "EitnyAgent", "policy.json");
+  return posix.join("/etc", "eitny-agent", "policy.json");
 }
 
 export function userPolicyPath(stateDir: string): string {
@@ -159,7 +159,7 @@ function localSources(d: ReturnType<typeof withDefaults>): LoadedPolicySource[] 
 
 /**
  * The URL to fetch: the one the machine-wide file names, else
- * `ATOMIC_POLICY_URL`. A `url` in the user's own file is ignored.
+ * `EITNY_POLICY_URL`. A `url` in the user's own file is ignored.
  */
 function policyUrl(env: NodeJS.ProcessEnv, local: readonly LoadedPolicySource[]): PolicyUrl | undefined {
   const fromSystem = local.find((l) => l.status.kind === "system")?.file?.url;
@@ -183,7 +183,7 @@ export function loadLocalPolicy(deps: PolicyLoaderDeps): EffectivePolicy {
 
 /**
  * The policy at start: both files, then the policy URL (the machine-wide
- * file's `url`, else `ATOMIC_POLICY_URL`) fetched with a short timeout. A good copy is cached; when the fetch fails (offline, a
+ * file's `url`, else `EITNY_POLICY_URL`) fetched with a short timeout. A good copy is cached; when the fetch fails (offline, a
  * 500, bad JSON) the cached copy is used. Never throws, never waits longer
  * than the timeout: a policy server that is down must not stop the agent.
  */

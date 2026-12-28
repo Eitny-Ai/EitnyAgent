@@ -1,4 +1,4 @@
-import type { AtomicAgentConfig } from "../../config/index.js";
+import type { EitnyAgentConfig } from "../../config/index.js";
 import {
   answerProjectTrust,
   inspectProjectTrust,
@@ -9,7 +9,7 @@ import {
 
 export interface ProjectTrustDeps {
   /** Read lazily, so building the orchestrator touches nothing. */
-  config(): AtomicAgentConfig;
+  config(): EitnyAgentConfig;
   /** The folder the TUI was opened in. */
   workingDir(): string;
   emit(action: unknown): void;

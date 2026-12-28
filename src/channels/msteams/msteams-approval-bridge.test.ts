@@ -47,17 +47,17 @@ describe("TeamsApprovalBridge", () => {
     };
     expect(activity.attachments[0]?.contentType).toBe("application/vnd.microsoft.card.adaptive");
     expect(activity.attachments[0]?.content.actions.map((a) => a.data)).toEqual([
-      { atomicApproval: "appr-1", verdict: "yes" },
-      { atomicApproval: "appr-1", verdict: "no" },
+      { eitnyApproval: "appr-1", verdict: "yes" },
+      { eitnyApproval: "appr-1", verdict: "no" },
       // A plain shell request is grantable for the session (ATO-2509).
-      { atomicApproval: "appr-1", verdict: "session" },
+      { eitnyApproval: "appr-1", verdict: "session" },
     ]);
   });
 
   it("settles on an owner's click and replaces the card", async () => {
     const { bridge, api, resolve } = makeBridge();
     await posted(bridge);
-    const reply = await bridge.handleSubmit({ atomicApproval: "appr-1", verdict: "yes" }, OWNER, CONV);
+    const reply = await bridge.handleSubmit({ eitnyApproval: "appr-1", verdict: "yes" }, OWNER, CONV);
     expect(reply).toBe("Approved.");
     expect(resolve).toHaveBeenCalledWith(expect.objectContaining({ approvalId: "appr-1", approved: true }));
     expect(api.updateActivity).toHaveBeenCalledWith(target, "card-1", expect.objectContaining({ type: "message" }));
@@ -66,7 +66,7 @@ describe("TeamsApprovalBridge", () => {
   it("refuses a click from a non-owner and leaves the request open", async () => {
     const { bridge, resolve } = makeBridge();
     await posted(bridge);
-    expect(await bridge.handleSubmit({ atomicApproval: "appr-1", verdict: "yes" }, "aad-stranger", CONV)).toBe("");
+    expect(await bridge.handleSubmit({ eitnyApproval: "appr-1", verdict: "yes" }, "aad-stranger", CONV)).toBe("");
     expect(resolve).not.toHaveBeenCalled();
     expect(bridge.pendingIn(CONV)).toBe(1);
   });
@@ -74,14 +74,14 @@ describe("TeamsApprovalBridge", () => {
   it("refuses a click from another conversation", async () => {
     const { bridge, resolve } = makeBridge();
     await posted(bridge);
-    await bridge.handleSubmit({ atomicApproval: "appr-1", verdict: "yes" }, OWNER, "19:other@thread.tacv2");
+    await bridge.handleSubmit({ eitnyApproval: "appr-1", verdict: "yes" }, OWNER, "19:other@thread.tacv2");
     expect(resolve).not.toHaveBeenCalled();
   });
 
   it("does not save an always rule the card never offered", async () => {
     const { bridge, resolve } = makeBridge({ canGrantAlways: false });
     await posted(bridge);
-    expect(await bridge.handleSubmit({ atomicApproval: "appr-1", verdict: "always" }, OWNER, CONV)).toMatch(/not offered/);
+    expect(await bridge.handleSubmit({ eitnyApproval: "appr-1", verdict: "always" }, OWNER, CONV)).toMatch(/not offered/);
     expect(resolve).not.toHaveBeenCalled();
   });
 

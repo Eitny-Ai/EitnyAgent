@@ -87,7 +87,7 @@ export async function installSelectedBackend(client: CoreControlClient, provider
 
 /**
  * Core owns platform/hardware selection and backend acquisition, as in
- * Atomic Chat. Each version installs into its own folder, so a newer pin is
+ * EitnyChat. Each version installs into its own folder, so a newer pin is
  * installed beside an older active Core even while that one serves models;
  * only switching the active version waits until no model runs
  * (`activated: false`; `activateCoreVersion` switches at the next idle start).
@@ -108,21 +108,21 @@ export async function installCoreBackend(dataDir: string, opts: DownloadFileOpti
     const catalog = await client.call<CoreBackendCatalog>("/backends/llamacpp/catalog", { force: true }, { signal: opts.signal, timeoutMs: 60_000 });
     // Core's recommendation, or the CPU build a Windows x64 machine was moved to (`chooseCoreBackend`).
     const selected = chooseCoreBackend(catalog, getConfiguredCoreBackendVariant());
-    if (!selected) throw new CoreUnavailableError({ stage: "backend", reasonCode: "no_backend", detail: "Atomic Core found no compatible inference backend for this computer" });
+    if (!selected) throw new CoreUnavailableError({ stage: "backend", reasonCode: "no_backend", detail: "Eitny Core found no compatible inference backend for this computer" });
     const [tag, backend, extra] = selected.split("/");
-    if (!tag || !backend || extra || /[\\]/.test(selected) || tag === ".." || backend === "..") throw new Error("Atomic Core returned an invalid backend selection.");
+    if (!tag || !backend || extra || /[\\]/.test(selected) || tag === ".." || backend === "..") throw new Error("Eitny Core returned an invalid backend selection.");
     const asset = catalog.releases?.find(r => r.tag === tag)?.variants.find(v => v.id === backend)?.asset;
     const installed = await installSelectedBackend(client, "llamacpp", { version: tag, backend, ...(asset ? { asset_name: asset } : {}) }, opts);
     const binaryName = process.platform === "win32" ? "llama-server.exe" : "llama-server";
     const binary = [join(installed.path, "build", "bin", binaryName), join(installed.path, "bin", binaryName), join(installed.path, binaryName)].find(existsSync);
-    if (!binary) throw new Error("Atomic Core installed a backend without an executable.");
+    if (!binary) throw new Error("Eitny Core installed a backend without an executable.");
     const record: CoreBackend = { coreVersion: version, provider: "llamacpp", version: tag, backend, binary, installedAt: new Date().toISOString() };
     opts.signal?.throwIfAborted();
     writeCoreJson(join(coreVersionDir(dataDir, version), "backend.json"), record);
     // A model may have started on the active Core during the install.
     const activated = await activeCoreIdle(dataDir);
     if (activated) writeActiveVersion(dataDir, version);
-    return { ok: true, tag: `Atomic Core ${version} · ${tag}`, activated };
+    return { ok: true, tag: `Eitny Core ${version} · ${tag}`, activated };
   }, opts.signal);
   } catch (err) { throw toCoreUnavailable(err, "backend", opts.signal); }
   }, { waitMs: 0 });

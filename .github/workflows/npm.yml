@@ -1,7 +1,7 @@
 name: npm
 
-# Publishes a CLI release to npm: the launcher `atomic-agent` (commands `atag` and
-# `atomic-agent`) and one `@atomicbot/atag-<slug>` package per release bundle, made
+# Publishes a CLI release to npm: the launcher `eitny-agent` (commands `atag` and
+# `eitny-agent`) and one `@eitnyai/atag-<slug>` package per release bundle, made
 # from the published release's own archives (scripts/npm-packages.ts,
 # scripts/npm-packaging.ts, scripts/docs/npm.md). Publishing a vX.Y.Z release on
 # GitHub fires `release: published`, which runs this; desktop-v* releases, drafts
@@ -10,12 +10,10 @@ name: npm
 #   gh workflow run npm.yml -f tag=v0.7.1                 # publish that release
 #   gh workflow run npm.yml -f tag=v0.7.1 -f dry_run=true # stage and `npm publish --dry-run`
 #
-# Secret: NPM_TOKEN, a granular npm token allowed to publish `atomic-agent` and the
-# `@atomicbot` scope. Without it a published release only logs a notice; nothing fails.
+# Secret: NPM_TOKEN, a granular npm token allowed to publish `eitny-agent` and the
+# `@eitnyai` scope. Without it a published release only logs a notice; nothing fails.
 # A version already on npm is skipped, so re-running after a partial failure is safe.
 on:
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       tag:
@@ -87,8 +85,8 @@ jobs:
         run: |
           set -euo pipefail
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir dl \
-            -p 'atomic-agent-*.tar.gz' -p 'atomic-agent-*.tar.gz.sha256' \
-            -p 'atomic-agent-*.zip' -p 'atomic-agent-*.zip.sha256'
+            -p 'eitny-agent-*.tar.gz' -p 'eitny-agent-*.tar.gz.sha256' \
+            -p 'eitny-agent-*.zip' -p 'eitny-agent-*.zip.sha256'
           ls -la dl
 
       - name: Stage the packages

@@ -39,7 +39,7 @@ describe("atag launch (ATO-2172)", () => {
 
   it("--print-env for codex masks the token variable too", async () => {
     const r = await run(["codex", "--print-env"]);
-    expect(r.out).toContain(`export ATOMIC_AGENT_TOKEN='${MASKED}'`);
+    expect(r.out).toContain(`export EITNY_AGENT_TOKEN='${MASKED}'`);
     expect(r.out).not.toContain("the-lasting-token");
     expect(r.out).toContain("/usr/local/bin/codex -c");
   });

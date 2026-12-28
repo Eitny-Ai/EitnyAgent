@@ -15,10 +15,10 @@ function fakeFetch(routes: Routes, seen: string[] = []) {
 }
 
 describe("resolveModelLabel", () => {
-  it("uses ATOMIC_AGENT_EVAL_MODEL_ID first", async () => {
+  it("uses EITNY_AGENT_EVAL_MODEL_ID first", async () => {
     const seen: string[] = [];
     const label = await resolveModelLabel(
-      { ATOMIC_AGENT_EVAL_MODEL_ID: " pinned-model ", ATOMIC_AGENT_EVAL_LLAMA_URL: "http://h:1" },
+      { EITNY_AGENT_EVAL_MODEL_ID: " pinned-model ", EITNY_AGENT_EVAL_LLAMA_URL: "http://h:1" },
       fakeFetch({}, seen),
     );
     expect(label).toBe("pinned-model");
@@ -31,7 +31,7 @@ describe("resolveModelLabel", () => {
 
   it("reads /v1/models and strips a trailing /v1", async () => {
     const label = await resolveModelLabel(
-      { ATOMIC_AGENT_EVAL_LLAMA_URL: "http://h:1/v1/" },
+      { EITNY_AGENT_EVAL_LLAMA_URL: "http://h:1/v1/" },
       fakeFetch({ "http://h:1/v1/models": { data: [{ id: "model-a" }] } }),
     );
     expect(label).toBe("model-a");
@@ -40,20 +40,20 @@ describe("resolveModelLabel", () => {
   it("falls back to /props alias, then the file name of model_path", async () => {
     expect(
       await resolveModelLabel(
-        { ATOMIC_AGENT_EVAL_LLAMA_URL: "http://h:1" },
+        { EITNY_AGENT_EVAL_LLAMA_URL: "http://h:1" },
         fakeFetch({ "http://h:1/v1/models": new Error("down"), "http://h:1/props": { model_alias: "alias-b" } }),
       ),
     ).toBe("alias-b");
     expect(
       await resolveModelLabel(
-        { ATOMIC_AGENT_EVAL_LLAMA_URL: "http://h:1" },
+        { EITNY_AGENT_EVAL_LLAMA_URL: "http://h:1" },
         fakeFetch({ "http://h:1/props": { model_path: "/models/dir/model-c.gguf" } }),
       ),
     ).toBe("model-c.gguf");
   });
 
   it("never throws when nothing answers", async () => {
-    const label = await resolveModelLabel({ ATOMIC_AGENT_EVAL_LLAMA_URL: "http://h:1" }, fakeFetch({}));
+    const label = await resolveModelLabel({ EITNY_AGENT_EVAL_LLAMA_URL: "http://h:1" }, fakeFetch({}));
     expect(label).toMatch(/^unknown/);
   });
 });

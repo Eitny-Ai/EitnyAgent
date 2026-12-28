@@ -25,7 +25,7 @@
  * and it stays inside the `^[A-Za-z0-9_-]{1,64}$` shape the strict
  * providers validate function names against.
  */
-export const CONTRACT_PROBE_TOOL_NAME = "atomic_contract_probe";
+export const CONTRACT_PROBE_TOOL_NAME = "eitny_contract_probe";
 
 /**
  * Which tool-choice mode a probe request ran in. `required_named` is the

@@ -1,7 +1,7 @@
 #!/usr/bin/env -S npx tsx
 /**
  * Re-grade a LoCoMo `questions.ndjson` with the configured LLM judge
- * (`ATOMIC_AGENT_JUDGE_MODEL`, default `openai/gpt-5.4-mini` via
+ * (`EITNY_AGENT_JUDGE_MODEL`, default `openai/gpt-5.4-mini` via
  * OpenRouter). Standalone — does NOT touch the agent / llama-server.
  *
  * Use when:
@@ -10,7 +10,7 @@
  *  - you want to re-grade an existing run with a different judge
  *    model for an inter-judge cross-check;
  *  - you want to add judge scores to runs that were originally
- *    scored without a judge (`ATOMIC_AGENT_LOCOMO_JUDGE_DISABLED=1`).
+ *    scored without a judge (`EITNY_AGENT_LOCOMO_JUDGE_DISABLED=1`).
  *
  * Usage:
  *   npx tsx eval-memory/scripts/locomo-rejudge.ts \
@@ -198,7 +198,7 @@ async function main(): Promise<number> {
 
   const resolved = resolveJudge();
   if (!resolved) {
-    log("no judge configured (set OPENROUTER_API_KEY + ATOMIC_AGENT_JUDGE_MODEL)");
+    log("no judge configured (set OPENROUTER_API_KEY + EITNY_AGENT_JUDGE_MODEL)");
     return 2;
   }
   log(`judge: ${resolved.config.model} (concurrency=${args.concurrency})`);

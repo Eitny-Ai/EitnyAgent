@@ -25,7 +25,7 @@ beforeEach(() => {
   const binary = join(dir, "binary"); writeFileSync(binary, "fixture");
   writeCoreJson(join(coreVersionDir(dir, CORE_VERSION), "backend.json"), { coreVersion: CORE_VERSION, provider: "llamacpp", binary, version: "b1", backend: "test" });
   // Core is up and owns the session: readCoreSession / coreKeyForUrl see it as live.
-  writeCoreJson(join(coreDataDir(dir, CORE_VERSION), "atomic-core", "instance.lock"), { state: "ready", pid: process.pid, instance_id: "owned" });
+  writeCoreJson(join(coreDataDir(dir, CORE_VERSION), "eitny-core", "instance.lock"), { state: "ready", pid: process.pid, instance_id: "owned" });
 });
 afterEach(() => {
   child?.kill("SIGKILL"); child = null;
@@ -130,7 +130,7 @@ describe("a Core model server that has not exited after its stop (ATO-1748)", ()
   });
 
   describe("once Core itself has gone (models stop, TUI exit)", () => {
-    beforeEach(() => rmSync(join(coreDataDir(dir, CORE_VERSION), "atomic-core", "instance.lock"), { force: true }));
+    beforeEach(() => rmSync(join(coreDataDir(dir, CORE_VERSION), "eitny-core", "instance.lock"), { force: true }));
 
     it("is not an orphan: no orphan key, no new Core started to reap it", async () => {
       const { pid, port } = await lingeringSession();

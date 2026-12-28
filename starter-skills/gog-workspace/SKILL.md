@@ -62,13 +62,13 @@ Do not run `setup-gog.sh` or `setup-gog.ps1` through tools: it bundles the insta
 macOS / Linux:
 
 ```bash
-bash ~/.atomic-agent/skills/gog-workspace/scripts/setup-gog.sh
+bash ~/.eitny-agent/skills/gog-workspace/scripts/setup-gog.sh
 ```
 
 Windows:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\.atomic-agent\skills\gog-workspace\scripts\setup-gog.ps1"
+powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\.eitny-agent\skills\gog-workspace\scripts\setup-gog.ps1"
 ```
 
 The user needs a Desktop OAuth client JSON from Google Cloud Console. The setup script stores it with `gog auth credentials ...`, then runs `gog auth add ...`.

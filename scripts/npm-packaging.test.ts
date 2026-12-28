@@ -18,9 +18,9 @@ import {
   versionFromTag,
 } from "./npm-packaging.js";
 // The launcher's own table: published as-is, so it must agree with the release matrix.
-import * as launcher from "../packaging/npm/atomic-agent/lib/platform.js";
+import * as launcher from "../packaging/npm/eitny-agent/lib/platform.js";
 
-const LAUNCHER_DIR = fileURLToPath(new URL("../packaging/npm/atomic-agent/", import.meta.url));
+const LAUNCHER_DIR = fileURLToPath(new URL("../packaging/npm/eitny-agent/", import.meta.url));
 
 describe("npm packages of a release", () => {
   it("one platform package per release target, named the way the launcher looks for it", () => {
@@ -32,12 +32,12 @@ describe("npm packages of a release", () => {
     }
     expect(launcher.slugFor("freebsd", "x64")).toBeUndefined();
     expect(launcher.slugFor("linux", "ia32")).toBeUndefined();
-    expect(platformPackageName("darwin-arm64")).toBe("@atomicbot/atag-darwin-arm64");
+    expect(platformPackageName("darwin-arm64")).toBe("@eitnyai/atag-darwin-arm64");
   });
 
   it("reads the release asset names package-bundle.ts writes", () => {
-    expect(archiveName(targetForSlug("darwin-arm64"))).toBe("atomic-agent-darwin-arm64.tar.gz");
-    expect(archiveName(targetForSlug("win32-x64"))).toBe("atomic-agent-win32-x64.zip");
+    expect(archiveName(targetForSlug("darwin-arm64"))).toBe("eitny-agent-darwin-arm64.tar.gz");
+    expect(archiveName(targetForSlug("win32-x64"))).toBe("eitny-agent-win32-x64.zip");
     expect(() => targetForSlug("darwin-ppc")).toThrow(/unknown target/);
   });
 
@@ -61,7 +61,7 @@ describe("npm packages of a release", () => {
       version: "0.7.1",
       bundled: { "playwright-core": "1.56.0", "better-sqlite3": "12.4.1", bindings: "1.5.0" },
     });
-    expect(manifest.name).toBe("@atomicbot/atag-linux-arm64");
+    expect(manifest.name).toBe("@eitnyai/atag-linux-arm64");
     expect(manifest.version).toBe("0.7.1");
     expect(manifest.os).toEqual(["linux"]);
     expect(manifest.cpu).toEqual(["arm64"]);
@@ -107,13 +107,13 @@ describe("npm packages of a release", () => {
   it("the launcher depends on exactly the staged platform packages at the same version", () => {
     const template = JSON.parse(readFileSync(join(LAUNCHER_DIR, "package.json"), "utf8")) as Record<string, unknown>;
     const manifest = launcherManifest(template, "0.7.1", ["win32-x64", "darwin-arm64"]);
-    expect(manifest.name).toBe("atomic-agent");
+    expect(manifest.name).toBe("eitny-agent");
     expect(manifest.version).toBe("0.7.1");
     expect(manifest.optionalDependencies).toEqual({
-      "@atomicbot/atag-darwin-arm64": "0.7.1",
-      "@atomicbot/atag-win32-x64": "0.7.1",
+      "@eitnyai/atag-darwin-arm64": "0.7.1",
+      "@eitnyai/atag-win32-x64": "0.7.1",
     });
-    expect(manifest.bin).toEqual({ atag: "bin/atag.js", "atomic-agent": "bin/atag.js" });
+    expect(manifest.bin).toEqual({ atag: "bin/atag.js", "eitny-agent": "bin/atag.js" });
     expect(() => launcherManifest(template, "0.7.1", [])).toThrow();
   });
 
@@ -121,7 +121,7 @@ describe("npm packages of a release", () => {
     expect(publishOrder(["win32-x64", "darwin-arm64"])).toEqual([
       "darwin-arm64",
       "win32-x64",
-      "atomic-agent",
+      "eitny-agent",
     ]);
   });
 });

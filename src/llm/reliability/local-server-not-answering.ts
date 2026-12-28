@@ -10,7 +10,7 @@ import { TransportError } from "./llm-failures.js";
  *
  * The wait itself is unchanged: an external server is the operator's to
  * run and may come back on its own (`local-engine-state.ts`). Modelled on
- * `AtomicChatNotRunningError` / `LocalEngineDownError`: still a
+ * `EitnyChatNotRunningError` / `LocalEngineDownError`: still a
  * `transport` failure, the refusal kept on `cause`. Precedent: OpenClaw's
  * local service diagnostics (591ab3558a), which say Ollama is not
  * answering and how to fix it.
@@ -31,7 +31,7 @@ const APP_NAME: Record<LocalServerApp, string> = { ollama: "Ollama", lmstudio: "
 
 /** The sentence every surface shows. */
 export function localServerNotAnsweringMessage(server: LocalServerIdentity): string {
-  return `${APP_NAME[server.app]} isn't answering at ${server.url}. Open ${APP_NAME[server.app]}, or start it with: atomic-agent local-servers start ${server.app}`;
+  return `${APP_NAME[server.app]} isn't answering at ${server.url}. Open ${APP_NAME[server.app]}, or start it with: eitny-agent local-servers start ${server.app}`;
 }
 
 export class LocalServerNotAnsweringError extends TransportError {

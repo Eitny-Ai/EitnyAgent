@@ -20,14 +20,14 @@ export interface PortHolder {
   /** Absolute path of the holder's executable, `null` when unreadable. */
   executable: string | null;
   /**
-   * The atomic-agent local-models data dir the holder was launched from
-   * (`<dataDir>/backend/llama-server`, or Atomic Core's llama-server under
+   * The eitny-agent local-models data dir the holder was launched from
+   * (`<dataDir>/backend/llama-server`, or Eitny Core's llama-server under
    * `<dataDir>/core/versions/<v>/data/`), or `null` when it is not an
-   * atomic-agent managed llama-server.
+   * eitny-agent managed llama-server.
    */
   atagDataDir: string | null;
   /**
-   * True when it is Atomic Core's llama-server: Core owns that process, so
+   * True when it is Eitny Core's llama-server: Core owns that process, so
    * it is adopted or stopped through Core, never signalled from here.
    */
   coreManaged?: boolean;
@@ -162,7 +162,7 @@ export function parseSsPid(stdout: string): number | null {
 /**
  * `<dataDir>/backend/llama-server[.exe]` with the backend's version
  * file beside it — the shape `resolveServerBinPath` installs. Anything
- * else (Atomic Chat's, Ollama's, a hand-built server) is not ours.
+ * else (EitnyChat's, Ollama's, a hand-built server) is not ours.
  */
 export function atagDataDirOf(
   executable: string,
@@ -177,7 +177,7 @@ export function atagDataDirOf(
 }
 
 /**
- * Atomic Core's llama-server for one of our data dirs: the binary sits
+ * Eitny Core's llama-server for one of our data dirs: the binary sits
  * somewhere under `<dataDir>/core/versions/<version>/data/` (Core installs
  * its backends there, e.g. `.../llamacpp/backends/<tag>/<id>/build/bin/`),
  * with the version's `verified.json` that the agent writes on install.
@@ -206,7 +206,7 @@ export function coreDataDirOf(
 }
 
 /**
- * Whether anything of that state dir is still running: an atomic-agent
+ * Whether anything of that state dir is still running: an eitny-agent
  * process (TUI, `serve`, the desktop sidecar) keeps `sessions.sqlite`
  * open for its whole life. `true` when unknown — no lsof, Windows, a
  * relocated data dir — because a wrong "abandoned" kills a live model.

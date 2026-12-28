@@ -89,7 +89,7 @@ export function resolveDraftCandidate(
   if (id === model.id) return { skip: `${id} cannot draft for itself` };
   const found = deps.lookup(id);
   if (!found.known) return { skip: `unknown draft model ${id}` };
-  if (found.path === null) return { skip: `draft model ${id} is not downloaded; run 'atomic-agent models pull ${id}'` };
+  if (found.path === null) return { skip: `draft model ${id} is not downloaded; run 'eitny-agent models pull ${id}'` };
   return { candidate: { id, path: found.path, sizeBytes: found.sizeBytes } };
 }
 
@@ -126,7 +126,7 @@ export interface DraftLaunchInput {
   candidate: DraftCandidate;
   /** `true` when the operator named the draft (an id or a path), not `"auto"`. */
   explicit: boolean;
-  engine: "llama-server" | "atomic-core";
+  engine: "llama-server" | "eitny-core";
   /** The launch's device: `"cpu"` gets no draft. */
   device: string | undefined;
   /** The chat model's cache cannot drop rejected tokens (recurrent / hybrid). */
@@ -151,7 +151,7 @@ export interface DraftLaunchDecision {
   args: string[];
   /** The draft's catalog id or path, set only when it joins the launch. */
   draft?: string;
-  /** The `[atomic-agent] launch: draft: ...` text. */
+  /** The `[eitny-agent] launch: draft: ...` text. */
   reason: string;
 }
 
@@ -169,8 +169,8 @@ const gib = (bytes: number): string => `${(bytes / GIB).toFixed(1)} GiB`;
 export function decideDraftLaunch(input: DraftLaunchInput): DraftLaunchDecision {
   const name = input.candidate.id ?? input.candidate.path;
   const skip = (why: string): DraftLaunchDecision => ({ args: [], reason: `draft: off (${name}: ${why})` });
-  if (input.engine === "atomic-core") {
-    return skip("Atomic Core does not run speculative decoding on this engine yet; set localModels.managed.engine to llama-server");
+  if (input.engine === "eitny-core") {
+    return skip("Eitny Core does not run speculative decoding on this engine yet; set localModels.managed.engine to llama-server");
   }
   if (input.device === "cpu") return skip("speculative decoding needs a GPU");
   if (input.targetRecurrent) return skip("the model keeps a recurrent state, which cannot take back rejected draft tokens");
@@ -236,4 +236,4 @@ export function draftRetryOptions<T extends { draftModel?: DraftModelPreference;
 }
 
 export const DRAFT_RETRY_NOTE =
-  "[atomic-agent] launch: draft: the load with a draft model failed; retrying once without --model-draft\n";
+  "[eitny-agent] launch: draft: the load with a draft model failed; retrying once without --model-draft\n";

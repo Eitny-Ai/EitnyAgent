@@ -115,8 +115,8 @@ describe("handleTeamsActivity", () => {
 
   it("routes an owner's card click to the bridge and posts its answer", async () => {
     const { ctx, posted, bridge, runTurn } = makeCtx();
-    await handleTeamsActivity(personal("", { value: { atomicApproval: "appr-1", verdict: "yes" } }), ctx);
-    expect(bridge.handleSubmit).toHaveBeenCalledWith({ atomicApproval: "appr-1", verdict: "yes" }, OWNER, "a:personal-1");
+    await handleTeamsActivity(personal("", { value: { eitnyApproval: "appr-1", verdict: "yes" } }), ctx);
+    expect(bridge.handleSubmit).toHaveBeenCalledWith({ eitnyApproval: "appr-1", verdict: "yes" }, OWNER, "a:personal-1");
     expect(posted[0]?.text).toBe("Approved.");
     expect(runTurn).not.toHaveBeenCalled();
   });
@@ -124,7 +124,7 @@ describe("handleTeamsActivity", () => {
   it("never lets a non-owner's card click reach the bridge", async () => {
     const { ctx, bridge } = makeCtx();
     await handleTeamsActivity(
-      personal("", { from: { id: "29:x", aadObjectId: "aad-stranger" }, value: { atomicApproval: "appr-1", verdict: "yes" } }),
+      personal("", { from: { id: "29:x", aadObjectId: "aad-stranger" }, value: { eitnyApproval: "appr-1", verdict: "yes" } }),
       ctx,
     );
     expect(bridge.handleSubmit).not.toHaveBeenCalled();

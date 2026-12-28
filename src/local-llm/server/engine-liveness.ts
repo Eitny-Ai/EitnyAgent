@@ -28,7 +28,7 @@ import { classifyPidLiveness } from "./daemon-lifecycle.js";
  *               cannot be read (ATO-1433).
  *
  * Both managed engines keep the model process's pid in the same file:
- * llama-server writes its child's pid right after the spawn, Atomic Core
+ * llama-server writes its child's pid right after the spawn, Eitny Core
  * writes the session's pid once the load returns. A Core load in progress
  * holds the engine operation lock, which is why that is checked first.
  *

@@ -26,7 +26,7 @@ import { remoteMediaProblem } from "./raw-model-body-guard.js";
  * `/v1/chat/completions` on serve runs the agent (tools, memory, a
  * session). These routes run nothing of the agent: they pass an
  * OpenAI-compatible request straight to the local model server the agent
- * uses now (`localModels.url`, the managed llama-server or Atomic Core),
+ * uses now (`localModels.url`, the managed llama-server or Eitny Core),
  * add that server's private key on the way, and stream its answer back
  * unchanged. The precedent is LM Studio's "Serve on Local Network", Jan's
  * Local API Server and Ollama's "Expose" switch.
@@ -48,7 +48,7 @@ export const RAW_MODEL_PREFIX = "/raw/v1";
  * answered the network; this says why it stopped and how to let it in.
  */
 export const LOCAL_ONLY_HINT =
-  "Model sharing is set to this computer only, so other devices get 404 here; to let them in, run: atomic-agent models share --network";
+  "Model sharing is set to this computer only, so other devices get 404 here; to let them in, run: eitny-agent models share --network";
 
 /**
  * ATO-2483: the body cap of the raw route. Every other route keeps
@@ -91,7 +91,7 @@ export interface RawModelShareDeps {
 
 /**
  * Read from the config file on every request rather than the process
- * cache, so `atomic-agent models share` in another terminal (or `--off`)
+ * cache, so `eitny-agent models share` in another terminal (or `--off`)
  * takes effect on a serve that is already running.
  */
 export function isModelShareEnabled(): boolean {
@@ -133,7 +133,7 @@ export function createRawModelHandlers(deps: RawModelShareDeps = defaultRawModel
   const onLocalOnly = (): void => {
     if (toldLocalOnly) return;
     toldLocalOnly = true;
-    say(`[atomic-agent] model share: refused a request from another device. ${LOCAL_ONLY_HINT}\n`);
+    say(`[eitny-agent] model share: refused a request from another device. ${LOCAL_ONLY_HINT}\n`);
   };
 
   const handle = (method: "GET" | "POST", path: string): HttpHandler => async (req, res) => {
@@ -162,7 +162,7 @@ export function createRawModelHandlers(deps: RawModelShareDeps = defaultRawModel
         body,
         doFetch,
         unreachable: openaiError(
-          "The local model is not running; start it in Atomic Agent and try again",
+          "The local model is not running; start it in Eitny Agent and try again",
           "server_error",
           null,
           "model_unreachable",
@@ -202,7 +202,7 @@ function admit(req: IncomingMessage, res: ServerResponse, deps: RawModelShareDep
     sendError(
       res,
       503,
-      openaiError("Model sharing is on but has no key yet; run: atomic-agent models share", "server_error", null, "share_key_missing"),
+      openaiError("Model sharing is on but has no key yet; run: eitny-agent models share", "server_error", null, "share_key_missing"),
     );
     return false;
   }

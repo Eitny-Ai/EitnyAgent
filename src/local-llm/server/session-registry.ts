@@ -24,12 +24,12 @@ import { join } from "node:path";
  * `autoStartIfReady` restarts it either way.
  *
  * Shared state dir with the desktop app (ATO-416). The desktop and the
- * terminal agent use one `~/.atomic-agent`, so the desktop takes part in
+ * terminal agent use one `~/.eitny-agent`, so the desktop takes part in
  * this registry as a session of its own. The format it mirrors:
  *
  *  - directory: `<localModelsDataDir>/sessions/` — `<stateDir>/models/
  *    sessions/` unless `localModels.managed.dataDirOverride` is set
- *    (`~/.atomic-agent/models/sessions/` by default);
+ *    (`~/.eitny-agent/models/sessions/` by default);
  *  - one file per live process, named by its pid in canonical decimal
  *    (no sign, no leading zeros, no extension), e.g. `.../sessions/4242`;
  *  - the content is the same pid as text; it is not read back — only the
@@ -37,7 +37,7 @@ import { join } from "node:path";
  *    whose pid is dead is deleted by the next scan.
  *
  * The desktop runs every `atag` it spawns with
- * `ATOMIC_AGENT_SESSION_PARENT_PID=<desktop pid>`. That child is part of
+ * `EITNY_AGENT_SESSION_PARENT_PID=<desktop pid>`. That child is part of
  * the desktop's session, not another app: the desktop's marker counts as
  * SELF for it, exactly like the child's own pid. Without that, every
  * `atag models …` the desktop runs would see the desktop as "another
@@ -48,7 +48,7 @@ import { join } from "node:path";
 const SESSIONS_DIR = "sessions";
 
 /** Env var naming the pid of the app whose session this process belongs to. */
-export const SESSION_PARENT_PID_ENV = "ATOMIC_AGENT_SESSION_PARENT_PID";
+export const SESSION_PARENT_PID_ENV = "EITNY_AGENT_SESSION_PARENT_PID";
 
 /**
  * The session parent pid from `env` (ATO-416), or `null` when it is
@@ -117,7 +117,7 @@ export function registerSession(dataDir: string): () => void {
  * encountered so the directory cannot accumulate garbage.
  *
  * "Other" excludes this process and, when `env` names one, the session
- * parent (`ATOMIC_AGENT_SESSION_PARENT_PID`, see the module comment): an
+ * parent (`EITNY_AGENT_SESSION_PARENT_PID`, see the module comment): an
  * `atag` the desktop spawned is the desktop's own session. A dead
  * parent's marker is still reclaimed like any stale one.
  */

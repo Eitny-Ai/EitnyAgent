@@ -38,21 +38,21 @@ async function main() {
 
   const extraEnv = {};
   if (embedUrl) {
-    extraEnv.ATOMIC_AGENT_EVAL_EMBED_URL = embedUrl;
-    if (process.env.ATOMIC_AGENT_EVAL_EMBED_DIM) {
-      extraEnv.ATOMIC_AGENT_EVAL_EMBED_DIM = process.env.ATOMIC_AGENT_EVAL_EMBED_DIM;
+    extraEnv.EITNY_AGENT_EVAL_EMBED_URL = embedUrl;
+    if (process.env.EITNY_AGENT_EVAL_EMBED_DIM) {
+      extraEnv.EITNY_AGENT_EVAL_EMBED_DIM = process.env.EITNY_AGENT_EVAL_EMBED_DIM;
     } else {
-      log(`note: ATOMIC_AGENT_EVAL_EMBED_DIM not set; spec will fall back to bm25-only`);
+      log(`note: EITNY_AGENT_EVAL_EMBED_DIM not set; spec will fall back to bm25-only`);
     }
-    if (process.env.ATOMIC_AGENT_EVAL_EMBED_MODEL) {
-      extraEnv.ATOMIC_AGENT_EVAL_EMBED_MODEL = process.env.ATOMIC_AGENT_EVAL_EMBED_MODEL;
+    if (process.env.EITNY_AGENT_EVAL_EMBED_MODEL) {
+      extraEnv.EITNY_AGENT_EVAL_EMBED_MODEL = process.env.EITNY_AGENT_EVAL_EMBED_MODEL;
     }
   }
-  if (url) extraEnv.ATOMIC_AGENT_EVAL_LLAMA_URL = url;
+  if (url) extraEnv.EITNY_AGENT_EVAL_LLAMA_URL = url;
 
   let exitCode = 1;
   try {
-    log(`spawning vitest (modes ${embedUrl && extraEnv.ATOMIC_AGENT_EVAL_EMBED_DIM ? "= bm25-only + hybrid + hybrid+links" : "= bm25-only"})`);
+    log(`spawning vitest (modes ${embedUrl && extraEnv.EITNY_AGENT_EVAL_EMBED_DIM ? "= bm25-only + hybrid + hybrid+links" : "= bm25-only"})`);
     exitCode = await runVitest({
       filter: ["-t", "E1 — recall precision"],
       extraEnv,

@@ -1,4 +1,4 @@
-# atomic-agent — memory fabric v2
+# eitny-agent — memory fabric v2
 
 > **Status:** **implemented** (phases 1A–7b in `src/memory/`). This document
 > remains the design rationale and rollout ledger; **runtime truth** for
@@ -1041,7 +1041,7 @@ Extend `TraceEvent` union with:
 - `procedure_deprecated { procedure_id, reason }`
 
 These propagate into `<stateDir>/traces/<sessionId>.ndjson` and are visible
-to `atomic-agent trace show / replay`.
+to `eitny-agent trace show / replay`.
 
 ## 12. Conflicts between B and C, and how to resolve them
 
@@ -1114,7 +1114,7 @@ locally. To consolidate a backlog from scratch: ~5–10 minutes. To stay
 ahead of incoming writes: trivially easy at any reasonable user pace.
 
 Rate-limit (`maxClustersPerTick`) keeps a single tick bounded. Manual
-`atomic-agent memory consolidate` CLI command (out of scope here, but
+`eitny-agent memory consolidate` CLI command (out of scope here, but
 trivial to add later) lets a user kick a one-shot full sweep.
 
 ### 13.3 Self-generated `L₂` lessons risk being noise

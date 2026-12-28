@@ -204,7 +204,7 @@ export function pickBestDevice(devices: readonly GpuDevice[]): string | null {
 /**
  * How to run the binary for `--list-devices`: the environment and working
  * directory it needs. The agent's own llama.cpp build runs as is (none); a
- * build Atomic Core installed is run with the environment Core gives it
+ * build Eitny Core installed is run with the environment Core gives it
  * (`coreBackendSpawn`), or its GPU backends do not load.
  */
 export interface DeviceProbeSpawn {
@@ -304,7 +304,7 @@ export interface DeviceTable {
  * line, on a 16 GB Mac). It is asked once more at once, and that answer
  * stands either way — a machine with no GPU says nothing twice.
  *
- * `spawn` is how the binary is run (`DeviceProbeSpawn`): Atomic Core's
+ * `spawn` is how the binary is run (`DeviceProbeSpawn`): Eitny Core's
  * build needs Core's environment.
  */
 export function deviceTableOnce(binPath: string, spawn?: DeviceProbeSpawn): DeviceTable {

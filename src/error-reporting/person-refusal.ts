@@ -12,7 +12,7 @@ import { requestHostIsLocal, requestUrlOf } from "./failure-owner.js";
  * buried the refusals that are ours. Claude Code and Codex show account,
  * billing and rate-limit errors to the user and do not report them as
  * crashes; same pattern here as a signed-out subscription CLI
- * (ATO-2417) and Atomic Chat not running (ATO-1278).
+ * (ATO-2417) and EitnyChat not running (ATO-1278).
  *
  * Read off the scrubbed event, so the filter and the tag can never
  * disagree. Still reported:
@@ -20,7 +20,7 @@ import { requestHostIsLocal, requestUrlOf } from "./failure-owner.js";
  *    a 429, a plan's per-minute allowance): the prompt we built may be
  *    too big for any plan (a bare 413 stays reported, ATO-1283);
  *  - a refusal from a server on this machine, unless it is one the
- *    person runs themselves (Ollama, LM Studio, Atomic Chat, by their
+ *    person runs themselves (Ollama, LM Studio, EitnyChat, by their
  *    default port): the managed engine is ours. A local 401/403 is
  *    already `unknown`, never `person`.
  */
@@ -35,7 +35,7 @@ export function isPersonRefusal(err: unknown, event: ScrubbedErrorEvent): boolea
 
 /**
  * Default ports of the local servers a person starts and loads models in
- * themselves: Ollama, LM Studio, Atomic Chat's Local API Server. Read by
+ * themselves: Ollama, LM Studio, EitnyChat's Local API Server. Read by
  * default port, like `localServerProgram` in `openai-http.ts` (which
  * names only 1337 and 11434); kept here so this module takes no import
  * from the LLM layer.

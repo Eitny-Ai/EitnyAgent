@@ -172,7 +172,7 @@ export async function copilotLoginStatus(
     write(
       signedIn
         ? "GitHub Copilot (experimental)  signed in to GitHub.\n"
-        : "GitHub Copilot (experimental)  not signed in. Run: atomic-agent login copilot\n",
+        : "GitHub Copilot (experimental)  not signed in. Run: eitny-agent login copilot\n",
     );
   }
   return signedIn ? 0 : 1;

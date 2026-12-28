@@ -30,7 +30,7 @@ import {
   scrubGithubToken,
 } from "../../github/index.js";
 import type { SessionStore } from "../../session/session-store.js";
-import type { AtomicAgentConfig } from "../../config/index.js";
+import type { EitnyAgentConfig } from "../../config/index.js";
 import { buildDebugBundleSnapshot } from "../debug-bundle/build-snapshot.js";
 import { selectLlmActiveRouteSummary } from "../llm-panel/llm-panel-selectors.js";
 import type { TuiState } from "../tui-state.js";
@@ -50,10 +50,10 @@ import { writeReportZip } from "./write-report-zip.js";
 
 /** Where reports are filed. */
 export const ISSUE_REPORT_REPO = {
-  owner: "AtomicBot-ai",
-  repo: "atomic-agent",
+  owner: "EitnyAi",
+  repo: "EitnyAgent",
 } as const;
-export const ISSUE_REPORT_DIR_NAME = "atomic-agent-debug";
+export const ISSUE_REPORT_DIR_NAME = "eitny-agent-debug";
 const TRACE_LIMIT = 5;
 const ISSUE_LABELS = ["bug", "from-agent"];
 
@@ -67,12 +67,12 @@ export interface IssueReportBus {
 }
 
 export interface IssueReportRuntime {
-  config: Pick<AtomicAgentConfig, "tracing"> & {
+  config: Pick<EitnyAgentConfig, "tracing"> & {
     /** Holds `analytics.json` (support id) and the install-channel marker. */
-    paths: Pick<AtomicAgentConfig["paths"], "stateDir">;
-    analytics?: AtomicAgentConfig["analytics"];
+    paths: Pick<EitnyAgentConfig["paths"], "stateDir">;
+    analytics?: EitnyAgentConfig["analytics"];
     /** `external` means the operator runs llama-server; no managed engine. */
-    localModels?: Pick<AtomicAgentConfig["localModels"], "mode">;
+    localModels?: Pick<EitnyAgentConfig["localModels"], "mode">;
   };
   sessionStore: Pick<SessionStore, "listRecent">;
 }

@@ -18,7 +18,7 @@ dangerous: false
 
 ## First choice: the built-in `audio.transcribe` tool
 
-Atomic Agent has a built-in tool that runs [whisper.cpp](https://github.com/ggml-org/whisper.cpp)
+Eitny Agent has a built-in tool that runs [whisper.cpp](https://github.com/ggml-org/whisper.cpp)
 on this computer, with no Python or PyTorch. It converts Telegram voice messages
 (OGG/Opus) and other formats itself and returns the transcript as text:
 

@@ -19,7 +19,7 @@ describe("configCommand", () => {
 
   beforeEach(() => {
     stateDir = mkdtempSync(join(tmpdir(), "atomic-cli-config-"));
-    process.env.ATOMIC_AGENT_STATE_DIR = stateDir;
+    process.env.EITNY_AGENT_STATE_DIR = stateDir;
     resetConfigCache();
     stdout = "";
     stderr = "";
@@ -35,7 +35,7 @@ describe("configCommand", () => {
 
   afterEach(() => {
     rmSync(stateDir, { recursive: true, force: true });
-    delete process.env.ATOMIC_AGENT_STATE_DIR;
+    delete process.env.EITNY_AGENT_STATE_DIR;
     resetConfigCache();
     vi.restoreAllMocks();
   });
@@ -517,7 +517,7 @@ describe("configCommand", () => {
   it("set without a payload prints usage and returns non-zero", async () => {
     const code = await configCommand(["set"]);
     expect(code).toBe(1);
-    expect(stderr).toContain("usage: atomic-agent config set");
+    expect(stderr).toContain("usage: eitny-agent config set");
   });
 
   it("help prints subcommand summary", async () => {
@@ -820,7 +820,7 @@ describe("configCommand", () => {
       expect(maxSteps).toMatchObject({ type: "number", default: 25, value: 42, envVar: null, settable: true });
       expect(String(maxSteps?.description)).toContain("Steps in one leg");
       const cap = rows.find((row) => row.key === "localModels.completionMaxTokens");
-      expect(cap?.envVar).toBe("ATOMIC_AGENT_LLAMA_MAX_TOKENS");
+      expect(cap?.envVar).toBe("EITNY_AGENT_LLAMA_MAX_TOKENS");
       expect(rows.find((row) => row.key === "projects.roots")?.settable).toBe(false);
       // Credential-shaped values are masked here too.
       expect(rows.find((row) => row.key === "web.search.exa.apiKeyEnv")?.value).toBe("***");
@@ -862,16 +862,16 @@ describe("configCommand", () => {
     });
 
     it("env lists the env-only settings without printing values", async () => {
-      process.env.ATOMIC_AGENT_LLAMA_API_KEY = "sk-secret-value";
+      process.env.EITNY_AGENT_LLAMA_API_KEY = "sk-secret-value";
       try {
         expect(await configCommand(["env"])).toBe(0);
       } finally {
-        delete process.env.ATOMIC_AGENT_LLAMA_API_KEY;
+        delete process.env.EITNY_AGENT_LLAMA_API_KEY;
       }
-      expect(stdout).toContain("ATOMIC_AGENT_STATE_DIR");
+      expect(stdout).toContain("EITNY_AGENT_STATE_DIR");
       expect(stdout).toContain("overrides config localModels.completionMaxTokens");
       const setLine = stdout.split("\n").find((line) => line.startsWith("set in this environment: "));
-      expect(setLine).toContain("ATOMIC_AGENT_LLAMA_API_KEY");
+      expect(setLine).toContain("EITNY_AGENT_LLAMA_API_KEY");
       expect(stdout).not.toContain("sk-secret-value");
     });
 

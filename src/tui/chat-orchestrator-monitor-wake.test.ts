@@ -63,8 +63,8 @@ function makeHarness(options: { guest?: boolean } = {}) {
     approvals: { clearSessionGrants: () => undefined },
     config: {
       paths: {
-        stateDir: "/nonexistent/atomic-agent-monitor-wake-test",
-        userConfigFile: "/nonexistent/atomic-agent-monitor-wake-test/config.json",
+        stateDir: "/nonexistent/eitny-agent-monitor-wake-test",
+        userConfigFile: "/nonexistent/eitny-agent-monitor-wake-test/config.json",
       },
       skills: { projectTrust: [] },
     },

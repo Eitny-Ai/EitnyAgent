@@ -25,10 +25,10 @@ describe.sequential("E12 — combined all-three-on smoke (v2.5)", () => {
 
   beforeAll(async () => {
     loadMemoryEvalEnvFile();
-    const llamaUrl = process.env.ATOMIC_AGENT_EVAL_LLAMA_URL;
+    const llamaUrl = process.env.EITNY_AGENT_EVAL_LLAMA_URL;
     if (!llamaUrl) {
       skipReason =
-        "ATOMIC_AGENT_EVAL_LLAMA_URL not set; bring up the daemon via scripts/run-v25.mjs";
+        "EITNY_AGENT_EVAL_LLAMA_URL not set; bring up the daemon via scripts/run-v25.mjs";
       return;
     }
     run = startReportRun({ label: "e12" });

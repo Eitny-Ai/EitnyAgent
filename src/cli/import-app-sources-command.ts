@@ -3,15 +3,15 @@ import { join, resolve } from "node:path";
 
 import { getConfig } from "../config/index.js";
 import {
-  AtomicAgentImporter,
-  AtomicAgentOptionError,
+  EitnyAgentImporter,
+  EitnyAgentOptionError,
   ClaudeAppImporter,
   ClaudeAppOptionError,
   ClaudeAppSource,
   groupImportReport,
-  resolveAtomicAgentOptions,
+  resolveEitnyAgentOptions,
   resolveClaudeAppOptions,
-  type AtomicAgentOptionId,
+  type EitnyAgentOptionId,
   type ClaudeAppOptionId,
 } from "../import/index.js";
 import { MemoryStore, ProfileStore } from "../memory/index.js";
@@ -20,7 +20,7 @@ import { TaskStore } from "../tasks/index.js";
 import { parseCsv, readOption, runTwoPhase } from "./import-pi-family-command.js";
 
 /**
- * `atomic-agent import claude-app` and `atomic-agent import atomic-agent`:
+ * `eitny-agent import claude-app` and `eitny-agent import eitny-agent`:
  * the two sources that are not another coding agent's state dir. Kept out
  * of import-command.ts, which is past the layout cap; the dispatcher and
  * the shared HELP stay there.
@@ -86,22 +86,22 @@ export async function importClaudeApp(args: string[]): Promise<number> {
   }
 }
 
-export async function importAtomicAgent(args: string[]): Promise<number> {
+export async function importEitnyAgent(args: string[]): Promise<number> {
   const sourceDir = resolve(
-    readOption(args, "--source") ?? join(homedir(), ".atomic-agent"),
+    readOption(args, "--source") ?? join(homedir(), ".eitny-agent"),
   );
   const overwrite = args.includes("--overwrite");
   const dryRun = args.includes("--dry-run");
   const yes = args.includes("--yes");
-  let options: AtomicAgentOptionId[];
+  let options: EitnyAgentOptionId[];
   try {
-    options = resolveAtomicAgentOptions({
+    options = resolveEitnyAgentOptions({
       include: parseCsv(readOption(args, "--include")),
       exclude: parseCsv(readOption(args, "--exclude")),
       migrateSecrets: args.includes("--migrate-secrets"),
     });
   } catch (err) {
-    if (err instanceof AtomicAgentOptionError) {
+    if (err instanceof EitnyAgentOptionError) {
       process.stderr.write(`${err.message}\n`);
       return 1;
     }
@@ -132,7 +132,7 @@ export async function importAtomicAgent(args: string[]): Promise<number> {
       maxEntries: config.memory.profile.maxEntries,
     });
     opened.push(profileStore);
-    const importer = new AtomicAgentImporter({
+    const importer = new EitnyAgentImporter({
       sourceDir,
       stateDir: config.paths.stateDir,
       userConfigFile: config.paths.userConfigFile,

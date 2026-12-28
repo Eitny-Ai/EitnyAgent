@@ -18,8 +18,8 @@ import { runE9, type E9Report } from "./runner.js";
  * integration tests against a managed llama-server.
  *
  * Decision-boundary asserts:
- *  - outcomeMatchRate         >= ATOMIC_AGENT_E9_MIN_OUTCOME_MATCH (default 0.75)
- *  - passRate                 >= ATOMIC_AGENT_E9_MIN_PASS_RATE     (default 0.70)
+ *  - outcomeMatchRate         >= EITNY_AGENT_E9_MIN_OUTCOME_MATCH (default 0.75)
+ *  - passRate                 >= EITNY_AGENT_E9_MIN_PASS_RATE     (default 0.70)
  *  - slotInvariantViolations  == 0 (hard — slot=-1 is load-bearing)
  *
  * The "ok" cases depend on the live model producing a reasonable
@@ -34,8 +34,8 @@ function envNumber(name: string, fallback: number): number {
   return Number.isFinite(n) ? n : fallback;
 }
 
-const MIN_OUTCOME_MATCH = envNumber("ATOMIC_AGENT_E9_MIN_OUTCOME_MATCH", 0.75);
-const MIN_PASS_RATE = envNumber("ATOMIC_AGENT_E9_MIN_PASS_RATE", 0.7);
+const MIN_OUTCOME_MATCH = envNumber("EITNY_AGENT_E9_MIN_OUTCOME_MATCH", 0.75);
+const MIN_PASS_RATE = envNumber("EITNY_AGENT_E9_MIN_PASS_RATE", 0.7);
 
 describe.sequential("E9 — query rewriter (v2.5 Phase A)", () => {
   let report: E9Report | null = null;
@@ -44,10 +44,10 @@ describe.sequential("E9 — query rewriter (v2.5 Phase A)", () => {
 
   beforeAll(async () => {
     loadMemoryEvalEnvFile();
-    const llamaUrl = process.env.ATOMIC_AGENT_EVAL_LLAMA_URL;
+    const llamaUrl = process.env.EITNY_AGENT_EVAL_LLAMA_URL;
     if (!llamaUrl) {
       skipReason =
-        "ATOMIC_AGENT_EVAL_LLAMA_URL not set; bring up the daemon via scripts/run-v25.mjs";
+        "EITNY_AGENT_EVAL_LLAMA_URL not set; bring up the daemon via scripts/run-v25.mjs";
       return;
     }
     const llmComplete = createLlmComplete({

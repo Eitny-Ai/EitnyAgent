@@ -13,16 +13,16 @@ Checked snapshot of primitive USER_CONFIG_DEFAULTS values for config version 80.
 
 - `localModels.url` (default `"http://127.0.0.1:9931"`, llama-server's own default port since llama.cpp v0.7.0; Docker images still listen on 8080).
 - `localModels.mode` (default `"external"`).
-- `localModels.completionMaxTokens` (default `16384`; `ATOMIC_AGENT_LLAMA_MAX_TOKENS`, when set, wins and the start-up log says which one was used).
-- `localModels.requestTimeoutMs` (default `300000`; budget of one local-model request, the idle gap for a stream; `ATOMIC_AGENT_LLAMA_REQUEST_TIMEOUT_MS`, when set, wins).
+- `localModels.completionMaxTokens` (default `16384`; `EITNY_AGENT_LLAMA_MAX_TOKENS`, when set, wins and the start-up log says which one was used).
+- `localModels.requestTimeoutMs` (default `300000`; budget of one local-model request, the idle gap for a stream; `EITNY_AGENT_LLAMA_REQUEST_TIMEOUT_MS`, when set, wins).
 - `localModels.useServerTemplate` (default `"auto"`).
 - `localModels.thinking` (default `"auto"`).
 - `localModels.reasoningBudgetTokens` (default `0`, no bound; a positive value is enforced in full; until ATO-607 llama.cpp's repeat limit capped it at 499, see #600).
-- `localModels.drySampler` (default `false`; `true` sends llama.cpp's DRY anti-repeat sampler, looking at the last 256 tokens of prompt plus reply, with every `/completion` request to Atomic Core, managed or External llama-server, never to Ollama or cloud providers).
-- `localModels.modelSampling` (default `true` since v80, ATO-2480, where an older file's `false` migrates to `true`; `true` uses the loaded model's own recommended temperature, top-p, top-k, min-p and repeat penalty from its GGUF `general.sampling.*` keys or a sibling `generation_config.json`, under the request's own values and the `ATOMIC_AGENT_LLAMA_*` overrides, ATO-2202; a curated model's catalog `sampling`, one set per thinking mode, sits over the header under the same switch, ATO-2482).
-- `localModels.modelSamplingOverrides` (absent by default; `{ "<model id>": { temperature, topP, topK, minP, presencePenalty, repeatPenalty, repeatLastN, thinking?, noThinking? } }`, the person's own sampling per model, applied whether `modelSampling` is on or not; an added model keeps its set on `customModels[].sampling` instead. Written by `atomic-agent models sampling` and the desktop's Sampling row. Unversioned and additive, ATO-2482).
+- `localModels.drySampler` (default `false`; `true` sends llama.cpp's DRY anti-repeat sampler, looking at the last 256 tokens of prompt plus reply, with every `/completion` request to Eitny Core, managed or External llama-server, never to Ollama or cloud providers).
+- `localModels.modelSampling` (default `true` since v80, ATO-2480, where an older file's `false` migrates to `true`; `true` uses the loaded model's own recommended temperature, top-p, top-k, min-p and repeat penalty from its GGUF `general.sampling.*` keys or a sibling `generation_config.json`, under the request's own values and the `EITNY_AGENT_LLAMA_*` overrides, ATO-2202; a curated model's catalog `sampling`, one set per thinking mode, sits over the header under the same switch, ATO-2482).
+- `localModels.modelSamplingOverrides` (absent by default; `{ "<model id>": { temperature, topP, topK, minP, presencePenalty, repeatPenalty, repeatLastN, thinking?, noThinking? } }`, the person's own sampling per model, applied whether `modelSampling` is on or not; an added model keeps its set on `customModels[].sampling` instead. Written by `eitny-agent models sampling` and the desktop's Sampling row. Unversioned and additive, ATO-2482).
 - `localModels.strictToolArgs` (default `false`; `true` holds a local model's tool arguments to each tool's JSON Schema in the request grammar, so an unknown key or a missing required one cannot be sampled; a tool whose schema does not convert keeps the any-object rule, ATO-633).
-- `localModels.managed.engine` (default `"atomic-core"`).
+- `localModels.managed.engine` (default `"eitny-core"`).
 - `localModels.managed.modelId` (default `null`).
 - `localModels.managed.port` (default `19091`).
 - `localModels.managed.dataDirOverride` (default `null`).
@@ -40,7 +40,7 @@ Checked snapshot of primitive USER_CONFIG_DEFAULTS values for config version 80.
 - `localModels.managed.parallel` (default `"auto"`).
 - `localModels.managed.swaFull` (default `"auto"`).
 - `localModels.managed.loraAdapters` (default absent: no adapters; `{ "<modelId>": { "path": "/abs/adapter.gguf", "scale"?: number } }` launches that model with `--lora`, or `--lora-scaled` when `scale` is not 1).
-- `localModels.managed.modelsDirOverride` (default absent: models stay in `<dataDir>/models`; a folder path, `~` allowed, keeps the downloaded models there, for example on an external disk. Written by `atomic-agent models dir <folder>`, which needs an empty folder and moves only model folders (a GGUF inside), leaving any other file where it is; removed by `models dir --reset`. While it runs, model starts and downloads are refused; across disks it prints `copied <done> of <total> bytes (<model>)`, and Ctrl+C puts every model back. `config set` with this key only points at a folder, moving nothing. A running TUI or desktop sidecar picks up a change on its next read of the folder. When the folder is not there (its disk unplugged), starts and pulls say so instead of "not downloaded", and `models dir --reset` points back at the default folder without moving anything. `data backup --with-models` takes the moved folder too).
+- `localModels.managed.modelsDirOverride` (default absent: models stay in `<dataDir>/models`; a folder path, `~` allowed, keeps the downloaded models there, for example on an external disk. Written by `eitny-agent models dir <folder>`, which needs an empty folder and moves only model folders (a GGUF inside), leaving any other file where it is; removed by `models dir --reset`. While it runs, model starts and downloads are refused; across disks it prints `copied <done> of <total> bytes (<model>)`, and Ctrl+C puts every model back. `config set` with this key only points at a folder, moving nothing. A running TUI or desktop sidecar picks up a change on its next read of the folder. When the folder is not there (its disk unplugged), starts and pulls say so instead of "not downloaded", and `models dir --reset` points back at the default folder without moving anything. `data backup --with-models` takes the moved folder too).
 - `localModels.embeddings.enabled` (default `false`).
 - `localModels.embeddings.modelId` (default `null`).
 - `localModels.embeddings.port` (default `19092`).
@@ -136,17 +136,17 @@ Checked snapshot of primitive USER_CONFIG_DEFAULTS values for config version 80.
 - `browser.blockedDomains` (default `[]`): hosts the browser tools refuse at every approval level, subdomains included.
 - `browser.allowedDomains` (default `[]`): when non-empty, opening any other host asks first (`browser_offsite`).
 - `browser.connect` (default `"agent"`): `"agent"` uses the agent's own Chrome profile; `"user-chrome"` (opt-in) works in the user's own signed-in Chrome ([browser tools](../../tools/browser/README.md#your-own-chrome)).
-- `browser.cdpUrl` (default `null`): a DevTools address to attach to instead; loopback only. Env `ATOMIC_AGENT_BROWSER_CDP_URL` wins.
+- `browser.cdpUrl` (default `null`): a DevTools address to attach to instead; loopback only. Env `EITNY_AGENT_BROWSER_CDP_URL` wins.
 - `browser.userDataDir` (default `null`): the user's Chrome data folder for `"user-chrome"` when it is not in a standard place.
-- `browser.headless` (default `"auto"`): `"auto"` runs the agent's own Chrome without a window for scheduled tasks, Telegram, Discord and webhooks, and with one for the TUI and the desktop app; `true` / `false` always / never. Env `ATOMIC_AGENT_BROWSER_HEADLESS` wins when set ([browser tools](../../tools/browser/README.md#background-runs-and-throwaway-profiles)).
+- `browser.headless` (default `"auto"`): `"auto"` runs the agent's own Chrome without a window for scheduled tasks, Telegram, Discord and webhooks, and with one for the TUI and the desktop app; `true` / `false` always / never. Env `EITNY_AGENT_BROWSER_HEADLESS` wins when set ([browser tools](../../tools/browser/README.md#background-runs-and-throwaway-profiles)).
 - `browser.profile` (default `"agent"`): `"temp"` gives each chat its own throwaway, logged-out profile instead of the agent's.
 - `browser.maxTabs` (default `8`, 1 to 50): tabs the agent may have open at once, fusion workers' included; one more is refused until a tab closes.
 - `browser.workerIsolation` (default `"tabs"`): fusion workers browse in tabs of their own in the agent's profile; `"context"` gives each worker its own throwaway, logged-out context.
 
 ## network
 
-- `network.offline` (default `false`): offline mode. Every outbound connection to a host other than this machine (`localhost`, `127.0.0.0/8`, `::1`) is refused; local models keep working. `ATOMIC_AGENT_OFFLINE=1` turns it on for one process. Shell commands and stdio MCP servers are not isolated ([offline mode](../../llm/docs/offline-network.md)).
-- `network.proxy.url` (default `null`, off): your own HTTP(S) proxy, or the local HTTP port of a VPN client (v2ray, Clash, sing-box), for the agent's web traffic: model providers, web search, `os.web.*` and `os.http.request`, remote MCP servers and the browser the agent starts. `http://host:port` or `https://host:port`, with `user:password@` if needed. SOCKS is not supported: use the client's HTTP port. `ATOMIC_AGENT_PROXY` sets it for one process. Not covered: shell commands, your own Chrome when the agent attaches to it, the Telegram bot. Offline mode wins over a proxy.
+- `network.offline` (default `false`): offline mode. Every outbound connection to a host other than this machine (`localhost`, `127.0.0.0/8`, `::1`) is refused; local models keep working. `EITNY_AGENT_OFFLINE=1` turns it on for one process. Shell commands and stdio MCP servers are not isolated ([offline mode](../../llm/docs/offline-network.md)).
+- `network.proxy.url` (default `null`, off): your own HTTP(S) proxy, or the local HTTP port of a VPN client (v2ray, Clash, sing-box), for the agent's web traffic: model providers, web search, `os.web.*` and `os.http.request`, remote MCP servers and the browser the agent starts. `http://host:port` or `https://host:port`, with `user:password@` if needed. SOCKS is not supported: use the client's HTTP port. `EITNY_AGENT_PROXY` sets it for one process. Not covered: shell commands, your own Chrome when the agent attaches to it, the Telegram bot. Offline mode wins over a proxy.
 - `network.proxy.noProxy` (default `[]`): hosts that go direct (`example.com` also covers its subdomains). This machine always goes direct.
 
 ## privacy
@@ -266,9 +266,9 @@ Checked snapshot of primitive USER_CONFIG_DEFAULTS values for config version 80.
 - `skills.clawhub.apiBase` (default `"https://clawhub.ai"`).
 - `skills.clawhub.browseLimit` (default `100`).
 - `skills.clawhub.nonSuspiciousOnly` (default `true`).
-- `skills.selfLearning.enabled` (default `true`, ATO-67): after a turn of at least `skills.selfLearning.minSteps` model steps, one background model call reviews it and may write a new user skill or patch a learned one it used. The previous version is saved first; `/learn` (TUI) and `atomic-agent skill learned` list the changes, `/learn undo <id>` and `atomic-agent skill learned undo <id>` take one back. A turn that read outside content (web, MCP, email, HTTP), read local files or command output (ATO-1650: a downloaded file or `curl` output can carry someone else's text) or came from a chat channel or a plain HTTP caller only saves a draft marked "Pending review", used once `/learn approve <id>` (`atomic-agent skill learned approve <id>`) says so; `discard <id>` deletes it. Never touches starter, hub, plugin, shared or project skills. Set `false` to turn it off.
+- `skills.selfLearning.enabled` (default `true`, ATO-67): after a turn of at least `skills.selfLearning.minSteps` model steps, one background model call reviews it and may write a new user skill or patch a learned one it used. The previous version is saved first; `/learn` (TUI) and `eitny-agent skill learned` list the changes, `/learn undo <id>` and `eitny-agent skill learned undo <id>` take one back. A turn that read outside content (web, MCP, email, HTTP), read local files or command output (ATO-1650: a downloaded file or `curl` output can carry someone else's text) or came from a chat channel or a plain HTTP caller only saves a draft marked "Pending review", used once `/learn approve <id>` (`eitny-agent skill learned approve <id>`) says so; `discard <id>` deletes it. Never touches starter, hub, plugin, shared or project skills. Set `false` to turn it off.
 - `skills.selfLearning.minSteps` (default `10`): model steps a turn needs before it is reviewed, 1 to 1000.
-- `skills.eval.judgeProvider`: unset. A provider id from `llm.providers` that grades `judge` checks in `atomic-agent skill eval` (ATO-1101). Unset, the active text provider grades them when it is a cloud provider; with a local model active, `skill eval` stops with exit 2 until this is set or `ATOMIC_AGENT_JUDGE_URL` is.
+- `skills.eval.judgeProvider`: unset. A provider id from `llm.providers` that grades `judge` checks in `eitny-agent skill eval` (ATO-1101). Unset, the active text provider grades them when it is a cloud provider; with a local model active, `skill eval` stops with exit 2 until this is set or `EITNY_AGENT_JUDGE_URL` is.
 
 ## tui
 
@@ -291,7 +291,7 @@ Checked snapshot of primitive USER_CONFIG_DEFAULTS values for config version 80.
 
 ## analytics
 
-- `analytics.enabled` (default `true`). `ATOMIC_AGENT_ANALYTICS=off` or `DO_NOT_TRACK=1` in the environment turns analytics and crash reports off for that process whatever this says. `ATOMIC_AGENT_TEAM=1`, or a file `~/.atomic-agent-team`, marks the machine as one of ours: events are still sent, tagged `test_run` (for the team's own QA and test runs). On a CI server (`CI`, `GITHUB_ACTIONS` and similar variables set) events are still sent too, tagged `automation`.
+- `analytics.enabled` (default `true`). `EITNY_AGENT_ANALYTICS=off` or `DO_NOT_TRACK=1` in the environment turns analytics and crash reports off for that process whatever this says. `EITNY_AGENT_TEAM=1`, or a file `~/.eitny-agent-team`, marks the machine as one of ours: events are still sent, tagged `test_run` (for the team's own QA and test runs). On a CI server (`CI`, `GITHUB_ACTIONS` and similar variables set) events are still sent too, tagged `automation`.
 
 ## telegram
 
@@ -299,7 +299,7 @@ Checked snapshot of primitive USER_CONFIG_DEFAULTS values for config version 80.
 - `telegram.ownerUserId` (default `null`).
 - `telegram.parseMode` (default `"html"`).
 - `telegram.progressIndicator` (default `true`).
-- `telegram.streamReplies` (default `"private"` when absent): `"private"` streams the agent's reply into the owner's DM while it is written (one message edited about once a second, the formatted version replaces it at the end), `"off"` sends the whole reply at the end. Groups and forum topics never stream. `ATOMIC_AGENT_TELEGRAM_STREAM_REPLIES=off|private` overrides it for that process.
+- `telegram.streamReplies` (default `"private"` when absent): `"private"` streams the agent's reply into the owner's DM while it is written (one message edited about once a second, the formatted version replaces it at the end), `"off"` sends the whole reply at the end. Groups and forum topics never stream. `EITNY_AGENT_TELEGRAM_STREAM_REPLIES=off|private` overrides it for that process.
 
 ## discord
 

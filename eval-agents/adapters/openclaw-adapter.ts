@@ -63,8 +63,8 @@ export function createOpenclawAdapter(): AgentAdapter {
       const cli = process.env.OPENCLAW_CLI ?? DEFAULT_CLI;
       const bin = resolveOnPath(cli);
       if (!bin) return [`${cli} not on PATH`];
-      const base = process.env.OPENCLAW_LLM_BASE_URL ?? process.env.ATOMIC_AGENT_EVAL_LLAMA_URL;
-      if (!base) return ["OPENCLAW_LLM_BASE_URL or ATOMIC_AGENT_EVAL_LLAMA_URL"];
+      const base = process.env.OPENCLAW_LLM_BASE_URL ?? process.env.EITNY_AGENT_EVAL_LLAMA_URL;
+      if (!base) return ["OPENCLAW_LLM_BASE_URL or EITNY_AGENT_EVAL_LLAMA_URL"];
       return [];
     },
     async runQuestion(ctx: GaiaAgentRunContext): Promise<GaiaAgentRawRun> {
@@ -76,7 +76,7 @@ export function createOpenclawAdapter(): AgentAdapter {
 
       const baseUrl = (
         process.env.OPENCLAW_LLM_BASE_URL
-        ?? process.env.ATOMIC_AGENT_EVAL_LLAMA_URL
+        ?? process.env.EITNY_AGENT_EVAL_LLAMA_URL
         ?? ctx.chatUrl
       ).replace(/\/$/, "");
 

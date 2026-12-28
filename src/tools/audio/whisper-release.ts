@@ -9,7 +9,7 @@ import { join } from "node:path";
  * has Windows x64 / arm64 zips and Ubuntu x64 / arm64 tarballs, and for
  * macOS only an xcframework (a library, no CLI). So there is no entry
  * for macOS: there the user's `brew install whisper-cpp` stays the route,
- * and the error says so. Neither Atomic Chat Core nor the managed
+ * and the error says so. Neither EitnyChat Core nor the managed
  * llama.cpp download carries whisper.cpp.
  *
  * The Linux build links glibc 2.34+ and finds its shared libraries next

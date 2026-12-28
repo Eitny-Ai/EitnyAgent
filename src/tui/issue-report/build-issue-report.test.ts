@@ -287,7 +287,7 @@ describe("buildIssueReport", () => {
       level: "errors",
       redaction: { homeDir: HOME },
     });
-    expect(report.title).toBe("Issue report from atomic-agent v0.5.6");
+    expect(report.title).toBe("Issue report from eitny-agent v0.5.6");
   });
 
   describe("support details (ATO-1466)", () => {
@@ -296,7 +296,7 @@ describe("buildIssueReport", () => {
       ...FACTS,
       surface: "terminal",
       installChannel: "curl_sh",
-      engine: "atomic-core b1234",
+      engine: "eitny-core b1234",
     };
 
     it("puts version, OS, model, engine, surface, channel and id in the header", () => {
@@ -310,7 +310,7 @@ describe("buildIssueReport", () => {
       expect(report.header).toContain("| **Version** | 0.5.6 |");
       expect(report.header).toContain("darwin arm64");
       expect(report.header).toContain("openrouter · ~/models/qwen3.gguf");
-      expect(report.header).toContain("| **Engine** | atomic-core b1234 |");
+      expect(report.header).toContain("| **Engine** | eitny-core b1234 |");
       expect(report.header).toContain(
         "| **Surface** | terminal · installed via curl_sh |",
       );

@@ -10,25 +10,25 @@ import { resetConfigCache } from "./config-cache.js";
 /**
  * The external llama-server URL comes from `localModels.url` only; there
  * is no env override. Issue #535: hints kept telling users to set
- * `ATOMIC_AGENT_LLAMA_URL`, which did nothing. These assertions pin the
+ * `EITNY_AGENT_LLAMA_URL`, which did nothing. These assertions pin the
  * behaviour and keep the dead variable out of user-facing text.
  */
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const DEAD_ENV = "ATOMIC_AGENT_LLAMA_URL";
+const DEAD_ENV = "EITNY_AGENT_LLAMA_URL";
 
-describe("ATOMIC_AGENT_LLAMA_URL", () => {
+describe("EITNY_AGENT_LLAMA_URL", () => {
   let stateDir: string;
 
   beforeEach(() => {
     stateDir = mkdtempSync(join(tmpdir(), "atomic-llama-url-"));
-    process.env.ATOMIC_AGENT_STATE_DIR = stateDir;
+    process.env.EITNY_AGENT_STATE_DIR = stateDir;
     vi.spyOn(process.stderr, "write").mockImplementation(() => true);
     resetConfigCache();
   });
 
   afterEach(() => {
     rmSync(stateDir, { recursive: true, force: true });
-    delete process.env.ATOMIC_AGENT_STATE_DIR;
+    delete process.env.EITNY_AGENT_STATE_DIR;
     delete process.env[DEAD_ENV];
     resetConfigCache();
     vi.restoreAllMocks();

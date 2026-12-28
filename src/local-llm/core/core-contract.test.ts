@@ -88,7 +88,7 @@ describe("Core host contract", () => {
     const dir = fixture();
     const record = { coreVersion: CORE_VERSION, instanceId: "owned", pid: process.pid, port: 19091, api_key: "model-secret" };
     writeCoreJson(coreSessionPath(dir, "chat"), record);
-    const lock = join(coreDataDir(dir, CORE_VERSION), "atomic-core", "instance.lock");
+    const lock = join(coreDataDir(dir, CORE_VERSION), "eitny-core", "instance.lock");
     writeCoreJson(lock, { state: "ready", pid: process.pid, instance_id: "owned" });
     expect(coreKeyForUrl(dir, "http://127.0.0.1:19091")).toBe("model-secret");
     expect(coreKeyForUrl(dir, "https://example.org:19091")).toBeNull();
@@ -99,7 +99,7 @@ describe("Core host contract", () => {
   it("keeps the key of a model whose Core crashed, and reports it as orphaned", () => {
     const dir = fixture();
     writeCoreJson(coreSessionPath(dir, "chat"), { coreVersion: CORE_VERSION, instanceId: "owned", pid: process.pid, port: 19091, api_key: "model-secret" });
-    const lock = join(coreDataDir(dir, CORE_VERSION), "atomic-core", "instance.lock");
+    const lock = join(coreDataDir(dir, CORE_VERSION), "eitny-core", "instance.lock");
     // Core is gone (no ready owner), its llama-server (this process) lives on.
     writeCoreJson(lock, { state: "stopped", pid: process.pid, instance_id: "owned" });
     expect(readCoreSession(dir, "chat")).toBeNull();

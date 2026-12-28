@@ -1,6 +1,6 @@
 ---
 name: skill-creator
-description: Create, edit or tighten atomic-agent skills (SKILL.md, YAML).
+description: Create, edit or tighten eitny-agent skills (SKILL.md, YAML).
 version: 1.3.0
 requires_tools:
   - os.fs.read
@@ -44,8 +44,8 @@ Rules:
 
 | Scope | Path |
 |-------|------|
-| Global | `<stateDir>/skills/<name>/SKILL.md` (default `~/.atomic-agent/skills/`) |
-| Project | `<workingDir>/.atomic-agent/skills/<name>/SKILL.md` — overrides global on name clash |
+| Global | `<stateDir>/skills/<name>/SKILL.md` (default `~/.eitny-agent/skills/`) |
+| Project | `<workingDir>/.eitny-agent/skills/<name>/SKILL.md` — overrides global on name clash |
 
 One folder per skill; single `SKILL.md` at folder root.
 
@@ -54,7 +54,7 @@ One folder per skill; single `SKILL.md` at folder root.
 1. Create folder + `SKILL.md` using the template above (frontmatter first).
 2. Keep `description` short; put procedures in the body (visible only after `skill.view`).
 3. Restart the agent / call `refreshSkills` so the registry rescans disk.
-4. Verify with `atomic-agent skill list` (shows `WARN:` lines for broken dirs).
+4. Verify with `eitny-agent skill list` (shows `WARN:` lines for broken dirs).
 
 ## Do not
 

@@ -35,15 +35,15 @@ describe("parseRpcWorkerArgs", () => {
 describe("resolveRpcServerBinary", () => {
   const base = { env: { PATH: "/usr/local/bin:/opt/bin" }, backendDir: "/d/backend", platform: "darwin" as const };
   it("prefers the override, then the backend folder, then PATH", () => {
-    expect(resolveRpcServerBinary({ ...base, env: { ...base.env, ATOMIC_AGENT_RPC_SERVER: "/x/rpc" }, exists: () => true })).toBe("/x/rpc");
+    expect(resolveRpcServerBinary({ ...base, env: { ...base.env, EITNY_AGENT_RPC_SERVER: "/x/rpc" }, exists: () => true })).toBe("/x/rpc");
     expect(resolveRpcServerBinary({ ...base, exists: (p) => p === "/d/backend/rpc-server" })).toBe("/d/backend/rpc-server");
     expect(resolveRpcServerBinary({ ...base, exists: (p) => p === "/opt/bin/rpc-server" })).toBe("/opt/bin/rpc-server");
     expect(resolveRpcServerBinary({ ...base, exists: () => false })).toBeNull();
   });
 
-  // ATO-2454: Atomic Core is the default engine, so on most installs the
+  // ATO-2454: Eitny Core is the default engine, so on most installs the
   // only llama-server (and the rpc-server beside it) is Core's.
-  it("finds rpc-server next to the llama-server Atomic Core installed", () => {
+  it("finds rpc-server next to the llama-server Eitny Core installed", () => {
     const coreBackendDir = "/d/core/backends/b10298-2.2.0/macos-arm64/build/bin";
     expect(
       resolveRpcServerBinary({ ...base, coreBackendDir, exists: (p) => p === `${coreBackendDir}/rpc-server` }),
@@ -55,8 +55,8 @@ describe("resolveRpcServerBinary", () => {
   it("looks for rpc-server.exe with Windows paths and a Path variable of any case", () => {
     const win = {
       env: { Path: "C:\\llama;D:\\tools" },
-      backendDir: "C:\\Users\\u\\.atomic-agent\\local-models\\backend",
-      coreBackendDir: "C:\\Users\\u\\.atomic-agent\\core\\backends\\x\\build\\bin",
+      backendDir: "C:\\Users\\u\\.eitny-agent\\local-models\\backend",
+      coreBackendDir: "C:\\Users\\u\\.eitny-agent\\core\\backends\\x\\build\\bin",
       platform: "win32" as const,
     };
     expect(resolveRpcServerBinary({ ...win, exists: (p) => p === `${win.backendDir}\\rpc-server.exe` })).toBe(

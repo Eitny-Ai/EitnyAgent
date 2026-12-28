@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import type { AtomicAgentConfig } from "../config/index.js";
+import type { EitnyAgentConfig } from "../config/index.js";
 import { runEngineChecks, verifyTargetForEntry, type EngineProbes } from "./doctor-engine-checks.js";
 
 // resolveLlmProviderApiKey (src/config/resolve-llm-api-key.ts) falls back to
@@ -13,7 +13,7 @@ const PROVIDER_KEY_ENV_VARS = [
   "GEMINI_API_KEY",
   "OPENAI_COMPAT_API_KEY",
   "OPENAI_API_KEY",
-  "ATOMIC_AGENT_OPENAI_API_KEY",
+  "EITNY_AGENT_OPENAI_API_KEY",
 ] as const;
 const savedProviderKeyEnv = new Map<string, string | undefined>();
 beforeAll(() => {
@@ -29,20 +29,20 @@ afterAll(() => {
   }
 });
 
-function cfg(over: { mode?: string; modelId?: string | null; active?: string; providers?: unknown[] } = {}): AtomicAgentConfig {
+function cfg(over: { mode?: string; modelId?: string | null; active?: string; providers?: unknown[] } = {}): EitnyAgentConfig {
   return {
     paths: { localModelsDataDir: "/data/models" },
     localModels: {
       mode: over.mode ?? "managed",
       url: "http://127.0.0.1:19091",
-      managed: { modelId: over.modelId === undefined ? "qwen-3.5-4b" : over.modelId, port: 19091, engine: "atomic-core" },
+      managed: { modelId: over.modelId === undefined ? "qwen-3.5-4b" : over.modelId, port: 19091, engine: "eitny-core" },
     },
     llm: {
       activeTextProvider: over.active ?? "local-llama",
       activeEmbeddingProvider: "local-llama",
       providers: over.providers ?? [{ id: "local-llama", kind: "llama-server", url: "http://127.0.0.1:19091" }],
     },
-  } as unknown as AtomicAgentConfig;
+  } as unknown as EitnyAgentConfig;
 }
 
 function probes(over: Partial<EngineProbes> = {}): EngineProbes {

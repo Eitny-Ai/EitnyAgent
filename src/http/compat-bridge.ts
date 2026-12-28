@@ -155,12 +155,12 @@ export class CaptureResponse extends EventEmitter {
   }
 }
 
-const SESSION_HEADER = "x-atomic-session-id";
+const SESSION_HEADER = "x-eitny-session-id";
 
 /**
  * Run `body` through the chat-completions handler and report what it
  * writes to `sink`. The inner request carries only the session header of
- * the real one: never `X-Atomic-Extensions`, so the stream the bridge
+ * the real one: never `X-Eitny-Extensions`, so the stream the bridge
  * parses is strict OpenAI. Resolves once the inner handler returned.
  */
 export async function runChatCompletionsBridge(
@@ -198,10 +198,10 @@ const chatHandler = createChatCompletionsHandler();
 /** The session and completion ids the inner handler put on its headers, to pass on. */
 export function passThroughHeaders(headers: Record<string, string>): Record<string, string> {
   const out: Record<string, string> = {};
-  const session = headers["x-atomic-session-id"];
-  const completion = headers["x-atomic-completion-id"];
-  if (session) out["X-Atomic-Session-Id"] = session;
-  if (completion) out["X-Atomic-Completion-Id"] = completion;
+  const session = headers["x-eitny-session-id"];
+  const completion = headers["x-eitny-completion-id"];
+  if (session) out["X-Eitny-Session-Id"] = session;
+  if (completion) out["X-Eitny-Completion-Id"] = completion;
   return out;
 }
 

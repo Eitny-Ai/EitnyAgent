@@ -6,16 +6,16 @@ describe("selfInvocation", () => {
   it("re-runs a SEA binary as itself, with no script path", () => {
     expect(
       selfInvocation({
-        execPath: "/usr/local/bin/atomic-agent",
+        execPath: "/usr/local/bin/eitny-agent",
         argv: [
-          "/usr/local/bin/atomic-agent",
-          "/usr/local/bin/atomic-agent",
+          "/usr/local/bin/eitny-agent",
+          "/usr/local/bin/eitny-agent",
           "models",
           "pull",
         ],
         isSea: true,
       }),
-    ).toEqual({ cmd: "/usr/local/bin/atomic-agent", args: [] });
+    ).toEqual({ cmd: "/usr/local/bin/eitny-agent", args: [] });
   });
 
   it("re-runs a node script through node with the script path", () => {

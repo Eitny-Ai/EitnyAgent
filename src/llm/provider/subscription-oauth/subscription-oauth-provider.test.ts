@@ -114,7 +114,7 @@ describe("SubscriptionOAuthProvider", () => {
     expect(url).toBe("https://chatgpt.com/backend-api/codex/responses");
     expect(init.headers.authorization).toBe("Bearer access-1");
     expect(init.headers["chatgpt-account-id"]).toBe("acct-9");
-    expect(init.headers.originator).toBe("atomic_agent");
+    expect(init.headers.originator).toBe("eitny_agent");
     expect(init.headers["session-id"]).toBe("s-1");
     const body = JSON.parse(init.body);
     expect(body).toMatchObject({ model: CHATGPT_DEFAULT_MODEL, store: false, stream: true });

@@ -23,7 +23,7 @@ import { sendJson, type HandlerContext, type HttpHandler } from "./request-conte
  * Never open without a key: the table's bearer check runs first, and
  * on a server built with no key at all (`unauthenticated: true`, never
  * `serve`) this handler answers 401 itself. Prometheus sends serve's key
- * (`--api-key`, or `atomic-agent serve --print-api-key`) through
+ * (`--api-key`, or `eitny-agent serve --print-api-key`) through
  * `authorization: { credentials: … }`.
  * No label carries a session id, a path or message text.
  */
@@ -54,19 +54,19 @@ export function createMetricsHandler(registry?: PrometheusRegistry): HttpHandler
 function liveFamilies(ctx: HandlerContext): PrometheusFamily[] {
   const families: PrometheusFamily[] = [
     {
-      name: "atomic_agent_info",
+      name: "eitny_agent_info",
       help: "Always 1; the version label names the running build.",
       type: "gauge",
       series: [{ labels: { version: getAppVersion() }, value: 1 }],
     },
     {
-      name: "atomic_agent_uptime_seconds",
+      name: "eitny_agent_uptime_seconds",
       help: "Seconds since this serve process started.",
       type: "gauge",
       series: [{ labels: {}, value: Math.round(process.uptime()) }],
     },
     {
-      name: "atomic_agent_turns_running",
+      name: "eitny_agent_turns_running",
       help: "Sessions with a turn running right now.",
       type: "gauge",
       series: [{ labels: {}, value: ctx.runtime.turnController.busySessionIds().length }],
@@ -75,7 +75,7 @@ function liveFamilies(ctx: HandlerContext): PrometheusFamily[] {
   const tasks = readTaskCounts(ctx);
   if (tasks) {
     families.push({
-      name: "atomic_agent_tasks",
+      name: "eitny_agent_tasks",
       help: "Durable tasks in the queue, by status.",
       type: "gauge",
       series: TASK_STATUSES.map((status) => ({ labels: { status }, value: tasks[status] ?? 0 })),

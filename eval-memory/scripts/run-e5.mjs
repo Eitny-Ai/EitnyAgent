@@ -12,7 +12,7 @@
 //
 // Usage:
 //   npm run eval:memory:e5
-//   ATOMIC_AGENT_EVAL_LLAMA_URL=http://... npm run eval:memory:e5
+//   EITNY_AGENT_EVAL_LLAMA_URL=http://... npm run eval:memory:e5
 
 import {
   bringUpDaemon,
@@ -35,7 +35,7 @@ async function main() {
     return 2;
   }
 
-  if (!process.env.OPENROUTER_API_KEY && !process.env.ATOMIC_AGENT_JUDGE_API_KEY) {
+  if (!process.env.OPENROUTER_API_KEY && !process.env.EITNY_AGENT_JUDGE_API_KEY) {
     log(`note: no judge API key in env; the spec will skip with a clear message`);
   }
 
@@ -44,7 +44,7 @@ async function main() {
     log(`spawning vitest`);
     exitCode = await runVitest({
       filter: ["-t", "E5 — vote decision audit"],
-      extraEnv: { ATOMIC_AGENT_EVAL_LLAMA_URL: url },
+      extraEnv: { EITNY_AGENT_EVAL_LLAMA_URL: url },
       forwarded,
     });
   } finally {

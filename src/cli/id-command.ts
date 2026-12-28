@@ -8,10 +8,10 @@ import { resolveStateDir } from "../config/index.js";
  * it never creates an id, and it works with analytics turned off.
  */
 const HELP = [
-  "Usage: atomic-agent id",
+  "Usage: eitny-agent id",
   "",
   "Print this install's support ID (the anonymous install id), for bug reports.",
-  "It is read from ~/.atomic-agent-install-id, else <stateDir>/analytics.json.",
+  "It is read from ~/.eitny-agent-install-id, else <stateDir>/analytics.json.",
   "Nothing is sent anywhere; with analytics off you can still share it by hand.",
 ].join("\n");
 
@@ -42,7 +42,7 @@ export async function idCommand(
   )();
   if (!id) {
     writeErr(
-      "no install id yet: it is created the first time atomic-agent runs with analytics on\n",
+      "no install id yet: it is created the first time eitny-agent runs with analytics on\n",
     );
     return 1;
   }

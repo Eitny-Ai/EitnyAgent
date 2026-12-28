@@ -29,23 +29,23 @@ describe("release tags", () => {
   });
 
   it("names the assets the release workflows upload", () => {
-    expect(cliArchive("arm64")).toBe("atomic-agent-darwin-arm64.tar.gz");
-    expect(desktopDmg("0.0.8", "arm64")).toBe("Atomic-Agent-0.0.8-arm64.dmg");
-    expect(desktopDmg("0.0.9", "x64")).toBe("Atomic-Agent-0.0.9-x64.dmg");
+    expect(cliArchive("arm64")).toBe("eitny-agent-darwin-arm64.tar.gz");
+    expect(desktopDmg("0.0.8", "arm64")).toBe("Eitny-Agent-0.0.8-arm64.dmg");
+    expect(desktopDmg("0.0.9", "x64")).toBe("Eitny-Agent-0.0.9-x64.dmg");
     expect(FORMULA_PATH).toBe("Formula/atag.rb");
-    expect(CASK_PATH).toBe("Casks/atomic-agent.rb");
+    expect(CASK_PATH).toBe("Casks/eitny-agent.rb");
   });
 });
 
 describe("digests", () => {
   it("reads a .sha256 file and SHA256SUMS.txt", () => {
-    expect(parseDigestFile(`${CLI_ARM}  atomic-agent-darwin-arm64.tar.gz\n`)).toBe(CLI_ARM);
+    expect(parseDigestFile(`${CLI_ARM}  eitny-agent-darwin-arm64.tar.gz\n`)).toBe(CLI_ARM);
     expect(() => parseDigestFile("not found")).toThrow(/sha256/);
     const sums = parseSha256Sums(
-      `${DMG_ARM}  Atomic-Agent-0.0.8-arm64.dmg\r\n${OTHER} *Atomic-Agent-Setup-0.0.8-x64.exe\n\n`,
+      `${DMG_ARM}  Eitny-Agent-0.0.8-arm64.dmg\r\n${OTHER} *Eitny-Agent-Setup-0.0.8-x64.exe\n\n`,
     );
-    expect(sums.get("Atomic-Agent-0.0.8-arm64.dmg")).toBe(DMG_ARM);
-    expect(sums.get("Atomic-Agent-Setup-0.0.8-x64.exe")).toBe(OTHER);
+    expect(sums.get("Eitny-Agent-0.0.8-arm64.dmg")).toBe(DMG_ARM);
+    expect(sums.get("Eitny-Agent-Setup-0.0.8-x64.exe")).toBe(OTHER);
     expect(sums.size).toBe(2);
   });
 });
@@ -56,7 +56,7 @@ describe("the atag formula", () => {
     expect(ruby).toContain("class Atag < Formula");
     expect(ruby).toContain('version "0.7.0"');
     expect(ruby).toContain(
-      'url "https://github.com/AtomicBot-ai/atomic-agent/releases/download/v0.7.0/atomic-agent-darwin-arm64.tar.gz"',
+      'url "https://github.com/EitnyAi/EitnyAgent/releases/download/v0.7.0/eitny-agent-darwin-arm64.tar.gz"',
     );
     expect(ruby).toContain(`sha256 "${CLI_ARM}"`);
     expect(ruby).toContain("depends_on :macos");
@@ -64,7 +64,7 @@ describe("the atag formula", () => {
     expect(ruby).toContain("depends_on arch: :arm64");
     expect(ruby).not.toContain("on_intel");
     expect(ruby).toContain('libexec.install Dir["*"]');
-    expect(ruby).toContain('bin.install_symlink libexec/"atomic-agent" => "atag"');
+    expect(ruby).toContain('bin.install_symlink libexec/"eitny-agent" => "atag"');
     expect(ruby).toContain('shell_output("#{bin}/atag --version")');
     expect(renderedVersion(ruby)).toBe("0.7.0");
     // Never the desktop's tags.
@@ -85,22 +85,22 @@ describe("the atag formula", () => {
   });
 });
 
-describe("the atomic-agent cask", () => {
+describe("the eitny-agent cask", () => {
   it("installs the DMG, leaves updates to the app and keeps the shared data dir", () => {
     const ruby = renderCask("0.0.8", { arm64: DMG_ARM });
-    expect(ruby).toContain('cask "atomic-agent" do');
+    expect(ruby).toContain('cask "eitny-agent" do');
     expect(ruby).toContain('version "0.0.8"');
     expect(ruby).toContain(`sha256 "${DMG_ARM}"`);
     expect(ruby).toContain(
-      'url "https://github.com/AtomicBot-ai/atomic-agent/releases/download/desktop-v#{version}/Atomic-Agent-#{version}-arm64.dmg",',
+      'url "https://github.com/EitnyAi/EitnyAgent/releases/download/desktop-v#{version}/Eitny-Agent-#{version}-arm64.dmg",',
     );
-    expect(ruby).toContain('verified: "github.com/AtomicBot-ai/atomic-agent/"');
-    expect(ruby).toContain('app "Atomic Agent.app"');
+    expect(ruby).toContain('verified: "github.com/EitnyAi/EitnyAgent/"');
+    expect(ruby).toContain('app "Eitny Agent.app"');
     expect(ruby).toContain("auto_updates true");
     expect(ruby).toContain("depends_on arch: :arm64");
     expect(ruby).toContain("strategy :github_releases");
-    // The terminal shares ~/.atomic-agent with the app: zap must not take it.
-    expect(ruby).not.toMatch(/"~\/\.atomic-agent/);
+    // The terminal shares ~/.eitny-agent with the app: zap must not take it.
+    expect(ruby).not.toMatch(/"~\/\.eitny-agent/);
   });
 
   it("switches on arch when the release has both DMGs", () => {
@@ -108,7 +108,7 @@ describe("the atomic-agent cask", () => {
     expect(ruby).toContain('arch arm: "arm64", intel: "x64"');
     expect(ruby).toContain(`sha256 arm:   "${DMG_ARM}",`);
     expect(ruby).toContain(`intel: "${OTHER}"`);
-    expect(ruby).toContain("Atomic-Agent-#{version}-#{arch}.dmg");
+    expect(ruby).toContain("Eitny-Agent-#{version}-#{arch}.dmg");
     expect(ruby).not.toContain("depends_on arch:");
   });
 });

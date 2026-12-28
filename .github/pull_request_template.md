@@ -25,4 +25,4 @@ If the UI changed, a before and after screenshot or a short video is required. A
 - [ ] Windows considered (window size, scaling, fonts, keyboard shortcuts, paths)
 - [ ] If screens changed on purpose, the visual baselines are updated in this PR (see `desktop/test/visual/README.md` on the desktop branch; skip if that folder does not exist yet on your base)
 
-Severity levels and the release rule for UI bugs: [docs/RELEASE-QUALITY.md](https://github.com/AtomicBot-ai/atomic-agent/blob/main/docs/RELEASE-QUALITY.md).
+Severity levels and the release rule for UI bugs: [docs/RELEASE-QUALITY.md](https://github.com/EitnyAi/EitnyAgent/blob/main/docs/RELEASE-QUALITY.md).

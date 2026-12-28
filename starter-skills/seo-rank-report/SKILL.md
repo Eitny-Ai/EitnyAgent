@@ -27,14 +27,14 @@ that starts with `~`.
 
 - **Skill directory**: the absolute path on the `Skill directory:` line at
   the top of this skill when it is viewed (for example
-  `/Users/ana/.atomic-agent/skills/seo-rank-report`). The script is
+  `/Users/ana/.eitny-agent/skills/seo-rank-report`). The script is
   `<skill directory>/scripts/rank_history.py`. This folder is
   replaced on every agent start, so never write anything into it.
 - **State dir**: the folder two levels above the skill directory (in the
-  example, `/Users/ana/.atomic-agent`; by default `~/.atomic-agent/`, or
-  wherever `ATOMIC_AGENT_STATE_DIR` moved it). Everything this skill keeps
+  example, `/Users/ana/.eitny-agent`; by default `~/.eitny-agent/`, or
+  wherever `EITNY_AGENT_STATE_DIR` moved it). Everything this skill keeps
   goes in `<state dir>/seo-rank-report/`, the default being
-  `~/.atomic-agent/seo-rank-report/`.
+  `~/.eitny-agent/seo-rank-report/`.
 
 | File in `<state dir>/seo-rank-report/` | What it holds |
 |---|---|
@@ -200,7 +200,7 @@ If `tasks.cron` is not available (agent task tools turned off), give the
 user the terminal command instead:
 
 ```
-atomic-agent task create --cron "0 9 * * 1" --tz Europe/Berlin --notify telegram --message "Run the seo-rank-report skill ..."
+eitny-agent task create --cron "0 9 * * 1" --tz Europe/Berlin --notify telegram --message "Run the seo-rank-report skill ..."
 ```
 
 ## Rules

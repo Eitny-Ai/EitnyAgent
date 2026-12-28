@@ -30,7 +30,7 @@ export function createLocalModelsDefaults(): UserLocalModelsConfig {
     modelSampling: true,
     strictToolArgs: false,
     managed: {
-      engine: "atomic-core",
+      engine: "eitny-core",
       modelId: null,
       port: 19091,
       dataDirOverride: null,

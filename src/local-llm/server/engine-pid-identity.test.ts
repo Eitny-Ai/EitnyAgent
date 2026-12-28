@@ -38,17 +38,17 @@ afterEach(() => {
 
 describe("isEngineImage", () => {
   it.each([
-    "C:\\Users\\me\\.atomic-agent\\models\\backend\\llama-server.exe",
+    "C:\\Users\\me\\.eitny-agent\\models\\backend\\llama-server.exe",
     "C:\\x\\core\\versions\\1\\data\\llamacpp\\backends\\b1\\build\\bin\\LLAMA-SERVER.EXE",
-    "/Users/me/.atomic-agent/models/backend/llama-server",
-    "/home/me/.atomic-agent/models/backend/llama-server (deleted)",
+    "/Users/me/.eitny-agent/models/backend/llama-server",
+    "/home/me/.eitny-agent/models/backend/llama-server (deleted)",
     "llama-server.exe",
   ])("accepts %s", (image) => {
     expect(isEngineImage(image)).toBe(true);
   });
 
   it.each([
-    "C:\\Program Files\\Atomic Agent\\Atomic Agent.exe",
+    "C:\\Program Files\\Eitny Agent\\Eitny Agent.exe",
     "C:\\Users\\me\\AppData\\Local\\atag\\atag.exe",
     "node.exe",
     "/usr/bin/llama-server-wrapper",
@@ -78,7 +78,7 @@ describe("judgeEnginePid", () => {
   });
 
   it("does not signal a pid another program took", async () => {
-    expect(await judgeEnginePid(4242, deps("C:\\Program Files\\Atomic Agent\\Atomic Agent.exe"))).toMatchObject({
+    expect(await judgeEnginePid(4242, deps("C:\\Program Files\\Eitny Agent\\Eitny Agent.exe"))).toMatchObject({
       signal: false,
       why: "not-engine",
     });

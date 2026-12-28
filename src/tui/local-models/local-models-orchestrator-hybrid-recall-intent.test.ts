@@ -57,7 +57,7 @@ describe("LocalModelsOrchestrator hybrid-recall intent", () => {
 
   beforeEach(() => {
     stateDir = mkdtempSync(join(tmpdir(), "local-models-intent-"));
-    process.env.ATOMIC_AGENT_STATE_DIR = stateDir;
+    process.env.EITNY_AGENT_STATE_DIR = stateDir;
     resetConfigCache();
     vi.mocked(localLlm.getDaemonStatus).mockReset();
     vi.mocked(localLlm.getEmbeddingDaemonStatus).mockReset();
@@ -70,7 +70,7 @@ describe("LocalModelsOrchestrator hybrid-recall intent", () => {
   });
 
   afterEach(() => {
-    delete process.env.ATOMIC_AGENT_STATE_DIR;
+    delete process.env.EITNY_AGENT_STATE_DIR;
     resetConfigCache();
     vi.restoreAllMocks();
     rmSync(stateDir, { recursive: true, force: true });
@@ -85,7 +85,7 @@ describe("LocalModelsOrchestrator hybrid-recall intent", () => {
   function optIn(): void {
     persistUserLocalModelsConfig({
       mode: "managed",
-      // These tests cover the llama.cpp engine; Atomic Core is the default since config v77.
+      // These tests cover the llama.cpp engine; Eitny Core is the default since config v77.
       managed: { engine: "llama-server", modelId: CHAT_MODEL_ID },
       embeddings: { enabled: true, modelId: EMBED_MODEL_ID },
     });

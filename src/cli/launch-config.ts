@@ -4,7 +4,7 @@
  * machine's model afterwards; `--revert` takes it out again. As in
  * `ollama launch --config`.
  *
- * Before the first write the file is copied to `<file>.atomic-agent-backup`
+ * Before the first write the file is copied to `<file>.eitny-agent-backup`
  * (kept, never overwritten). What each edit replaced is recorded in
  * `<stateDir>/launch-config/<agent>.json`; `--revert` restores exactly
  * that, keeps any key the person changed since, and deletes the record.
@@ -18,7 +18,7 @@ import { applyJsonEdits, parseSettings, revertJsonEdits, serializeSettings, type
 import type { PersistSpec } from "./launch-config-targets.js";
 import { hasForeignAtomicProvider, withOurEdits, withoutOurEdits } from "./launch-config-toml.js";
 
-export const BACKUP_SUFFIX = ".atomic-agent-backup";
+export const BACKUP_SUFFIX = ".eitny-agent-backup";
 
 interface ConfigRecord {
   readonly version: 1;
@@ -132,7 +132,7 @@ export function revertLaunchConfig(stateDir: string, id: string, fs: LaunchConfi
     const clean = withoutOurEdits(now);
     if (!record.existed && clean.trim() === "") fs.remove(record.file);
     else fs.write(record.file, clean);
-    lines.push(`Removed the Atomic Agent provider from ${record.file}.`);
+    lines.push(`Removed the Eitny Agent provider from ${record.file}.`);
   }
   fs.remove(recordPath);
   return { ok: true, lines };

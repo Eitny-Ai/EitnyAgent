@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadConfig, resetConfigCache } from "../../config/index.js";
-import type { AtomicAgentConfig } from "../../config/index.js";
+import type { EitnyAgentConfig } from "../../config/index.js";
 import { TaskStore } from "../../tasks/task-store.js";
 import type { TaskRunnerRuntime } from "../../tasks/task-runner.js";
 import { createEmptySessionState, type SessionState } from "../../session/index.js";
@@ -15,7 +15,7 @@ import { createRuntimeKeepAwake, createRuntimeScheduler, createRuntimeTaskRunner
 import { enablePushNotifications } from "../../notifications/index.js";
 
 let dir: string;
-let config: AtomicAgentConfig;
+let config: EitnyAgentConfig;
 let prior: string | undefined;
 let stores: ReturnType<typeof createRuntimeTaskStores> | undefined;
 let scheduler: ReturnType<typeof createRuntimeScheduler>;
@@ -25,7 +25,7 @@ const metrics = new AgentMetrics(new MetricsCollector({ sinks: [] }));
 
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), "atomic-task-composition-"));
-  prior = process.env.ATOMIC_AGENT_STATE_DIR; process.env.ATOMIC_AGENT_STATE_DIR = dir;
+  prior = process.env.EITNY_AGENT_STATE_DIR; process.env.EITNY_AGENT_STATE_DIR = dir;
   resetConfigCache(); config = loadConfig(); config.paths.tasksDbFile = join(dir, "tasks.sqlite");
   config.tasks.enabled = true; config.tasks.agentToolsEnabled = true;
   config.tasks.runOnCreate = false; config.tasks.schedulerEnabled = true;
@@ -33,7 +33,7 @@ beforeEach(() => {
 });
 afterEach(async () => {
   await scheduler?.stop(); stores?.taskStore.close(); vi.restoreAllMocks(); vi.useRealTimers();
-  if (prior === undefined) delete process.env.ATOMIC_AGENT_STATE_DIR; else process.env.ATOMIC_AGENT_STATE_DIR = prior;
+  if (prior === undefined) delete process.env.EITNY_AGENT_STATE_DIR; else process.env.EITNY_AGENT_STATE_DIR = prior;
   resetConfigCache(); rmSync(dir, { recursive: true, force: true });
 });
 function runnerFixture(runTurn: TaskRunnerRuntime["runTurn"] = async (session) => ({ session, reason: "reply", stepCount: 1 })) {

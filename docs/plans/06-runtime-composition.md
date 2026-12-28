@@ -143,7 +143,7 @@ New tests focus ownership/cross-component failure seams:
 - Hot provider/model/MCP/skills/analytics changes AFTER construction observed by proper live getters only; explicitly preserve runtime.grammar snapshot versus loopDeps live grammar; verify cached descriptor gates/order/wire outputs.
 - Abort subcall actually forwards signal and releases own slot, no late fallback breaker flip/usage after cancel. Pinned worker/direct already-locked turn don't recursively acquire same queue.
 
-Use disposable ATOMIC_AGENT_STATE_DIR/workingDir, reset config/dynamic resource resolvers/registered provider kinds/global spies in finally; every actual store close awaited/verified; no personal state, GPU, real daemons/paid providers/live channel auth required. Existing external integration/eval limitations documented separately.
+Use disposable EITNY_AGENT_STATE_DIR/workingDir, reset config/dynamic resource resolvers/registered provider kinds/global spies in finally; every actual store close awaited/verified; no personal state, GPU, real daemons/paid providers/live channel auth required. Existing external integration/eval limitations documented separately.
 
 ## 7. Proof, docs и конечные критерии
 

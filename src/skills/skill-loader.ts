@@ -83,8 +83,8 @@ export async function loadSkills(
   const platform = options.platform ?? osPlatform();
   const globalSkills = await loadFromDir(options.globalDir, "global", errors);
   // When `projectDir` resolves to the exact same absolute path as
-  // `globalDir` (e.g. a relative `ATOMIC_AGENT_STATE_DIR=.atomic-agent`
-  // run from the repo root makes both `<cwd>/.atomic-agent/skills`), the
+  // `globalDir` (e.g. a relative `EITNY_AGENT_STATE_DIR=.eitny-agent`
+  // run from the repo root makes both `<cwd>/.eitny-agent/skills`), the
   // project scan would re-load every global skill and relabel it
   // `source: "project"` in the merge below — which then blocks global-only
   // operations like uninstall. There is no genuine project skill in that

@@ -37,10 +37,10 @@ async function exists(path: string): Promise<boolean> {
 
 describe("runUninstall", () => {
   it("removes files and directories and reports each one", async () => {
-    const stateDir = join(home, ".atomic-agent");
+    const stateDir = join(home, ".eitny-agent");
     await mkdir(join(stateDir, "models"), { recursive: true });
     await writeFile(join(stateDir, "config.json"), "{}");
-    const binary = join(home, "bin", "atomic-agent");
+    const binary = join(home, "bin", "eitny-agent");
     await mkdir(join(home, "bin"), { recursive: true });
     await writeFile(binary, "#!/bin/sh\n");
 
@@ -76,7 +76,7 @@ describe("runUninstall", () => {
   });
 
   it("keeps going after a refusal so one bad target cannot strand the rest", async () => {
-    const stateDir = join(home, ".atomic-agent");
+    const stateDir = join(home, ".eitny-agent");
     await mkdir(stateDir, { recursive: true });
     const result = await runUninstall({
       targets: [
@@ -128,18 +128,18 @@ describe("runUninstall", () => {
 
   it("takes the install dir back off the windows user PATH", async () => {
     const store = fakeUserPath(
-      "C:\\Tools;C:\\Users\\op\\AppData\\Local\\atomic-agent",
+      "C:\\Tools;C:\\Users\\op\\AppData\\Local\\eitny-agent",
     );
     const result = await runUninstall({
       targets: [],
       homeDir: home,
       platform: "win32",
-      installDir: "C:\\Users\\op\\AppData\\Local\\atomic-agent",
+      installDir: "C:\\Users\\op\\AppData\\Local\\eitny-agent",
       userPathStore: store,
     });
     expect(store.writes).toEqual(["C:\\Tools"]);
     expect(result.userPathEntryRemoved).toBe(
-      "C:\\Users\\op\\AppData\\Local\\atomic-agent",
+      "C:\\Users\\op\\AppData\\Local\\eitny-agent",
     );
     expect(result.complete).toBe(true);
   });
@@ -206,7 +206,7 @@ describe("runUninstall", () => {
   });
 
   it("narrates every removal through onProgress", async () => {
-    const doomed = join(home, ".atomic-agent");
+    const doomed = join(home, ".eitny-agent");
     await mkdir(doomed, { recursive: true });
     const lines: string[] = [];
     await runUninstall({
@@ -220,7 +220,7 @@ describe("runUninstall", () => {
 
 describe("measureUninstallPlan", () => {
   it("sums a directory recursively and drops what is not there", async () => {
-    const stateDir = join(home, ".atomic-agent");
+    const stateDir = join(home, ".eitny-agent");
     await mkdir(join(stateDir, "models"), { recursive: true });
     await writeFile(join(stateDir, "config.json"), "x".repeat(100));
     await writeFile(join(stateDir, "models", "a.gguf"), "y".repeat(400));

@@ -1,4 +1,4 @@
-// Reads `atomic-agent run --output-format stream-json` output for one task
+// Reads `eitny-agent run --output-format stream-json` output for one task
 // and folds it into what the cascade bench records: did the turn leave the
 // local model, why, and what the cloud part cost. Lenient on purpose: an
 // unknown line is skipped, so a new event type never breaks an old run.

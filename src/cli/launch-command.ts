@@ -15,7 +15,7 @@
  *
  * ATO-2447: by default the CLI gets the bare local model through serve's
  * `/local/v1` routes and runs its own tools; `--agent` keeps the first
- * slice, an Atomic Agent turn behind `/v1`.
+ * slice, an Eitny Agent turn behind `/v1`.
  *
  * The key is never printed: `--print-env` shows every variable but the
  * secret ones, which it masks.
@@ -95,7 +95,7 @@ export interface LaunchCommandDeps {
 
 /** The operator's own key from the environment, as serve takes it. */
 function givenKey(env: NodeJS.ProcessEnv): string | null {
-  return env.ATOMIC_AGENT_API_KEY?.trim() ? env.ATOMIC_AGENT_API_KEY.trim() : null;
+  return env.EITNY_AGENT_API_KEY?.trim() ? env.EITNY_AGENT_API_KEY.trim() : null;
 }
 
 export async function launchCommand(args: string[], deps: LaunchCommandDeps = {}): Promise<number> {
@@ -116,7 +116,7 @@ export async function launchCommand(args: string[], deps: LaunchCommandDeps = {}
     // alone on stdout, never the admin serve key (ATO-2451).
     const found = (deps.lastingToken ?? lastingToken)((deps.stateDir ?? resolveStateDir)());
     if ("error" in found) {
-      writeErr("launch: could not save the launch key in the Atomic Agent folder; see atag http tokens list.\n");
+      writeErr("launch: could not save the launch key in the Eitny Agent folder; see atag http tokens list.\n");
       return 1;
     }
     write(`${found.token}\n`);
@@ -183,7 +183,7 @@ export async function launchCommand(args: string[], deps: LaunchCommandDeps = {}
     // lasting member token of --config, never the admin serve key.
     const lasting = (deps.lastingToken ?? lastingToken)(stateDir);
     if ("error" in lasting) {
-      writeErr("launch: could not save the launch key in the Atomic Agent folder; see atag http tokens list.\n");
+      writeErr("launch: could not save the launch key in the Eitny Agent folder; see atag http tokens list.\n");
       return 1;
     }
     const found = local && serve ? await probe(serve.baseUrl, lasting.token) : null;
@@ -252,9 +252,9 @@ async function runWithKey(
   if (local) {
     const name = parsed.model ?? modelId ?? LOCAL_MODEL_FALLBACK_NAME;
     writeErr(`launch: ${integration.displayName} on the local model ${name}, through ${serve.baseUrl}/local\n`);
-    writeErr(`launch: ${integration.displayName} runs its own tools here; for Atomic Agent's tools and memory use --agent\n`);
+    writeErr(`launch: ${integration.displayName} runs its own tools here; for Eitny Agent's tools and memory use --agent\n`);
   } else {
-    writeErr(`launch: ${integration.displayName} on Atomic Agent at ${serve.baseUrl}\n`);
+    writeErr(`launch: ${integration.displayName} on Eitny Agent at ${serve.baseUrl}\n`);
     writeErr(launchApprovalNote(serve));
   }
   const spawn = deps.spawn ?? nodeSpawn;

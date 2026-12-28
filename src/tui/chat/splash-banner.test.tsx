@@ -20,16 +20,16 @@ function frameAt(columns: number, rows: number): string {
 }
 
 describe("SplashBanner", () => {
-  it("renders the plus-mark middle bar and the wordmark on a roomy surface", () => {
+  it('renders the middle of the "e" and the wordmark on a roomy surface', () => {
     const frame = frameAt(96, 40);
-    // Middle bar of the cross — the widest solid run in the art. The
+    // The closed left half of the "e" — the widest solid run in the art. The
     // splash draws the ASCII stroke, so this is `#`, not a block glyph.
-    expect(frame).toContain("#".repeat(45));
-    // Both halves of the `ATOMIC AGENT` half-block wordmark.
+    expect(frame).toContain("#".repeat(20));
+    // Both halves of the `EITNY AGENT` half-block wordmark.
     expect(frame).toContain(
-      "\u2584\u2580\u2588 \u2580\u2588\u2580 \u2588\u2580\u2588",
+      "\u2588\u2580\u2580 \u2588 \u2580\u2588\u2580 \u2588\u2584 \u2588 \u2588\u2584\u2588",
     );
-    expect(frame).toContain("\u2588\u2580\u2588  \u2588  \u2588\u2584\u2588");
+    expect(frame).toContain("\u2588\u2588\u2584 \u2588  \u2588  \u2588 \u2580\u2588  \u2588 ");
     expect(frame).toContain("Local AI-First Agent");
   });
 
@@ -82,7 +82,7 @@ describe("SplashBanner", () => {
     // Five rows used to buy the three-row mini at the cost of every
     // tip; the two-row xs sign leaves room for `/help` beside it.
     const frame = frameAt(38, 5);
-    expect(frame).toContain(" #.");
+    expect(frame).toContain("##.");
     expect(frame).toContain("###.");
     expect(frame).toContain("/help");
   });

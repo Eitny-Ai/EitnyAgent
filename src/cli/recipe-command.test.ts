@@ -29,7 +29,7 @@ describe("atag recipe (ATO-1070)", () => {
   it("prints help", async () => {
     const r = await run(["--help"]);
     expect(r.code).toBe(0);
-    expect(r.out).toContain("atomic-agent recipe check <file|-|atomicagent://recipe/open?...> [--json]");
+    expect(r.out).toContain("eitny-agent recipe check <file|-|eitnyagent://recipe/open?...> [--json]");
   });
 
   it("checks a clean recipe and says what it will do", async () => {
@@ -80,7 +80,7 @@ describe("atag recipe (ATO-1070)", () => {
   });
 
   it("checks a link as well as a file", async () => {
-    const r = await run(["check", "atomicagent://recipe/open?title=Hi&prompt=Say%20hi"]);
+    const r = await run(["check", "eitnyagent://recipe/open?title=Hi&prompt=Say%20hi"]);
     expect(r.code).toBe(0);
     expect(r.out).toContain("Recipe: Hi");
     expect(r.read).toEqual([]);
@@ -97,7 +97,7 @@ describe("atag recipe (ATO-1070)", () => {
     const r = await run(["link", "r.yaml"], { "r.yaml": GOOD });
     expect(r.code).toBe(0);
     const made = r.out.trim();
-    expect(made.startsWith("atomicagent://recipe/open?title=Weekly%20report&prompt=")).toBe(true);
+    expect(made.startsWith("eitnyagent://recipe/open?title=Weekly%20report&prompt=")).toBe(true);
     expect(parseRecipeLink(made)).toEqual({
       ok: true,
       recipe: { version: 1, title: "Weekly report", prompt: "Summarise {{folder}}", params: [{ key: "folder", default: "~/Notes" }] },
@@ -112,7 +112,7 @@ describe("atag recipe (ATO-1070)", () => {
     const odd = await run(["link", "odd.yaml"], { "odd.yaml": CAUTION });
     expect(odd.code).toBe(0);
     expect(odd.err).toContain("caution: prompt-injection");
-    expect(odd.out.startsWith("atomicagent://recipe/open?")).toBe(true);
+    expect(odd.out.startsWith("eitnyagent://recipe/open?")).toBe(true);
   });
 
   it("rejects usage errors", async () => {

@@ -661,7 +661,7 @@ export interface EmbeddingModelDef {
   recommendedRamGb: number;
   /**
    * The model's architecture is newer than the TurboQuant llama.cpp fork
-   * that runs chat models, so it runs only in Atomic Core's own embedding
+   * that runs chat models, so it runs only in Eitny Core's own embedding
    * module (stock llama.cpp builds Core installs on demand), never as a
    * managed `llama-server` or a Core model session.
    */
@@ -794,7 +794,7 @@ export const EMBEDDING_MODELS_CATALOG: readonly EmbeddingModelDef[] = [
     fileSizeGb: 0.31,
     sizeLabel: "310 MB",
     description:
-      "Multilingual (100+ langs), 768-dim; needs the Atomic Core engine",
+      "Multilingual (100+ langs), 768-dim; needs the Eitny Core engine",
     dim: 768,
     pooling: "mean",
     minRamGb: 1,

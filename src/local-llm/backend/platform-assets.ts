@@ -90,7 +90,7 @@ export function isWindowsArm64(
 
 /**
  * ATO-619: where the direct llama-server engine downloads its build. The
- * stable turboquant repo is the one Atomic Core installs from, so both
+ * stable turboquant repo is the one Eitny Core installs from, so both
  * engines run the same released build; only its stable releases (unified
  * `b<build>-<semver>` tags, `prerelease: false`) count, as in Core
  * (`isStableReleaseTag`), which leaves out `dev-latest` and the legacy

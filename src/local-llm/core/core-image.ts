@@ -7,7 +7,7 @@ import { withCoreOperation } from "./core-operation.js";
 import { activeCoreVersion, CORE_VERSION, coreDataDir } from "./core-state.js";
 
 /**
- * Image generation through Atomic Core's diffusion jobs (Core 0.15+):
+ * Image generation through Eitny Core's diffusion jobs (Core 0.15+):
  * `POST /atomic/v1/diffusion/jobs`, then the job is polled until it
  * settles. A local job runs on the stable-diffusion.cpp model Core has
  * loaded; a job with `target` goes to a cloud provider registered with
@@ -94,22 +94,22 @@ export function describeCoreImageError(code: string | undefined, message: string
   switch (code) {
     case "JOB_BUSY":
       return cloud
-        ? "Atomic Core is already running 4 cloud image jobs. Wait for one to finish and try again."
-        : "Atomic Core is already generating an image. Wait for it to finish and try again.";
+        ? "Eitny Core is already running 4 cloud image jobs. Wait for one to finish and try again."
+        : "Eitny Core is already generating an image. Wait for it to finish and try again.";
     case "GPU_BUSY":
       return "The graphics card is busy with another model. Wait for it to finish, or stop the local model, and try again.";
     case "NOT_CONFIGURED":
-      return `Atomic Core's image generation is not set up (${why}).`;
+      return `Eitny Core's image generation is not set up (${why}).`;
     case "MODEL_NOT_LOADED":
     case "MODEL_MISSING":
     case "ENGINE_MISSING":
-      return "No local image model is loaded in Atomic Core. Add an OpenRouter key to generate images in the cloud.";
+      return "No local image model is loaded in Eitny Core. Add an OpenRouter key to generate images in the cloud.";
     case "OUT_OF_MEMORY":
       return "The image model ran out of memory. Try a smaller size or fewer images.";
     case "QUEUE_FULL":
-      return "Atomic Core's image queue is full. Try again in a moment.";
+      return "Eitny Core's image queue is full. Try again in a moment.";
     case "REMOTE_NOT_CONFIGURED":
-      return "The cloud image provider is not set up in Atomic Core. Check that an OpenRouter key is configured.";
+      return "The cloud image provider is not set up in Eitny Core. Check that an OpenRouter key is configured.";
     case "REMOTE_AUTH_FAILED":
       return "OpenRouter refused the API key. Check the key in your provider settings.";
     case "REMOTE_QUOTA":
@@ -127,7 +127,7 @@ export function describeCoreImageError(code: string | undefined, message: string
       return `The cloud image provider is unavailable right now (${why}). Try again later.`;
     case "INVALID_REQUEST":
     case "INVALID_DIMENSIONS":
-      return `Atomic Core rejected the image request (${why}).`;
+      return `Eitny Core rejected the image request (${why}).`;
     default:
       return `Image generation failed: ${why}.`;
   }
@@ -264,7 +264,7 @@ export async function runCoreImageJob(client: CoreControlClient, request: CoreIm
   let jobId: string;
   try {
     const answer = await submitUnlessAborted(client, "/diffusion/jobs", request, opts.signal);
-    if (typeof answer.jobId !== "string" || answer.jobId.length === 0) throw new CoreImageError("Atomic Core did not return an image job id.", "BAD_ANSWER");
+    if (typeof answer.jobId !== "string" || answer.jobId.length === 0) throw new CoreImageError("Eitny Core did not return an image job id.", "BAD_ANSWER");
     jobId = answer.jobId;
   } catch (err) { throw toImageError(err, cloud); }
 
@@ -291,13 +291,13 @@ export async function runCoreImageJob(client: CoreControlClient, request: CoreIm
         // A dropped poll is not a failed job; give up only when Core stays unreachable.
         if (++misses >= 5) {
           await cancel();
-          throw new CoreImageError("Atomic Core stopped answering while the image was being made.", "CORE_UNREACHABLE", { cause: err });
+          throw new CoreImageError("Eitny Core stopped answering while the image was being made.", "CORE_UNREACHABLE", { cause: err });
         }
         await delay(opts.pollMs ?? POLL_MS, undefined, opts.signal ? { signal: opts.signal } : {});
         continue;
       }
       // Core keeps only its last 50 jobs in memory.
-      if (!job) throw new CoreImageError("Atomic Core lost track of the image job.", "JOB_NOT_FOUND");
+      if (!job) throw new CoreImageError("Eitny Core lost track of the image job.", "JOB_NOT_FOUND");
       if (job.progress) opts.onProgress?.(job.progress);
       if (TERMINAL.has(job.state)) {
         if (job.state === "completed") {
@@ -345,7 +345,7 @@ export function imageCoreNeedsInstall(dataDir: string): boolean {
  * A Core this call started (none was running), or one beside an older
  * active pin, is shut down again when idle: on a cloud route nothing else
  * would stop it (quit and idle stops look only at the active version, and
- * only for the Atomic Core engine), and it outlived the app in the live
+ * only for the Eitny Core engine), and it outlived the app in the live
  * check. One that was already running for a model is left alone, and Core
  * itself refuses while a model session or another client remains.
  */

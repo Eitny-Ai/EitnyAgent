@@ -44,9 +44,9 @@ export type TipDescriptions = "full" | "short" | "none";
 export interface SplashFit {
   /** Which brand mark to draw, or `"none"` when nothing fits. */
   logo: LogoChoice;
-  /** Where the `ATOMIC AGENT` wordmark sits, if it is drawn at all. */
+  /** Where the `EITNY AGENT` wordmark sits, if it is drawn at all. */
   wordmarkPlacement: WordmarkPlacement;
-  /** Whether the `ATOMIC AGENT` wordmark is drawn. */
+  /** Whether the `EITNY AGENT` wordmark is drawn. */
   wordmark: boolean;
   /** Whether the "Local AI-First Agent" tagline is drawn. */
   tagline: boolean;
@@ -153,8 +153,8 @@ export const LOGO_METRICS: Readonly<Record<LogoVariant, LogoMetrics>> = {
   tiny: { width: 4, height: 2 },
 };
 
-/** `ATOMIC AGENT` half-block wordmark, plus the gap that precedes it. */
-export const WORDMARK_WIDTH = 46;
+/** `EITNY AGENT` half-block wordmark, plus the gap that precedes it. */
+export const WORDMARK_WIDTH = 41;
 const WORDMARK_GAP = 3;
 
 /** `paddingX` on the splash container. */
@@ -209,7 +209,7 @@ function lockupWidth(variant: LogoVariant): number {
 
 /**
  * Marks big enough to carry the wordmark beside them. `mini` is six
- * columns and `tiny` four; parked next to a 46-column wordmark either
+ * columns and `tiny` four; parked next to a 41-column wordmark either
  * reads as a bullet point rather than a lockup.
  */
 const WORDMARK_VARIANTS: readonly LogoVariant[] = ["full", "small"];

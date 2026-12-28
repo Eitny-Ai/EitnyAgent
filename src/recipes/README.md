@@ -11,7 +11,7 @@ A recipe is a shareable task (ATO-1070; recipe v1 decided in ATO-1615): a title,
 
 ## Link
 
-[recipe-link.ts](recipe-link.ts): `recipeToLink` makes `atomicagent://recipe/open?title=..&description=..&prompt=..&param=key=default`, the shape the desktop opens, and refuses a link over 8192 characters or with invisible characters. A param's description stays in the file. `parseRecipeLink` reads such a link back with the desktop parser's shape rules and then the file rules. Nothing is downloaded: a v1 recipe travels inside its link.
+[recipe-link.ts](recipe-link.ts): `recipeToLink` makes `eitnyagent://recipe/open?title=..&description=..&prompt=..&param=key=default`, the shape the desktop opens, and refuses a link over 8192 characters or with invisible characters. A param's description stays in the file. `parseRecipeLink` reads such a link back with the desktop parser's shape rules and then the file rules. Nothing is downloaded: a v1 recipe travels inside its link.
 
 ## Content check
 

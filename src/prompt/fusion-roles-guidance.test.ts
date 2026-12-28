@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import type { AtomicAgentConfig } from "../config/config-schema.js";
+import type { EitnyAgentConfig } from "../config/config-schema.js";
 import { buildFusionGuidance, formatFusionRolesLine } from "./fusion-guidance.js";
 import {
   NO_FUSION_MACHINE_FACTS,
   resolveFusionMachineFacts,
 } from "./fusion-machine-facts.js";
 
-function config(roles?: Record<string, string>): AtomicAgentConfig {
+function config(roles?: Record<string, string>): EitnyAgentConfig {
   return {
     localModels: {
       mode: "managed",
@@ -26,7 +26,7 @@ function config(roles?: Record<string, string>): AtomicAgentConfig {
         fusion: roles === undefined ? {} : { roles },
       },
     },
-  } as unknown as AtomicAgentConfig;
+  } as unknown as EitnyAgentConfig;
 }
 
 describe("### fusion roles line (ATO-943)", () => {

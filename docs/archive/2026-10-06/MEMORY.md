@@ -1,6 +1,6 @@
-# atomic-agent — memory subsystem
+# eitny-agent — memory subsystem
 
-This document is the source-of-truth for how cross-session memory works in `atomic-agent`. It complements:
+This document is the source-of-truth for how cross-session memory works in `eitny-agent`. It complements:
 
 - `MEMORY_GUIDE.md` — the operator-facing walkthrough with worked examples; start there if you want to *use* memory rather than modify it.
 - `ARCHITECTURE.md` — overall runtime topology and invariants.
@@ -271,7 +271,7 @@ Worst case under defaults: 1000 notes × ~80 chars/preview ≈ 80 KB cap on `mem
 
 ## 9.1 Operator inspection (TUI)
 
-`atomic-agent tui` → Manage → **Memory** tab (or `/memory` from chat).
+`eitny-agent tui` → Manage → **Memory** tab (or `/memory` from chat).
 
 Read-only browser over `<stateDir>/memory.sqlite`:
 

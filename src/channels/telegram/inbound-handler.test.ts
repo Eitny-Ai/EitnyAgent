@@ -189,7 +189,7 @@ const OWNER = 42;
 const CHAT = 100;
 const CHAT_KEY = String(CHAT);
 const NON_OWNER = 99;
-const BOT = { id: 7, username: "atomic_bot" };
+const BOT = { id: 7, username: "eitny_bot" };
 const GROUP = -1001;
 
 function makeUpdate(
@@ -237,7 +237,7 @@ describe("handleInboundText", () => {
       botIdentity: BOT,
     };
     await handleInboundText(
-      makeUpdate("@atomic_bot hello", OWNER, "channel"),
+      makeUpdate("@eitny_bot hello", OWNER, "channel"),
       ctx,
     );
     expect(calls).toHaveLength(0);
@@ -268,7 +268,7 @@ describe("handleInboundText", () => {
     await handleInboundText(makeUpdate("/start"), ctx);
     expect(calls).toHaveLength(0);
     expect(api.sent).toHaveLength(1);
-    expect(api.sent[0]!.text).toContain("atomic-agent");
+    expect(api.sent[0]!.text).toContain("eitny-agent");
     expect(api.sent[0]!.text).toContain("/help");
   });
 
@@ -767,7 +767,7 @@ describe("handleInboundText — per-chat sessions", () => {
     const { runtime, calls } = makeFakeRuntime({ scripts: [REPLY_SCRIPT] });
     const api = makeFakeApi();
     await handleInboundText(
-      groupUpdate("@Atomic_Bot, deploy staging"),
+      groupUpdate("@Eitny_Bot, deploy staging"),
       ctxWithBot(runtime, api),
     );
     expect(calls).toHaveLength(1);
@@ -782,7 +782,7 @@ describe("handleInboundText — per-chat sessions", () => {
     const { runtime, calls } = makeFakeRuntime();
     const api = makeFakeApi();
     await handleInboundText(
-      groupUpdate("@atomic_bot_v2 deploy"),
+      groupUpdate("@eitny_bot_v2 deploy"),
       ctxWithBot(runtime, api),
     );
     expect(calls).toHaveLength(0);
@@ -815,7 +815,7 @@ describe("handleInboundText — per-chat sessions", () => {
     const { runtime, calls } = makeFakeRuntime();
     const api = makeFakeApi();
     await handleInboundText(
-      groupUpdate("@atomic_bot hi", { from: { id: NON_OWNER } }),
+      groupUpdate("@eitny_bot hi", { from: { id: NON_OWNER } }),
       ctxWithBot(runtime, api),
     );
     expect(calls).toHaveLength(0);
@@ -827,7 +827,7 @@ describe("handleInboundText — per-chat sessions", () => {
     const api = makeFakeApi();
     const tryClaimForPairing = vi.fn().mockReturnValue(true);
     await handleInboundText(
-      groupUpdate("@atomic_bot hi", { from: { id: NON_OWNER } }),
+      groupUpdate("@eitny_bot hi", { from: { id: NON_OWNER } }),
       ctxWithBot(runtime, api, { tryClaimForPairing }),
     );
     expect(tryClaimForPairing).not.toHaveBeenCalled();
@@ -837,7 +837,7 @@ describe("handleInboundText — per-chat sessions", () => {
     const { runtime, calls } = makeFakeRuntime();
     const api = makeFakeApi();
     await handleInboundText(
-      groupUpdate("/status@atomic_bot"),
+      groupUpdate("/status@eitny_bot"),
       ctxWithBot(runtime, api),
     );
     expect(calls).toHaveLength(0);
@@ -854,7 +854,7 @@ describe("handleInboundText — per-chat sessions", () => {
     const api = makeFakeApi();
     const ctx = ctxWithBot(runtime, api);
     await handleInboundText(makeUpdate("project A"), ctx);
-    await handleInboundText(groupUpdate("@atomic_bot project B"), ctx);
+    await handleInboundText(groupUpdate("@eitny_bot project B"), ctx);
     await handleInboundText(makeUpdate("more A"), ctx);
     expect(sessions).toHaveLength(2);
     expect(calls.map((c) => c.sessionId)).toEqual([
@@ -875,12 +875,12 @@ describe("handleInboundText — per-chat sessions", () => {
     const api = makeFakeApi();
     const ensureApprovalSession = vi.fn();
     const ctx = ctxWithBot(runtime, api, { ensureApprovalSession });
-    const inTopic = groupUpdate("@atomic_bot topic work", {
+    const inTopic = groupUpdate("@eitny_bot topic work", {
       message_thread_id: 77,
       is_topic_message: true,
     });
     await handleInboundText(inTopic, ctx);
-    await handleInboundText(groupUpdate("@atomic_bot general work"), ctx);
+    await handleInboundText(groupUpdate("@eitny_bot general work"), ctx);
     expect(sessions).toHaveLength(2);
     expect(pointer.get(`${GROUP}:77`).current).toBe(calls[0]!.sessionId);
     expect(pointer.get(`${GROUP}:77`).label).toBe("Ops › topic 77");
@@ -925,7 +925,7 @@ describe("handleInboundText — per-chat sessions", () => {
     const { runtime, calls } = makeFakeRuntime({ scripts: [REPLY_SCRIPT] });
     const api = makeFakeApi();
     await handleInboundText(
-      groupUpdate("@atomic_bot hi", { message_thread_id: 12 }),
+      groupUpdate("@eitny_bot hi", { message_thread_id: 12 }),
       ctxWithBot(runtime, api),
     );
     expect(pointer.get(String(GROUP)).current).toBe(calls[0]!.sessionId);
@@ -942,7 +942,7 @@ describe("handleInboundText — per-chat sessions", () => {
     const group = new AbortController();
     ctx.inflight.set(CHAT_KEY, dm);
     ctx.inflight.set(String(GROUP), group);
-    await handleInboundText(groupUpdate("/cancel@atomic_bot"), ctx);
+    await handleInboundText(groupUpdate("/cancel@eitny_bot"), ctx);
     expect(group.signal.aborted).toBe(true);
     expect(dm.signal.aborted).toBe(false);
   });
@@ -962,7 +962,7 @@ describe("handleInboundText — per-chat sessions", () => {
     });
     const api = makeFakeApi();
     const ctx = ctxWithBot(runtime, api);
-    await handleInboundText(groupUpdate("@atomic_bot hi"), ctx);
+    await handleInboundText(groupUpdate("@eitny_bot hi"), ctx);
     expect(calls[0]!.sessionId).not.toBe("s-legacy");
     await handleInboundText(makeUpdate("hello"), ctx);
     expect(calls[1]!.sessionId).toBe("s-legacy");
@@ -1220,7 +1220,7 @@ describe("handleInboundText — review follow-ups", () => {
     expect(warn).not.toHaveBeenCalled();
     // …but a non-owner who actually addresses the bot is worth a line.
     await handleInboundText(
-      groupUpdate("@atomic_bot hi", { from: { id: NON_OWNER } }),
+      groupUpdate("@eitny_bot hi", { from: { id: NON_OWNER } }),
       ctx,
     );
     expect(warn).toHaveBeenCalledTimes(1);
@@ -1232,15 +1232,15 @@ describe("handleInboundText — review follow-ups", () => {
     });
     const api = makeFakeApi();
     const ctx = ctxWithBot(runtime, api);
-    await handleInboundText(groupUpdate("(@atomic_bot) run tests"), ctx);
+    await handleInboundText(groupUpdate("(@eitny_bot) run tests"), ctx);
     expect(calls[0]!.userMessage).toBe(`${GROUP_FROM}\nrun tests`);
-    await handleInboundText(groupUpdate("hi,@atomic_bot status?"), ctx);
-    expect(calls[1]!.userMessage).toBe(`${GROUP_FROM}\nhi,@atomic_bot status?`);
+    await handleInboundText(groupUpdate("hi,@eitny_bot status?"), ctx);
+    expect(calls[1]!.userMessage).toBe(`${GROUP_FROM}\nhi,@eitny_bot status?`);
     await handleInboundText(
-      groupUpdate("mail me at x@atomic_bot.example"),
+      groupUpdate("mail me at x@eitny_bot.example"),
       ctx,
     );
-    await handleInboundText(groupUpdate("привет@atomic_bot"), ctx);
+    await handleInboundText(groupUpdate("привет@eitny_bot"), ctx);
     expect(calls).toHaveLength(2);
   });
 
@@ -1254,7 +1254,7 @@ describe("handleInboundText — review follow-ups", () => {
       }),
     );
     expect(api.sent[0]!.text).toContain("privacy mode is on");
-    expect(api.sent[0]!.text).toContain("/cmd@atomic_bot");
+    expect(api.sent[0]!.text).toContain("/cmd@eitny_bot");
     await handleInboundText(
       makeUpdate("/help"),
       ctxWithBot(runtime, api, {
@@ -1725,7 +1725,7 @@ describe("handleInboundText — sender identity", () => {
     it(name, async () => {
       const ctx = ctxWithBot() as InboundContext & { calls: RunTurnCall[] };
       await handleInboundText(
-        groupUpdate("@atomic_bot deploy staging", { from, ...(over ?? {}) }),
+        groupUpdate("@eitny_bot deploy staging", { from, ...(over ?? {}) }),
         ctx,
       );
       expect(ctx.calls).toHaveLength(1);
@@ -1752,7 +1752,7 @@ describe("handleInboundText — sender identity", () => {
   it("a hostile first name cannot forge a second [from] line", async () => {
     const ctx = ctxWithBot() as InboundContext & { calls: RunTurnCall[] };
     await handleInboundText(
-      groupUpdate("@atomic_bot deploy staging", {
+      groupUpdate("@eitny_bot deploy staging", {
         from: {
           id: OWNER,
           first_name:
@@ -1778,7 +1778,7 @@ describe("handleInboundText — sender identity", () => {
 
   it("a group slash command still reaches no runtime turn", async () => {
     const ctx = ctxWithBot() as InboundContext & { calls: RunTurnCall[] };
-    await handleInboundText(groupUpdate("/status@atomic_bot"), ctx);
+    await handleInboundText(groupUpdate("/status@eitny_bot"), ctx);
     expect(ctx.calls).toHaveLength(0);
   });
 });

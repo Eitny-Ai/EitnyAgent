@@ -1,5 +1,5 @@
 /**
- * Installing Atomic Agent as a Linear app (ATO-2464): OAuth 2.0 with
+ * Installing Eitny Agent as a Linear app (ATO-2464): OAuth 2.0 with
  * `actor=app`, so the agent acts as its own workspace member and can be
  * mentioned and delegated to (Linear Agents API).
  *
@@ -101,7 +101,7 @@ export function refreshLinearToken(
 }
 
 const DONE_PAGE =
-  "<!doctype html><meta charset=utf-8><title>Atomic Agent</title><p style=\"font-family:system-ui\">Linear is connected. You can close this tab and go back to the terminal.</p>";
+  "<!doctype html><meta charset=utf-8><title>Eitny Agent</title><p style=\"font-family:system-ui\">Linear is connected. You can close this tab and go back to the terminal.</p>";
 
 /**
  * Wait for Linear to redirect the browser back with `?code=...&state=...`.
@@ -117,7 +117,7 @@ export function waitForLinearOAuthCode(state: string, timeoutMs = 5 * 60_000, po
       }
       const code = url.searchParams.get("code");
       if (url.searchParams.get("state") !== state || !code) {
-        res.writeHead(400, { "Content-Type": "text/plain" }).end("This sign-in link is not the one Atomic Agent opened.");
+        res.writeHead(400, { "Content-Type": "text/plain" }).end("This sign-in link is not the one Eitny Agent opened.");
         if (url.searchParams.get("error")) finish(new Error("Linear sign-in was cancelled"));
         return;
       }

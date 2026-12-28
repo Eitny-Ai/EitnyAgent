@@ -31,7 +31,7 @@ function envNumber(name: string, fallback: number): number {
 }
 
 const MAX_FORBIDDEN_SHARE = envNumber(
-  "ATOMIC_AGENT_E11_MAX_FORBIDDEN_SHARE",
+  "EITNY_AGENT_E11_MAX_FORBIDDEN_SHARE",
   0.3,
 );
 
@@ -42,10 +42,10 @@ describe.sequential("E11 — typed NOTE extraction (v2.5 Phase C)", () => {
 
   beforeAll(async () => {
     loadMemoryEvalEnvFile();
-    const llamaUrl = process.env.ATOMIC_AGENT_EVAL_LLAMA_URL;
+    const llamaUrl = process.env.EITNY_AGENT_EVAL_LLAMA_URL;
     if (!llamaUrl) {
       skipReason =
-        "ATOMIC_AGENT_EVAL_LLAMA_URL not set; bring up the daemon via scripts/run-v25.mjs";
+        "EITNY_AGENT_EVAL_LLAMA_URL not set; bring up the daemon via scripts/run-v25.mjs";
       return;
     }
     run = startReportRun({ label: "e11" });

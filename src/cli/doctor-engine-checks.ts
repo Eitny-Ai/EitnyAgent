@@ -1,7 +1,7 @@
 import { createServer } from "node:net";
 import { totalmem } from "node:os";
 
-import type { AtomicAgentConfig } from "../config/index.js";
+import type { EitnyAgentConfig } from "../config/index.js";
 import { resolveLlmProviderApiKey } from "../config/resolve-llm-api-key.js";
 import type { UserLlmProviderEntry } from "../config/llm-config.js";
 import { DEFAULT_AIMLAPI_BASE } from "../llm/provider/aimlapi/aimlapi-provider.js";
@@ -40,7 +40,7 @@ import type { DoctorFinding } from "./doctor-checks.js";
  */
 export interface EngineProbes {
   daemonStatus: (dataDir: string, port: number) => Promise<DaemonStatus>;
-  backendInstalled: (dataDir: string, engine: AtomicAgentConfig["localModels"]["managed"]["engine"]) => boolean;
+  backendInstalled: (dataDir: string, engine: EitnyAgentConfig["localModels"]["managed"]["engine"]) => boolean;
   modelDownloaded: (dataDir: string, modelId: string) => boolean | null;
   minRamGb: (modelId: string) => number | null;
   totalRamGb: () => number;
@@ -72,7 +72,7 @@ export const REAL_ENGINE_PROBES: EngineProbes = {
   verifyKey: (target) => verifyProviderKey(target),
 };
 
-function activeProvider(cfg: AtomicAgentConfig): UserLlmProviderEntry | null {
+function activeProvider(cfg: EitnyAgentConfig): UserLlmProviderEntry | null {
   const llm = cfg.llm;
   if (!llm) return null;
   return (llm.providers.find((p) => p.id === llm.activeTextProvider) as UserLlmProviderEntry | undefined) ?? null;
@@ -116,7 +116,7 @@ export function verifyTargetForEntry(entry: UserLlmProviderEntry): ProviderVerif
   };
 }
 
-async function checkLocalEngine(cfg: AtomicAgentConfig, probes: EngineProbes): Promise<DoctorFinding[]> {
+async function checkLocalEngine(cfg: EitnyAgentConfig, probes: EngineProbes): Promise<DoctorFinding[]> {
   const lm = cfg.localModels;
   if (lm.mode === "external") {
     const ok = await probes.reachable(`${lm.url.replace(/\/+$/, "")}/health`);
@@ -173,7 +173,7 @@ async function checkCloudKey(entry: UserLlmProviderEntry, probes: EngineProbes):
   }
 }
 
-export async function runEngineChecks(cfg: AtomicAgentConfig, probes: EngineProbes = REAL_ENGINE_PROBES): Promise<DoctorFinding[]> {
+export async function runEngineChecks(cfg: EitnyAgentConfig, probes: EngineProbes = REAL_ENGINE_PROBES): Promise<DoctorFinding[]> {
   const active = activeProvider(cfg);
   // No registry, or the local entry: the chat runs on the local engine.
   if (!active || active.kind === "llama-server") return checkLocalEngine(cfg, probes);

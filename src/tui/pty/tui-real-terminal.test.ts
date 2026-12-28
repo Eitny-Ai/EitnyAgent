@@ -34,8 +34,8 @@ const TEST_MS = 180_000;
 const deps = await loadPtyDeps();
 // The workflow that installs the packages sets this, so a native module
 // that fails to load there is a red run, not a silent skip.
-if (deps === null && process.env.ATOMIC_AGENT_PTY_TESTS === "1") {
-  throw new Error("ATOMIC_AGENT_PTY_TESTS=1 but node-pty or @xterm/headless did not load");
+if (deps === null && process.env.EITNY_AGENT_PTY_TESTS === "1") {
+  throw new Error("EITNY_AGENT_PTY_TESTS=1 but node-pty or @xterm/headless did not load");
 }
 
 function cliCommand(): { command: string; args: string[] } {
@@ -61,8 +61,8 @@ function childEnv(stateDir: string): Record<string, string> {
     CI: "false",
     TERM: "xterm-256color",
     COLORTERM: "truecolor",
-    ATOMIC_AGENT_STATE_DIR: stateDir,
-    ATOMIC_AGENT_TUI_SKIP_LLAMA_SETUP: "1",
+    EITNY_AGENT_STATE_DIR: stateDir,
+    EITNY_AGENT_TUI_SKIP_LLAMA_SETUP: "1",
     DO_NOT_TRACK: "1",
   };
 }

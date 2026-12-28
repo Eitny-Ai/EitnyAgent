@@ -19,7 +19,7 @@ import { TelegramSessionPointer } from "./telegram-session-pointer.js";
 const OWNER = 42;
 const CHAT = 100;
 const GROUP = -1001;
-const BOT = { id: 7, username: "atomic_bot" };
+const BOT = { id: 7, username: "eitny_bot" };
 const FIRST = "The answer is **forty-two**, and here is why it matters a lot.";
 
 function update(text: string): InboundTextUpdate {
@@ -185,7 +185,7 @@ describe("Telegram streamed replies (ATO-634)", () => {
     const api = makeApi();
     const events = [delta(FIRST), delta(" More."), reply(`${FIRST} More.`)];
     await handleInboundText(
-      groupUpdate("@atomic_bot question"),
+      groupUpdate("@eitny_bot question"),
       ctx(makeRuntime(events), api, {
         streamReplies: "private",
         progressIndicator: true,
@@ -211,7 +211,7 @@ describe("Telegram streamed replies (ATO-634)", () => {
       progressIndicator: true,
       botIdentity: BOT,
     });
-    const turn = handleInboundText(groupUpdate("@atomic_bot question"), c);
+    const turn = handleInboundText(groupUpdate("@eitny_bot question"), c);
     await vi.waitFor(() => expect(api.sent.length).toBe(1));
     for (const controller of c.inflight.values()) controller.abort();
     hold.release();

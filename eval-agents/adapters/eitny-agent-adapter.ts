@@ -7,14 +7,14 @@ import { seedConfigJson } from "../../eval-memory/harness/memory-profiles.js";
 
 import type { AgentAdapter, GaiaAgentRunContext, GaiaAgentRawRun } from "../harness/agent-adapter.js";
 
-export function createAtomicAgentAdapter(): AgentAdapter {
+export function createEitnyAgentAdapter(): AgentAdapter {
   return {
-    id: "atomic-agent",
-    label: "atomic-agent (memory fabric on)",
+    id: "eitny-agent",
+    label: "eitny-agent (memory fabric on)",
     probeRequirements() {
       const missing: string[] = [];
-      if (!process.env.ATOMIC_AGENT_EVAL_LLAMA_URL) {
-        missing.push("ATOMIC_AGENT_EVAL_LLAMA_URL (or managed daemon via orchestrator)");
+      if (!process.env.EITNY_AGENT_EVAL_LLAMA_URL) {
+        missing.push("EITNY_AGENT_EVAL_LLAMA_URL (or managed daemon via orchestrator)");
       }
       return missing;
     },

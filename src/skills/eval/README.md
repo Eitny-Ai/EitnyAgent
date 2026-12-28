@@ -3,7 +3,7 @@
 Status: current
 Owner: src/skills/eval/
 
-`atomic-agent skill eval <skill> [--tasks tasks.yaml]` runs each task twice: once with the skill in the model's catalog (`with`) and once with it hidden (`without`). It checks every answer and saves accuracy, wall time, tokens and cost for both to one JSON file. Epic ATO-996; format ATO-1099, command ATO-1098, judge ATO-1101, starter tasks ATO-1163.
+`eitny-agent skill eval <skill> [--tasks tasks.yaml]` runs each task twice: once with the skill in the model's catalog (`with`) and once with it hidden (`without`). It checks every answer and saves accuracy, wall time, tokens and cost for both to one JSON file. Epic ATO-996; format ATO-1099, command ATO-1098, judge ATO-1101, starter tasks ATO-1163.
 
 ## Entry points
 
@@ -64,11 +64,11 @@ A run that timed out or crashed fails without running its checks.
 
 The judge is always one of the person's own models; there is no built-in paid default. The first that applies:
 
-1. `--judge-url <url>` or `ATOMIC_AGENT_JUDGE_URL`, with `--judge-model <id>` or `ATOMIC_AGENT_JUDGE_MODEL` (required with a URL): an OpenAI-compatible endpoint, the same knobs as the eval harness judge (`eval/harness/judge-client.ts`). Key from `ATOMIC_AGENT_JUDGE_API_KEY` or `OPENROUTER_API_KEY` (the agent's `.env` is read first); a localhost URL needs none.
+1. `--judge-url <url>` or `EITNY_AGENT_JUDGE_URL`, with `--judge-model <id>` or `EITNY_AGENT_JUDGE_MODEL` (required with a URL): an OpenAI-compatible endpoint, the same knobs as the eval harness judge (`eval/harness/judge-client.ts`). Key from `EITNY_AGENT_JUDGE_API_KEY` or `OPENROUTER_API_KEY` (the agent's `.env` is read first); a localhost URL needs none.
 2. `skills.eval.judgeProvider` in config.json: an id from `llm.providers`. The judge calls that provider with its own configured model.
 3. The active text provider, when it is a cloud provider. Then the model under test also grades; set `skills.eval.judgeProvider` to another provider for an independent judge.
 
-A local llama-server entry is never the judge (it is the model under test). A tasks file with `judge` checks and no usable judge (a local model active and nothing set, an unknown provider id, a hosted URL without a key) stops before anything runs, exit 2. `ATOMIC_AGENT_JUDGE_TIMEOUT_MS` (default 60000) bounds each call. The prompt and the 1..5 scale match the harness judge.
+A local llama-server entry is never the judge (it is the model under test). A tasks file with `judge` checks and no usable judge (a local model active and nothing set, an unknown provider id, a hosted URL without a key) stops before anything runs, exit 2. `EITNY_AGENT_JUDGE_TIMEOUT_MS` (default 60000) bounds each call. The prompt and the 1..5 scale match the harness judge.
 
 Judge calls are eval overhead: their tokens and cost are not counted in the runs or the summary. They are reported apart, as `judgeUsage` in the result and a `judge: N tokens, $X` line under the table. The cost is the service's bill when it reports one, else the model's price from `userModels` or the bundled catalog; null when neither prices it.
 
@@ -112,11 +112,11 @@ Options: `--repeat <n>` runs everything n times; `--only with|without` runs one 
 
 ## Result file
 
-`<stateDir>/skill-evals/<skill>/<runId>.json` (`~/.atomic-agent/skill-evals/pdf/2026-11-12T09-30-00-000Z.json`). The run id is the start time in UTC, so names sort oldest first; `listSkillEvalResults` and `readLatestSkillEvalResult` read them. A plugin skill `plugin:name` is stored as `plugin_name`.
+`<stateDir>/skill-evals/<skill>/<runId>.json` (`~/.eitny-agent/skill-evals/pdf/2026-11-12T09-30-00-000Z.json`). The run id is the start time in UTC, so names sort oldest first; `listSkillEvalResults` and `readLatestSkillEvalResult` read them. A plugin skill `plugin:name` is stored as `plugin_name`.
 
 ```jsonc
 {
-  "schema": "atomic-agent.skill-eval/1",
+  "schema": "eitny-agent.skill-eval/1",
   "runId": "2026-11-12T09-30-00-000Z",
   "complete": true,                  // false when stopped (Ctrl-C) before the plan finished
   "skill": { "name": "pdf", "version": "1.0.0", "source": "global" },
@@ -124,7 +124,7 @@ Options: `--repeat <n>` runs everything n times; `--only with|without` runs one 
   "startedAt": "…", "finishedAt": "…",
   "agentVersion": "0.7.1",
   "model": { "provider": "local-llama", "model": "qwen3.5-9b" },
-  "judge": { "provider": "openrouter", "model": "qwen/qwen3-235b", "url": null },   // null when no task has a judge check; url set for an ATOMIC_AGENT_JUDGE_URL judge
+  "judge": { "provider": "openrouter", "model": "qwen/qwen3-235b", "url": null },   // null when no task has a judge check; url set for an EITNY_AGENT_JUDGE_URL judge
   "judgeUsage": { "calls": 8, "promptTokens": 4100, "completionTokens": 260, "totalTokens": 4360, "costUsd": 0.0012 },   // the judge's own calls; null without a judge
   "options": { "repeat": 1, "variants": ["with", "without"], "maxSteps": null, "approvalLevel": 2 },
   "runs": [
@@ -154,7 +154,7 @@ Options: `--repeat <n>` runs everything n times; `--only with|without` runs one 
 
 `delta` is `with` minus `without`: positive accuracy means the skill helps, positive time, tokens or cost means it costs more. It is null unless both variants ran; a token or cost delta is null when either side reported none. A with/without table (the TUI, ATO-1100; the desktop button, ATO-1102) reads `summary` and `summary.perTask` as they are.
 
-`--json` prints this document (pretty-printed, the whole of stdout; progress goes to stderr). With `--all --json` stdout is one object `{ "schema": "atomic-agent.skill-eval-batch/1", "results": [ …one document per skill… ], "missing": ["skill-not-installed"] }`.
+`--json` prints this document (pretty-printed, the whole of stdout; progress goes to stderr). With `--all --json` stdout is one object `{ "schema": "eitny-agent.skill-eval-batch/1", "results": [ …one document per skill… ], "missing": ["skill-not-installed"] }`.
 
 Exit codes: 0 when every run finished; 1 when stopped early (Ctrl-C or SIGTERM abort the run, the partial result is still saved with `"complete": false` and printed) or a skill was not installed; 2 for bad arguments, a missing or invalid tasks file, or a judge that cannot be used.
 

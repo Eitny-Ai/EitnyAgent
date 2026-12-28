@@ -4,7 +4,7 @@ defaults:
   maxSteps: 20
 tasks:
   - id: release-notes-skill
-    prompt: "Create a new atomic-agent skill named release-notes that turns a list of merged pull request titles into short release notes grouped as Features and Fixes. Write it to ./skills/release-notes/SKILL.md inside this folder, not to the global skills folder."
+    prompt: "Create a new eitny-agent skill named release-notes that turns a list of merged pull request titles into short release notes grouped as Features and Fixes. Write it to ./skills/release-notes/SKILL.md inside this folder, not to the global skills folder."
     check:
       type: command
       run: node "$SKILL_EVAL_TASKS_DIR/checks/skill-file-check.mjs" release-notes

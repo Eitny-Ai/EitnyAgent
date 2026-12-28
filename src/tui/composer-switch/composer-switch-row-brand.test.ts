@@ -50,7 +50,7 @@ describe("switchRowBrand", () => {
       ),
     ).toBeNull();
     expect(
-      switchRowBrand(row({ kind: "localEngine", engine: "atomic-core" })),
+      switchRowBrand(row({ kind: "localEngine", engine: "eitny-core" })),
     ).toBeNull();
   });
 

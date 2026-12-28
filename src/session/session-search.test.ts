@@ -19,7 +19,7 @@ describe("SessionStore.searchTranscripts", () => {
   let store: SessionStore;
 
   beforeEach(() => {
-    tmp = mkdtempSync(join(tmpdir(), "atomic-agent-sess-search-"));
+    tmp = mkdtempSync(join(tmpdir(), "eitny-agent-sess-search-"));
     file = join(tmp, "sessions.sqlite");
     store = new SessionStore({ dbFile: file });
   });

@@ -11,7 +11,7 @@
  *  - `admin`: change settings, skills, MCP servers, memory, webhooks,
  *             channels; delete chats; read the config file.
  *
- * The serve API key (`--api-key` / `ATOMIC_AGENT_API_KEY`) is always
+ * The serve API key (`--api-key` / `EITNY_AGENT_API_KEY`) is always
  * `admin`, so a server with no named tokens behaves exactly as before.
  */
 export type HttpScope = "read" | "chat" | "admin";

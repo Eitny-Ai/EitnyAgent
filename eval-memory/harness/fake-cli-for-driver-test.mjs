@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * Tiny stand-in for `atomic-agent run` used by
+ * Tiny stand-in for `eitny-agent run` used by
  * `multi-turn-driver.test.ts`. Reads stdin line-by-line via Node's
  * `readline` (identical to the real CLI), echoes a deterministic
  * reply to stdout for each prompt, writes a small bookkeeping line
  * to stderr. Exits cleanly on EOF.
  *
  * Configurable via env vars (the driver always forwards
- * `ATOMIC_AGENT_STATE_DIR`; tests pass others through `opts.env`):
+ * `EITNY_AGENT_STATE_DIR`; tests pass others through `opts.env`):
  *
  *   FAKE_CLI_REPLY_PREFIX   — prefix for each reply (default `reply-`)
  *   FAKE_CLI_PER_REPLY_MS   — sleep this many ms before each reply

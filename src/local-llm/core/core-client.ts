@@ -44,7 +44,7 @@ export class CoreRequestError extends Error {
 export class CoreChangedError extends Error {
   override readonly name = "CoreChangedError";
   constructor(readonly reason: "data_folder" | "instance") {
-    super("Atomic Core version, protocol or ownership changed. Reconnect before continuing.");
+    super("Eitny Core version, protocol or ownership changed. Reconnect before continuing.");
   }
 }
 
@@ -62,8 +62,8 @@ export class CoreControlClient {
     });
     // A proxy or a crashed handler may answer a 5xx without JSON; the status still decides retries.
     const value = await response.json().catch(() => null) as (T & { error?: { code?: string; message?: string } }) | null;
-    if (!response.ok) throw new CoreRequestError(response.status, value?.error?.message ?? `Atomic Core request failed (${response.status})`, value?.error?.code);
-    if (value === null) throw new Error("Atomic Core returned an unreadable answer.");
+    if (!response.ok) throw new CoreRequestError(response.status, value?.error?.message ?? `Eitny Core request failed (${response.status})`, value?.error?.code);
+    if (value === null) throw new Error("Eitny Core returned an unreadable answer.");
     return value;
   }
 
@@ -75,7 +75,7 @@ export class CoreControlClient {
       headers: { Authorization: `Bearer ${this.token}`, Accept: "text/event-stream" },
       signal: signal ? AbortSignal.any([controller.signal, signal]) : controller.signal, redirect: "error",
     }); } finally { clearTimeout(timer); }
-    if (!response.ok || !response.body) throw new Error("Atomic Core download events are unavailable.");
+    if (!response.ok || !response.body) throw new Error("Eitny Core download events are unavailable.");
     const reader = response.body.getReader();
     const done = (async () => {
       const decoder = new TextDecoder();
@@ -84,7 +84,7 @@ export class CoreControlClient {
         const chunk = await reader.read();
         if (chunk.done) return;
         buffer += decoder.decode(chunk.value, { stream: true });
-        if (buffer.length > 1024 * 1024) throw new Error("Atomic Core event is too large.");
+        if (buffer.length > 1024 * 1024) throw new Error("Eitny Core event is too large.");
         let split: number;
         while ((split = buffer.indexOf("\n\n")) >= 0) {
           const frame = buffer.slice(0, split);
@@ -140,14 +140,14 @@ export async function connectCore(dataDir: string, version: string, signal?: Abo
 
 async function connectCoreOnce(dataDir: string, version: string, signal?: AbortSignal): Promise<CoreControlClient | null> {
   const data = coreDataDir(dataDir, version);
-  const lock = readCoreJson<CoreLock>(join(data, "atomic-core", "instance.lock"));
+  const lock = readCoreJson<CoreLock>(join(data, "eitny-core", "instance.lock"));
   if (!lock || lock.state !== "ready") return null;
   if (lock.control_host !== "127.0.0.1" || !Number.isInteger(lock.control_port) || lock.control_port < 1 || lock.control_port > 65535) {
-    throw new Error("Atomic Core supplied an invalid control address.");
+    throw new Error("Eitny Core supplied an invalid control address.");
   }
   let token: string;
-  try { token = readFileSync(join(data, "atomic-core", "control-token"), "utf8").trim(); } catch { return null; }
-  if (!token || /\s/.test(token)) throw new Error("Atomic Core control credentials are invalid.");
+  try { token = readFileSync(join(data, "eitny-core", "control-token"), "utf8").trim(); } catch { return null; }
+  if (!token || /\s/.test(token)) throw new Error("Eitny Core control credentials are invalid.");
   const client = new CoreControlClient(`http://127.0.0.1:${lock.control_port}`, token, version, lock.instance_id);
   try { await client.snapshot(realpathSync(data), signal); } catch (err) {
     if (err instanceof TypeError && /fetch failed/.test(err.message)) return null;
@@ -277,7 +277,7 @@ export interface CoreLease { id: string; release: () => Promise<void> }
 
 /** Take a client lease: Core neither shuts down idle nor counts itself unused while one is held. */
 export async function acquireCoreLease(client: CoreControlClient): Promise<CoreLease> {
-  const lease = await client.call<{ client: { id: string }; heartbeat_interval_ms: number }>("/clients", { name: "Atomic Agent", pid: process.pid });
+  const lease = await client.call<{ client: { id: string }; heartbeat_interval_ms: number }>("/clients", { name: "Eitny Agent", pid: process.pid });
   const id = lease.client.id;
   const timer = setInterval(() => { void client.call(`/clients/${encodeURIComponent(id)}/heartbeat`, {}).catch(() => {}); }, Math.max(1000, lease.heartbeat_interval_ms));
   timer.unref();

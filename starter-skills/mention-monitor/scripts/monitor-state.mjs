@@ -7,15 +7,15 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 
 export const USER_AGENT =
-  "atomic-agent-mention-monitor/1.0 (read-only mention digest; +https://atomicagent.io)";
+  "eitny-agent-mention-monitor/1.0 (read-only mention digest; +https://github.com/EitnyAi/EitnyAgent)";
 
-/** `--state-dir`, else `<ATOMIC_AGENT_STATE_DIR>/mention-monitor`, else `~/.atomic-agent/mention-monitor`. */
+/** `--state-dir`, else `<EITNY_AGENT_STATE_DIR>/mention-monitor`, else `~/.eitny-agent/mention-monitor`. */
 export function resolveStateDir(explicit, env = process.env) {
   if (typeof explicit === "string" && explicit.length > 0) return explicit;
   const base =
-    typeof env.ATOMIC_AGENT_STATE_DIR === "string" && env.ATOMIC_AGENT_STATE_DIR.length > 0
-      ? env.ATOMIC_AGENT_STATE_DIR
-      : join(homedir(), ".atomic-agent");
+    typeof env.EITNY_AGENT_STATE_DIR === "string" && env.EITNY_AGENT_STATE_DIR.length > 0
+      ? env.EITNY_AGENT_STATE_DIR
+      : join(homedir(), ".eitny-agent");
   return join(base, "mention-monitor");
 }
 

@@ -69,7 +69,7 @@ If `brew` itself is missing (`exit != 0`, `command not found: brew`), do NOT att
 
 Then reply:
 
-> "I opened the right panel. Find your terminal program or `atomic-agent` there and enable the checkbox next to Notes. After that say \"done\" — I'll re-run the check."
+> "I opened the right panel. Find your terminal program or `eitny-agent` there and enable the checkbox next to Notes. After that say \"done\" — I'll re-run the check."
 
 When the user says done, retry a benign read (`memo notes -s __probe__` to trigger the OS prompt if still pending), then proceed.
 

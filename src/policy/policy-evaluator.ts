@@ -18,7 +18,7 @@ export interface PolicySourceStatus {
   error?: string;
   /** For `url`: when the copy in use was fetched. */
   fetchedAt?: string;
-  /** For `url`: whether the machine-wide file or `ATOMIC_POLICY_URL` named it. */
+  /** For `url`: whether the machine-wide file or `EITNY_POLICY_URL` named it. */
   namedBy?: "system" | "env";
 }
 
@@ -53,7 +53,7 @@ const STRICTNESS: Record<PolicyEffect, number> = { allow: 0, ask: 1, deny: 2 };
  * outright. Across sources, and over several resources (a compound shell
  * line, a move with two paths), the strictest answer wins: an `allow` in
  * one source never cancels another source's `ask`, so a source the user
- * can write (their own file, `ATOMIC_POLICY_URL`, the cache) can only
+ * can write (their own file, `EITNY_POLICY_URL`, the cache) can only
  * tighten. With `unreadable` (a script piped into a shell) every `deny`
  * and `ask` of the action matches. Null when no rule matches.
  */

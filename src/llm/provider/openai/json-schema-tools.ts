@@ -27,7 +27,7 @@ import { normalizeToolSchemaBooleans } from "./tool-schema-booleans.js";
  * final answer, `{"answer": "<text>"}`.
  */
 
-export const JSON_SCHEMA_TOOLS_FORMAT_NAME = "atomic_tool_calls";
+export const JSON_SCHEMA_TOOLS_FORMAT_NAME = "eitny_tool_calls";
 
 /** What a schema-mode request was built from, for reading its reply back. */
 export interface JsonSchemaToolPlan {

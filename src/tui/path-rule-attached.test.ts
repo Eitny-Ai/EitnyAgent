@@ -23,14 +23,14 @@ describe("path_rule_attached in the TUI", () => {
       type: "agent_event",
       event: {
         type: "llm_event",
-        event: { type: "path_rule_attached", path: ".atomic-agent/rules/sql.md", patterns: ["*.sql"], stepIndex: 2 },
+        event: { type: "path_rule_attached", path: ".eitny-agent/rules/sql.md", patterns: ["*.sql"], stepIndex: 2 },
       },
     } as never);
     const last = state.messages.at(-1);
-    expect(last).toMatchObject({ role: "system", text: "rule attached: .atomic-agent/rules/sql.md" });
+    expect(last).toMatchObject({ role: "system", text: "rule attached: .eitny-agent/rules/sql.md" });
   });
 
   it("words the line the same for a global rule", () => {
-    expect(formatPathRuleAttached("~/.atomic-agent/rules/css.md")).toBe("rule attached: ~/.atomic-agent/rules/css.md");
+    expect(formatPathRuleAttached("~/.eitny-agent/rules/css.md")).toBe("rule attached: ~/.eitny-agent/rules/css.md");
   });
 });

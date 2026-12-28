@@ -15,36 +15,36 @@ import { USER_CONFIG_DEFAULTS, USER_CONFIG_VERSION } from "../../config/config-s
 import { resetConfigCache } from "../../config/index.js";
 import { LocalModelsOrchestrator } from "./local-models-orchestrator.js";
 
-/* ATO-1265: a newer build's engine reads here as atomic-core; picking Atomic Chat must still write it. */
+/* ATO-1265: a newer build's engine reads here as eitny-core; picking EitnyChat must still write it. */
 let stateDir: string;
 let path: string;
 beforeEach(() => {
   stateDir = mkdtempSync(join(tmpdir(), "local-models-engine-set-aside-"));
-  process.env.ATOMIC_AGENT_STATE_DIR = stateDir;
+  process.env.EITNY_AGENT_STATE_DIR = stateDir;
   setConfigNoticeSink(() => {});
   vi.spyOn(process.stderr, "write").mockImplementation(() => true);
   path = getUserConfigPath(stateDir);
   const tree = structuredClone(USER_CONFIG_DEFAULTS) as Record<string, any>;
   tree.version = USER_CONFIG_VERSION;
-  tree.localModels.managed = { ...tree.localModels.managed, engine: "atomic-core-next", backendVariant: "future-gpu" };
+  tree.localModels.managed = { ...tree.localModels.managed, engine: "eitny-core-next", backendVariant: "future-gpu" };
   writeFileSync(path, JSON.stringify(tree));
   resetConfigCache();
 });
 afterEach(() => {
   setConfigNoticeSink(null);
-  delete process.env.ATOMIC_AGENT_STATE_DIR;
+  delete process.env.EITNY_AGENT_STATE_DIR;
   resetConfigCache();
   vi.restoreAllMocks();
   rmSync(stateDir, { recursive: true, force: true });
 });
 
-it("choosing Atomic Chat over a newer build's engine writes atomic-core and keeps the variant", async () => {
+it("choosing EitnyChat over a newer build's engine writes eitny-core and keeps the variant", async () => {
   const emitted: Array<{ type: string; text?: string }> = [];
   const orchestrator = new LocalModelsOrchestrator({ emit: (a: unknown) => { emitted.push(a as { type: string; text?: string }); }, subscribe: () => () => {} });
   vi.spyOn(orchestrator as unknown as { refresh: () => Promise<void> }, "refresh").mockResolvedValue();
-  await expect(orchestrator.chooseEngine("atomic-core")).resolves.toBe(true);
-  expect(emitted.some(a => a.type === "composer_notice" && a.text === "Atomic Chat is already selected.")).toBe(false);
+  await expect(orchestrator.chooseEngine("eitny-core")).resolves.toBe(true);
+  expect(emitted.some(a => a.type === "composer_notice" && a.text === "EitnyChat is already selected.")).toBe(false);
   const managed = (JSON.parse(readFileSync(path, "utf8")) as { localModels: { managed: Record<string, unknown> } }).localModels.managed;
-  expect(managed.engine).toBe("atomic-core");
+  expect(managed.engine).toBe("eitny-core");
   expect(managed.backendVariant).toBe("future-gpu");
 });

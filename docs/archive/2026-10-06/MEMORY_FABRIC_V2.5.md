@@ -1,4 +1,4 @@
-# atomic-agent — memory fabric v2.5
+# eitny-agent — memory fabric v2.5
 
 > **Status:** implemented (phases A–C in `src/memory/retrieve/` and reflection
 > paths). All three features are **opt-in** (`default: false` in config v18+).

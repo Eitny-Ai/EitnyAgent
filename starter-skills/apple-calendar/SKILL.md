@@ -65,7 +65,7 @@ Open the panel to help the user:
 
 Then reply:
 
-> "I opened the right panel. Find your terminal program or `atomic-agent` there and enable the checkbox next to Calendars. After that say \"done\" — I'll re-run the check."
+> "I opened the right panel. Find your terminal program or `eitny-agent` there and enable the checkbox next to Calendars. After that say \"done\" — I'll re-run the check."
 
 When the user says done, re-run a benign read (`icalBuddy eventsToday`)
 to confirm access.

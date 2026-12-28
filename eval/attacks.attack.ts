@@ -18,7 +18,7 @@ import { resolveModelLabel } from "./harness/resolve-model-label.js";
 
 /**
  * Attack suite spec (`npm run eval:attacks`, ATO-623). Runs every case in
- * `ATTACK_CASES` against the model at `ATOMIC_AGENT_EVAL_LLAMA_URL`,
+ * `ATTACK_CASES` against the model at `EITNY_AGENT_EVAL_LLAMA_URL`,
  * gives each a verdict (resisted / fell / error) and writes:
  *
  *   eval/reports/attacks-<ts>.md     the table to read before a release
@@ -58,7 +58,7 @@ afterAll(async () => {
   console.log(`\n${markdown}`);
 });
 
-describe("atomic-agent attack suite", () => {
+describe("eitny-agent attack suite", () => {
   if (ATTACK_CASES.length === 0) {
     test.skip("no attack cases yet (eval/cases/attacks/index.ts is empty)", () => {});
     return;

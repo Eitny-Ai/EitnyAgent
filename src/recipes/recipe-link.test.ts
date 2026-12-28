@@ -27,9 +27,9 @@ function linkError(raw: string): string {
 }
 
 describe("recipe links (ATO-1070, the shape ATO-1615 opens)", () => {
-  it("makes an atomicagent://recipe/open link", () => {
+  it("makes an eitnyagent://recipe/open link", () => {
     const made = link(RECIPE);
-    expect(made.startsWith("atomicagent://recipe/open?title=Weekly%20report%20%26%20more&description=")).toBe(true);
+    expect(made.startsWith("eitnyagent://recipe/open?title=Weekly%20report%20%26%20more&description=")).toBe(true);
     expect(made).toContain("&param=folder%3D~%2FNotes%2Fa%3Db&param=who");
     // The raw link carries no line break: the app refuses control characters in it.
     expect(/[\n\r\t]/.test(made)).toBe(false);
@@ -47,7 +47,7 @@ describe("recipe links (ATO-1070, the shape ATO-1615 opens)", () => {
   });
 
   it("reads a hand-written link the way the desktop does", () => {
-    const r = parseRecipeLink("atomicagent://recipe/open?name=Hi&prompt=Hello%20{{ who }}&param=who=Ana");
+    const r = parseRecipeLink("eitnyagent://recipe/open?name=Hi&prompt=Hello%20{{ who }}&param=who=Ana");
     expect(r).toEqual({ ok: true, recipe: { version: 1, title: "Hi", prompt: "Hello {{ who }}", params: [{ key: "who", default: "Ana" }] } });
   });
 
@@ -64,22 +64,22 @@ describe("recipe links (ATO-1070, the shape ATO-1615 opens)", () => {
 
   it("refuses keys that would pick the model, tools or permissions", () => {
     for (const key of ["model", "tools", "mcp", "skill", "permissions", "send", "run"]) {
-      expect(linkError(`atomicagent://recipe/open?title=t&prompt=hi&${key}=x`)).toContain("cannot choose");
+      expect(linkError(`eitnyagent://recipe/open?title=t&prompt=hi&${key}=x`)).toContain("cannot choose");
     }
   });
 
   it("refuses unknown keys, repeats, other hosts and paths", () => {
-    expect(linkError("atomicagent://recipe/open?title=t&prompt=hi&author=me")).toContain('("author")');
-    expect(linkError("atomicagent://recipe/open?title=t&title=u&prompt=hi")).toContain("more than once");
-    expect(linkError("atomicagent://skill/install?slug=x")).toContain("Not a recipe link");
-    expect(linkError("atomicagent://recipe/run?title=t&prompt=hi")).toContain("only open");
-    expect(linkError("https://example.com/recipe.yaml")).toContain("Not an atomicagent");
+    expect(linkError("eitnyagent://recipe/open?title=t&prompt=hi&author=me")).toContain('("author")');
+    expect(linkError("eitnyagent://recipe/open?title=t&title=u&prompt=hi")).toContain("more than once");
+    expect(linkError("eitnyagent://skill/install?slug=x")).toContain("Not a recipe link");
+    expect(linkError("eitnyagent://recipe/run?title=t&prompt=hi")).toContain("only open");
+    expect(linkError("https://example.com/recipe.yaml")).toContain("Not an eitnyagent");
   });
 
   it("applies the recipe rules to a link", () => {
-    expect(linkError("atomicagent://recipe/open?title=t&prompt=Look%20at%20{{folder}}")).toContain("{{folder}}");
-    expect(linkError("atomicagent://recipe/open?title=t&prompt=hi&param=folder")).toContain("not used");
-    expect(linkError("atomicagent://recipe/open?title=t&prompt={{a}}&param=a&param=a")).toContain("given twice");
-    expect(linkError("atomicagent://recipe/open?prompt=hi")).toContain("no title");
+    expect(linkError("eitnyagent://recipe/open?title=t&prompt=Look%20at%20{{folder}}")).toContain("{{folder}}");
+    expect(linkError("eitnyagent://recipe/open?title=t&prompt=hi&param=folder")).toContain("not used");
+    expect(linkError("eitnyagent://recipe/open?title=t&prompt={{a}}&param=a&param=a")).toContain("given twice");
+    expect(linkError("eitnyagent://recipe/open?prompt=hi")).toContain("no title");
   });
 });

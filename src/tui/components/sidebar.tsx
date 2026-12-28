@@ -295,12 +295,12 @@ function RailBrand({
         <Box flexDirection="column" flexShrink={0} paddingLeft={1}>
           {/*
             One blank: the mark is three rows and the text is two, so
-            this seats the pair from the mark's centre row — the cross's
-            own bar — rather than riding high against its top arm.
+            this seats the pair from the mark's centre row — the bar of
+            the "e" — rather than riding high against its top arm.
           */}
           <Text> </Text>
           <Text color={theme.colors.railForeground} bold wrap="truncate">
-            {clip("atomic-agent", textWidth)}
+            {clip("eitny-agent", textWidth)}
           </Text>
           <Text color={theme.colors.railMuted} wrap="truncate">
             {clip(`v${getAppVersion()}`, textWidth)}

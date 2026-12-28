@@ -1,5 +1,5 @@
 export type {
-  AtomicAgentConfig,
+  EitnyAgentConfig,
   BrowserChannel,
   BrowserConnectMode,
   GitConfig,

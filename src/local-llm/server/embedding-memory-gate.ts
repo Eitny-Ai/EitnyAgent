@@ -9,7 +9,7 @@ import { stopCoreEmbedding } from "../core/core-embedding.js";
  * answers).
  *
  * Why these numbers. EmbeddingGemma 2 is ~310 MB of weights; with its
- * process, a 2048-token context and Atomic Core's module around it, we
+ * process, a 2048-token context and Eitny Core's module around it, we
  * estimate it holds roughly 0.5 GB while it runs (an estimate, not a
  * measurement). That is small next to the chat
  * model, but on a 4–6 GB machine the chat model already takes most of
@@ -81,7 +81,7 @@ export function checkEmbeddingMemory(
  * it only when the memory model is not running already: a running one's
  * own memory is counted as used, and the turn-off below would stop a
  * working model. When
- * memory is short it also turns off an Atomic Core embedding module left
+ * memory is short it also turns off an Eitny Core embedding module left
  * enabled by an earlier run: Core starts an enabled, idle module on the
  * first embed request, which would load the model anyway. Best effort; a
  * Core that is not running records the turn-off for its next start.

@@ -1,14 +1,14 @@
-/** `atomic-agent run --help`. */
+/** `eitny-agent run --help`. */
 export const RUN_HELP =
   [
-    "atomic-agent run: chat with the agent over stdin",
+    "eitny-agent run: chat with the agent over stdin",
     "",
     "Usage:",
-    "  atomic-agent run [options]           interactive: one message per line",
-    '  echo "<goal>" | atomic-agent run     one-shot: answer on stdout, logs on stderr',
+    "  eitny-agent run [options]           interactive: one message per line",
+    '  echo "<goal>" | eitny-agent run     one-shot: answer on stdout, logs on stderr',
     "                                       (each piped line is a separate turn)",
-    '  atomic-agent run [options] "<goal>"  one turn with this message',
-    '  cat log | atomic-agent run "<goal>"  the piped text is added to the message',
+    '  eitny-agent run [options] "<goal>"  one turn with this message',
+    '  cat log | eitny-agent run "<goal>"  the piped text is added to the message',
     "",
     "Options:",
     "  --cwd <dir>          Working directory for OS tools (default: current directory)",

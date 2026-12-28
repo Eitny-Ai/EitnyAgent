@@ -43,9 +43,9 @@ export interface BackendVersionInfo {
 }
 
 export function readBackendVersion(dataDir: string, engine?: ManagedEngine): BackendVersionInfo | null {
-  if (engine === "atomic-core") {
+  if (engine === "eitny-core") {
     const backend = readCoreBackend(dataDir);
-    return backend ? { tag: `Atomic Core ${backend.coreVersion} · ${backend.version}`, downloadedAt: backend.installedAt, asset: backend.backend } : null;
+    return backend ? { tag: `Eitny Core ${backend.coreVersion} · ${backend.version}`, downloadedAt: backend.installedAt, asset: backend.backend } : null;
   }
   try {
     const raw = readFileSync(resolveVersionFilePath(dataDir), "utf-8");

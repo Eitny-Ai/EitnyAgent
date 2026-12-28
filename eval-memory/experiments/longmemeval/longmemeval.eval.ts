@@ -1,18 +1,18 @@
 /**
  * LongMemEval vitest spec — driven by `npm run eval:memory:longmemeval`.
- * Skipped when the dataset is missing or `ATOMIC_AGENT_EVAL_LLAMA_URL`
+ * Skipped when the dataset is missing or `EITNY_AGENT_EVAL_LLAMA_URL`
  * is unset.
  *
  * Configuration:
  *
- *  - `ATOMIC_AGENT_LONGMEMEVAL_PATH` — path to `longmemeval_s.json`.
- *  - `ATOMIC_AGENT_EVAL_LLAMA_URL` — llama-server URL.
- *  - `ATOMIC_AGENT_LONGMEMEVAL_PROFILES` — CSV of profiles to run.
+ *  - `EITNY_AGENT_LONGMEMEVAL_PATH` — path to `longmemeval_s.json`.
+ *  - `EITNY_AGENT_EVAL_LLAMA_URL` — llama-server URL.
+ *  - `EITNY_AGENT_LONGMEMEVAL_PROFILES` — CSV of profiles to run.
  *    Defaults to all seven.
- *  - `ATOMIC_AGENT_LONGMEMEVAL_MAX_ROWS` — cap on rows. Defaults to
+ *  - `EITNY_AGENT_LONGMEMEVAL_MAX_ROWS` — cap on rows. Defaults to
  *    `20` so the CI shape is bounded; the full ~500-row run goes
  *    through explicit env override.
- *  - `ATOMIC_AGENT_LONGMEMEVAL_AXES` — CSV of axes to keep. Defaults
+ *  - `EITNY_AGENT_LONGMEMEVAL_AXES` — CSV of axes to keep. Defaults
  *    to all five.
  */
 
@@ -44,12 +44,12 @@ import {
 } from "../../harness/reports.js";
 
 const DATASET_PATH =
-  process.env.ATOMIC_AGENT_LONGMEMEVAL_PATH ?? LONGMEMEVAL_DEFAULT_PATH;
-const LLAMA_URL = process.env.ATOMIC_AGENT_EVAL_LLAMA_URL ?? null;
-const PROFILES = parseProfiles(process.env.ATOMIC_AGENT_LONGMEMEVAL_PROFILES);
-const AXES = parseAxes(process.env.ATOMIC_AGENT_LONGMEMEVAL_AXES);
+  process.env.EITNY_AGENT_LONGMEMEVAL_PATH ?? LONGMEMEVAL_DEFAULT_PATH;
+const LLAMA_URL = process.env.EITNY_AGENT_EVAL_LLAMA_URL ?? null;
+const PROFILES = parseProfiles(process.env.EITNY_AGENT_LONGMEMEVAL_PROFILES);
+const AXES = parseAxes(process.env.EITNY_AGENT_LONGMEMEVAL_AXES);
 const MAX_ROWS = parseInt(
-  process.env.ATOMIC_AGENT_LONGMEMEVAL_MAX_ROWS ?? "20",
+  process.env.EITNY_AGENT_LONGMEMEVAL_MAX_ROWS ?? "20",
   10,
 );
 

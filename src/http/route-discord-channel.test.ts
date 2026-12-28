@@ -28,7 +28,7 @@ describe("GET /api/discord/channel (ATO-516)", () => {
       state: () => "up",
       lastError: () => null,
       hasToken: () => true,
-      getBotIdentity: () => ({ id: "123456789012345678", username: "atomic_bot" }),
+      getBotIdentity: () => ({ id: "123456789012345678", username: "eitny_bot" }),
     };
     const out = await call({ discordChannel: channel });
     expect(out.body).toEqual({
@@ -36,13 +36,13 @@ describe("GET /api/discord/channel (ATO-516)", () => {
       state: "up",
       lastError: null,
       hasToken: true,
-      bot: { id: "123456789012345678", username: "atomic_bot" },
+      bot: { id: "123456789012345678", username: "eitny_bot" },
       otherPoller: null,
     });
     expect(JSON.stringify(out.body)).not.toMatch(/token":"/);
   });
 
-  it("names the other atomic-agent that holds discord.lock", () => {
+  it("names the other eitny-agent that holds discord.lock", () => {
     expect(discordOtherPollerOf(formatChannelLockHeld(4242))).toEqual({ where: "this_computer", pid: 4242 });
     expect(discordOtherPollerOf("Discord gateway closed (4004: Authentication failed)")).toBeNull();
     expect(discordOtherPollerOf(null)).toBeNull();

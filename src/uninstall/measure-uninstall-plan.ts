@@ -18,7 +18,7 @@ export interface MeasuredPlan {
 /**
  * Stat every target so the confirm screens can say *how much* is about
  * to go. Size is the argument the operator actually weighs — "1.7 GB of
- * models" stops a stray Enter in a way "~/.atomic-agent" does not.
+ * models" stops a stray Enter in a way "~/.eitny-agent" does not.
  *
  * Never throws: a target we cannot stat is reported as missing rather
  * than failing the whole preview, because the preview's job is to be

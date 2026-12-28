@@ -292,7 +292,7 @@ export async function bootstrapSidecar(): Promise<{
         if (!health.reachable) {
           const hint =
             config.localModels.mode === "managed"
-              ? "run atomic-agent models start"
+              ? "run eitny-agent models start"
               : "check localModels.url";
           protocol.emitEvent("llm_unavailable", {
             url: config.localModels.url,
@@ -505,7 +505,7 @@ export async function bootstrapSidecar(): Promise<{
 
   protocol.emitEvent("log", {
     level: "info",
-    message: "atomic-agent sidecar booted",
+    message: "eitny-agent sidecar booted",
     context: {
       llamaUrl: config.localModels.url,
       stateDir: config.paths.stateDir,

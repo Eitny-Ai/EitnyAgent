@@ -23,11 +23,11 @@ export const ANALYTICS_EVENTS = {
 } as const;
 
 /**
- * Which engine served a local turn: Atomic Core, our own managed
+ * Which engine served a local turn: Eitny Core, our own managed
  * llama-server, or a server the operator runs (external mode or a custom
  * llama-server provider). A fixed word, never a URL or a path.
  */
-export type LocalEngine = "atomic-core" | "llama-server" | "external";
+export type LocalEngine = "eitny-core" | "llama-server" | "external";
 
 /** Where an analytics opt-out was made. */
 export type AnalyticsDisabledVia = "settings" | "slash" | "config";
@@ -37,7 +37,7 @@ export interface AppInstalledContext {
   /** Install channel enum (also stamped globally). */
   installChannel?: string;
   /**
-   * The atomicagent.io article the install came from, already validated by
+   * The github.com/EitnyAi/EitnyAgent article the install came from, already validated by
    * `parseInstallPage` (`/blog/<slug>/` or `/compare/<slug>/`). Sent as
    * `install_page` on this event only; omitted when undefined.
    */
@@ -338,7 +338,7 @@ export function captureMessageSent(
  * never leave the machine through this event.
  */
 export interface LocalEngineFailedContext {
-  engine: "atomic-core" | "llama-server";
+  engine: "eitny-core" | "llama-server";
   stage: string;
   reasonCode: string;
 }
@@ -360,7 +360,7 @@ export function captureLocalEngineFailed(
 ): void {
   if (!client) return;
   client.capture(ANALYTICS_EVENTS.localEngineFailed, {
-    engine: context.engine === "llama-server" ? "llama-server" : "atomic-core",
+    engine: context.engine === "llama-server" ? "llama-server" : "eitny-core",
     stage: fixedWord(context.stage),
     reason_code: fixedWord(context.reasonCode),
   });

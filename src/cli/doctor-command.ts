@@ -1,7 +1,7 @@
 import { chmodSync, copyFileSync, existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
-import { getUserConfigPath, loadConfig, resolveStateDir, type AtomicAgentConfig } from "../config/index.js";
+import { getUserConfigPath, loadConfig, resolveStateDir, type EitnyAgentConfig } from "../config/index.js";
 import { readRawConfigTree, writeRawUserConfigFileSync } from "../config/config-paths.js";
 import { readSupportId } from "../analytics/index.js";
 import { runEngineChecks, type EngineProbes } from "./doctor-engine-checks.js";
@@ -17,7 +17,7 @@ import { findOnPath, runDoctorChecks, type DoctorContext, type DoctorFinding } f
  * checked too (doctor-engine-checks.ts); those say the command that fixes them.
  */
 const HELP = [
-  "Usage: atomic-agent doctor [--fix] [--undo] [--json]",
+  "Usage: eitny-agent doctor [--fix] [--undo] [--json]",
   "",
   "Check this install for problems the agent can name, and fix the bounded ones.",
   "Checks config.json, its file mode, MCP commands, saved keys written as references",
@@ -40,7 +40,7 @@ export interface DoctorCommandDeps {
   now?: () => Date;
   /** null skips the engine and key checks (tests of the config checks). */
   engine?: EngineProbes | null;
-  loadConfig?: () => AtomicAgentConfig;
+  loadConfig?: () => EitnyAgentConfig;
   /** Test seam for the `ocr` line; defaults to the real tesseract.js lookup. */
   ocr?: OcrProbes;
   /** The support id line (ATO-1466); defaults to `readSupportId` over `stateDir`. */
@@ -141,7 +141,7 @@ export async function doctorCommand(args: string[], deps: DoctorCommandDeps = {}
 
   // The engine and the key are read from the loaded config, once, and only while config.json is valid.
   if (deps.engine !== null && !findings.some((f) => f.check === "config" && f.status === "fail")) {
-    let cfg: AtomicAgentConfig | null = null;
+    let cfg: EitnyAgentConfig | null = null;
     try {
       cfg = (deps.loadConfig ?? loadConfig)();
       findings = [...findings, ...(await runEngineChecks(cfg, deps.engine ?? undefined))];

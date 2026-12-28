@@ -38,7 +38,7 @@ export interface IssueReportFacts {
   surface?: string;
   /** How this copy was installed (`curl_sh`, `dmg`, `deb`, …, `unknown`). */
   installChannel?: string;
-  /** Local engine and its build (`atomic-core b1234`), or `cloud`. */
+  /** Local engine and its build (`eitny-core b1234`), or `cloud`. */
   engine?: string | null;
 }
 
@@ -224,7 +224,7 @@ function buildTitle(
     const short = line.length > 90 ? `${line.slice(0, 87)}…` : line;
     return `Turn failed ${short}`.trim();
   }
-  return `Issue report from atomic-agent v${facts.version}`;
+  return `Issue report from eitny-agent v${facts.version}`;
 }
 
 function buildHeader(
@@ -267,7 +267,7 @@ function buildHeader(
     "",
     table,
     "",
-    `_Filed from atomic-agent's \`/report\`. Title: ${title}_`,
+    `_Filed from eitny-agent's \`/report\`. Title: ${title}_`,
   ].join("\n");
 }
 

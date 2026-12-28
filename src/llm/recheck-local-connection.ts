@@ -1,6 +1,6 @@
 import {
   describeLlamaHealthFailure,
-  looksLikeAtomicChatUrl,
+  looksLikeEitnyChatUrl,
   looksLikeOllamaUrl,
 } from "./describe-llama-health-failure.js";
 import { llamaDefaultPortNote, llamaLegacyPortNote } from "./llama-default-port-note.js";
@@ -13,7 +13,7 @@ import { isLocalProviderUrl } from "./provider/presets/is-local-provider-url.js"
  *  - `ok`: a llama.cpp server answers `/health` there. That does not
  *    prove its chat route has a model; the message says so.
  *  - `loading`: a llama.cpp server is there, still loading its model.
- *  - `ollama` / `atomic_chat` / `openai_compat`: an OpenAI-compatible
+ *  - `ollama` / `eitny_chat` / `openai_compat`: an OpenAI-compatible
  *    server answers there, which the llama.cpp route cannot drive; it
  *    belongs under the cloud providers.
  *  - `key_rejected`: a llama.cpp server that refuses the agent's key.
@@ -24,7 +24,7 @@ export type LocalConnectionVerdict =
   | "ok"
   | "loading"
   | "ollama"
-  | "atomic_chat"
+  | "eitny_chat"
   | "openai_compat"
   | "key_rejected"
   | "not_model_server"
@@ -66,7 +66,7 @@ const RECHECK_TIMEOUT_MS = 5_000;
  * Check the llama.cpp address again, the same way saving it does
  * (`checkLlamaServer` with `verifyAuth`, then `describeLlamaHealthFailure`
  * for the words), and say what is there. Behind the desktop's Reconnect
- * button and `atomic-agent models check` (ATO-873, variant B). Reads and
+ * button and `eitny-agent models check` (ATO-873, variant B). Reads and
  * writes no config.
  */
 export async function recheckLocalConnection(
@@ -110,7 +110,7 @@ function messageOf(
     case "unreachable":
       return `Nothing answers at ${url}. Start the model server, or check the address.`;
     default:
-      // The save-time words: Ollama / Atomic Chat / OpenAI-compatible
+      // The save-time words: Ollama / EitnyChat / OpenAI-compatible
       // steer to the cloud providers, loading says wait, a refused key
       // names where the key lives.
       return describeLlamaHealthFailure(health, url, options.managedPorts ?? []);
@@ -135,7 +135,7 @@ function verdictOf(health: HealthResult, url: string): LocalConnectionVerdict {
       return "key_rejected";
     case "openai-compat":
       if (looksLikeOllamaUrl(url)) return "ollama";
-      if (looksLikeAtomicChatUrl(url) && isLocalProviderUrl(url)) return "atomic_chat";
+      if (looksLikeEitnyChatUrl(url) && isLocalProviderUrl(url)) return "eitny_chat";
       return "openai_compat";
     default:
       return health.status === null ? "unreachable" : "not_model_server";

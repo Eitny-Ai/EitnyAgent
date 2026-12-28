@@ -22,11 +22,11 @@ import { formatTraceChronology } from "./trace-formatter.js";
 
 const HELP =
   [
-    "atomic-agent trace — inspect append-only session traces",
+    "eitny-agent trace — inspect append-only session traces",
     "",
     "Traces live at <stateDir>/traces/<sessionId>.ndjson and are written by",
-    "default when running via `atomic-agent run`, `atomic-agent tui`, or",
-    "`atomic-agent serve`. Sidecar mode is off unless configured.",
+    "default when running via `eitny-agent run`, `eitny-agent tui`, or",
+    "`eitny-agent serve`. Sidecar mode is off unless configured.",
     "",
     "Subcommands:",
     "  list [--limit N]          Summarise the most recent trace files",
@@ -39,9 +39,9 @@ const HELP =
     "                            Drift means tools/capabilities/skills changed.",
     "",
     "Examples:",
-    "  atomic-agent trace list --limit 20",
-    "  atomic-agent trace show s-1234 --step 2 --raw",
-    "  atomic-agent trace export s-1234 --format json > session.json",
+    "  eitny-agent trace list --limit 20",
+    "  eitny-agent trace show s-1234 --step 2 --raw",
+    "  eitny-agent trace export s-1234 --format json > session.json",
   ].join("\n") + "\n";
 
 export async function traceCommand(args: string[]): Promise<number> {
@@ -88,7 +88,7 @@ async function handleShow(args: string[]): Promise<number> {
   const sessionId = args[0];
   if (!sessionId || sessionId.startsWith("-")) {
     process.stderr.write(
-      "usage: atomic-agent trace show <sessionId> [--step N] [--raw]\n",
+      "usage: eitny-agent trace show <sessionId> [--step N] [--raw]\n",
     );
     return 1;
   }
@@ -115,7 +115,7 @@ async function handleShow(args: string[]): Promise<number> {
 async function handleReplay(args: string[]): Promise<number> {
   const sessionId = args[0];
   if (!sessionId || sessionId.startsWith("-")) {
-    process.stderr.write("usage: atomic-agent trace replay <sessionId>\n");
+    process.stderr.write("usage: eitny-agent trace replay <sessionId>\n");
     return 1;
   }
   const config = getConfig();
@@ -224,7 +224,7 @@ async function handleExport(args: string[]): Promise<number> {
   const sessionId = args[0];
   if (!sessionId || sessionId.startsWith("-")) {
     process.stderr.write(
-      "usage: atomic-agent trace export <sessionId> [--format ndjson|json]\n",
+      "usage: eitny-agent trace export <sessionId> [--format ndjson|json]\n",
     );
     return 1;
   }

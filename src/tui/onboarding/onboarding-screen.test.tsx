@@ -27,7 +27,7 @@ vi.mock("../../llm/llama-server-health.js", () => ({
   })),
 }));
 
-const STATE_DIR_ENV = "ATOMIC_AGENT_STATE_DIR";
+const STATE_DIR_ENV = "EITNY_AGENT_STATE_DIR";
 const strip = (s: string): string => s.replace(/\u001b\[[0-9;]*m/g, "");
 const ESCAPE_KEY = "\u001b";
 
@@ -204,7 +204,7 @@ describe("OnboardingScreen", () => {
   it("draws the three choices, the brand lockup and nothing of the app chrome", () => {
     const { view } = renderFlow();
     const frame = strip(view.lastFrame() ?? "");
-    expect(frame).toContain("atomic");
+    expect(frame).toContain("eitny");
     expect(frame).toContain("setup \u00b7 step 1 of 2");
     expect(frame).toContain("Local models");
     expect(frame).toContain("Cloud models");
@@ -353,9 +353,9 @@ describe("OnboardingScreen", () => {
     const frame = strip(view.lastFrame() ?? "");
     expect(frame).toContain("\u2588"); // the mark
     expect(frame).toContain("press any key to continue");
-    // The wordmark's first row, `ATOMIC` only — not `ATOMIC AGENT`.
+    // The wordmark's first row, `EITNY` only — not `EITNY AGENT`.
     expect(frame).toContain(
-      "\u2584\u2580\u2588 \u2580\u2588\u2580 \u2588\u2580\u2588",
+      "\u2588\u2580\u2580 \u2588 \u2580\u2588\u2580 \u2588\u2584 \u2588 \u2588\u2584\u2588",
     );
     expect(frame).not.toContain("setup \u00b7 step 1 of 2");
   });

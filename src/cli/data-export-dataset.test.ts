@@ -17,7 +17,7 @@ const write = (t: string): void => { printed += t; };
 
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), "data-export-"));
-  state = join(root, ".atomic-agent");
+  state = join(root, ".eitny-agent");
   mkdirSync(state);
   out = join(root, "chats.jsonl");
   printed = "";

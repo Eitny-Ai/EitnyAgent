@@ -46,7 +46,7 @@ export const CHATGPT_SCOPE = "openid profile email offline_access";
  * send their own names, so this sends ours rather than pretending to be
  * Codex.
  */
-export const CHATGPT_ORIGINATOR = "atomic_agent";
+export const CHATGPT_ORIGINATOR = "eitny_agent";
 /** codex-rs/model-provider-info/src/lib.rs `CHATGPT_CODEX_BASE_URL`. */
 export const CHATGPT_CODEX_BASE_URL = "https://chatgpt.com/backend-api/codex";
 /** codex-rs/http-client/src/openai_headers.rs `CHATGPT_ACCOUNT_ID_HEADER`. */

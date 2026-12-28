@@ -56,7 +56,7 @@ export class TaskCompletedHooks {
             ...sessionHookBase("TaskCompleted", facts),
             task_id: String(step.index + 1),
             task_subject: step.step,
-            atomic_source: TASK_LIST_TOOL,
+            eitny_source: TASK_LIST_TOOL,
           },
           { cwd: facts.cwd, ...(facts.signal ? { signal: facts.signal } : {}) },
         ),

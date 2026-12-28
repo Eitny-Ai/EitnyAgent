@@ -1,4 +1,4 @@
-# atomic-agent redesign build — test plan
+# eitny-agent redesign build — test plan
 
 Build = v0.3.7 main + PR #221 + the 8-PR onboarding stack (#220–#228) + 15 new slices.
 Every item below names the exact expectation; report PASS/FAIL per item, with a screenshot
@@ -10,8 +10,8 @@ Fresh first run (delete the state dir to see onboarding again):
 
 ```
 rm -rf /tmp/atomic-test-state
-cd ~/claudecode1/atomic-agent-onboarding && PATH=~/.local/node25/bin:$PATH \
-  ATOMIC_AGENT_STATE_DIR=/tmp/atomic-test-state node dist/cli/index.js tui
+cd ~/claudecode1/eitny-agent-onboarding && PATH=~/.local/node25/bin:$PATH \
+  EITNY_AGENT_STATE_DIR=/tmp/atomic-test-state node dist/cli/index.js tui
 ```
 
 Terminal at 100×30 or larger for the first pass; smaller sizes are their own section.
@@ -127,7 +127,7 @@ Send a long prompt first (any model; a failing turn is fine — controls matter,
 - [ ] Save verdicts (probing…, errors) appear ON the External pane, not on a hidden tab
 - [ ] Behind a reverse-proxy path (http://host/llama) — now works (path preserved)
 - [ ] Server with --api-key: save is refused with a message naming
-      ATOMIC_AGENT_LLAMA_API_KEY; set it in the state dir's .env → connects
+      EITNY_AGENT_LLAMA_API_KEY; set it in the state dir's .env → connects
 - [ ] Pointing it at an OpenAI-only server tells you to add it as a cloud provider instead
 
 ## 13 · Regression spot-checks
@@ -273,11 +273,11 @@ Paste each URL into **LLM tab › External › Enter**:
 | --- | --- | --- |
 | `https://llama-stub-vercel.vercel.app` | stock llama-server | saved; row `[healthy]`; status bar names `qwen3-30b-a3b-q4_k_m.gguf`; a chat turn answers "stub says hi" over SSE |
 | `https://llama-stub-vercel.vercel.app/llama` | same server behind a reverse-proxy path prefix | saved with the path preserved (`/llama/health` probed, not origin `/health`); chat turn works |
-| `https://llama-stub-vercel.vercel.app/auth` | `llama-server --api-key` (llama.cpp's real exemptions: `/health`, `/models`, `/v1/models`, `/api/tags` stay public) | refused at save time: "http 401 — the server requires an API key (--api-key). Set ATOMIC_AGENT_LLAMA_API_KEY in the state dir's .env and retry." |
+| `https://llama-stub-vercel.vercel.app/auth` | `llama-server --api-key` (llama.cpp's real exemptions: `/health`, `/models`, `/v1/models`, `/api/tags` stay public) | refused at save time: "http 401 — the server requires an API key (--api-key). Set EITNY_AGENT_LLAMA_API_KEY in the state dir's .env and retry." |
 | `https://llama-stub-vercel.vercel.app/openai` | OpenAI-compatible-only runner (LM Studio / Ollama / vLLM: `/v1/*` only, no `/health`) | refused with the redirect: "answers like an OpenAI-compatible server, not llama.cpp. Add it as a cloud provider instead: LLM tab › Cloud › n › openai-compatible…" |
 
 The `/auth` key is `sk-stub-key` (`STUB_API_KEY` env on the Vercel project); set
-`ATOMIC_AGENT_LLAMA_API_KEY=sk-stub-key` to test the accepted-key path.
+`EITNY_AGENT_LLAMA_API_KEY=sk-stub-key` to test the accepted-key path.
 
 Curl smoke:
 

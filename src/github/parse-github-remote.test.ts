@@ -10,22 +10,22 @@ import {
 
 describe("parseGithubRemote", () => {
   it.each([
-    "https://github.com/AtomicBot-ai/atomic-agent.git",
-    "https://github.com/AtomicBot-ai/atomic-agent",
-    "https://github.com/AtomicBot-ai/atomic-agent/",
-    "http://github.com/AtomicBot-ai/atomic-agent.git",
-    "https://user@github.com/AtomicBot-ai/atomic-agent.git",
-    "git@github.com:AtomicBot-ai/atomic-agent.git",
-    "git@github.com:AtomicBot-ai/atomic-agent",
-    "ssh://git@github.com/AtomicBot-ai/atomic-agent.git",
-    "git://github.com/AtomicBot-ai/atomic-agent.git",
-    "  https://github.com/AtomicBot-ai/atomic-agent.git\n",
-    "ssh://git@ssh.github.com:443/AtomicBot-ai/atomic-agent.git",
-    "https://github.com:443/AtomicBot-ai/atomic-agent",
+    "https://github.com/EitnyAi/EitnyAgent.git",
+    "https://github.com/EitnyAi/EitnyAgent",
+    "https://github.com/EitnyAi/EitnyAgent/",
+    "http://github.com/EitnyAi/EitnyAgent.git",
+    "https://user@github.com/EitnyAi/EitnyAgent.git",
+    "git@github.com:EitnyAi/EitnyAgent.git",
+    "git@github.com:EitnyAi/EitnyAgent",
+    "ssh://git@github.com/EitnyAi/EitnyAgent.git",
+    "git://github.com/EitnyAi/EitnyAgent.git",
+    "  https://github.com/EitnyAi/EitnyAgent.git\n",
+    "ssh://git@ssh.github.com:443/EitnyAi/EitnyAgent.git",
+    "https://github.com:443/EitnyAi/EitnyAgent",
   ])("parses %s", (url) => {
     expect(parseGithubRemote(url)).toEqual({
-      owner: "AtomicBot-ai",
-      repo: "atomic-agent",
+      owner: "EitnyAi",
+      repo: "EitnyAgent",
     });
   });
 

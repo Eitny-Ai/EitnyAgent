@@ -12,15 +12,15 @@ import {
 
 /**
  * ATO-1070 — `atag recipe check|link`: look at a recipe before it is used,
- * and turn a recipe file into the `atomicagent://recipe/open` link the
+ * and turn a recipe file into the `eitnyagent://recipe/open` link the
  * desktop opens. Read-only: nothing is run, sent or downloaded. A web
  * address is refused on purpose: a v1 recipe travels inside its link, so
  * there is nothing to fetch.
  */
 const HELP = [
   "Usage:",
-  "  atomic-agent recipe check <file|-|atomicagent://recipe/open?...> [--json]",
-  "  atomic-agent recipe link <file|->",
+  "  eitny-agent recipe check <file|-|eitnyagent://recipe/open?...> [--json]",
+  "  eitny-agent recipe link <file|->",
   "",
   "A recipe is a shareable task: a title, an optional description, the task text",
   "with {{key}} placeholders, and up to 16 params, as YAML or JSON. Opening one puts",
@@ -33,7 +33,7 @@ const HELP = [
   "        safe: read the text before you send it.",
   "        Exit 0 for ok or caution, 1 for an invalid or dangerous recipe.",
   "        --json prints {ok, recipe, verdict, findings, scanId, willDo, note} or {ok:false, error}.",
-  "link    Prints the shareable atomicagent://recipe/open link. Refuses a dangerous",
+  "link    Prints the shareable eitnyagent://recipe/open link. Refuses a dangerous",
   "        recipe; a caution is printed on stderr.",
   "",
   "`-` reads the recipe from stdin. Web addresses are not fetched.",
@@ -77,7 +77,7 @@ export async function recipeCommand(args: string[], deps: RecipeCommandDeps = {}
   }
   const source = positional[0]!;
   if (/^https?:\/\//i.test(source)) {
-    writeErr("recipes are not downloaded: a v1 recipe travels inside its atomicagent://recipe/open link. Save the file and pass its path, or pass the link itself to `recipe check`.\n");
+    writeErr("recipes are not downloaded: a v1 recipe travels inside its eitnyagent://recipe/open link. Save the file and pass its path, or pass the link itself to `recipe check`.\n");
     return 2;
   }
   const parsed = await load(source, sub === "check", deps);
@@ -109,7 +109,7 @@ export async function recipeCommand(args: string[], deps: RecipeCommandDeps = {}
 }
 
 async function load(source: string, allowLink: boolean, deps: RecipeCommandDeps): Promise<RecipeParseResult> {
-  if (/^atomicagent:\/\//i.test(source)) {
+  if (/^eitnyagent:\/\//i.test(source)) {
     if (!allowLink) return { ok: false, error: "recipe link takes a recipe file; this is already a link." };
     return parseRecipeLink(source);
   }

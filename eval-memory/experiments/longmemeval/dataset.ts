@@ -106,13 +106,13 @@ export function loadLongMemEvalDataset(
 ): LongMemEvalRow[] {
   const path =
     opts.path ??
-    process.env.ATOMIC_AGENT_LONGMEMEVAL_PATH ??
+    process.env.EITNY_AGENT_LONGMEMEVAL_PATH ??
     LONGMEMEVAL_DEFAULT_PATH;
   if (!existsSync(path)) {
     throw new LongMemEvalDatasetError(
       `LongMemEval dataset not found at ${path}. Download longmemeval_s.json ` +
         `from https://github.com/xiaowu0162/LongMemEval and place it at the ` +
-        `default path, or set ATOMIC_AGENT_LONGMEMEVAL_PATH to point elsewhere.`,
+        `default path, or set EITNY_AGENT_LONGMEMEVAL_PATH to point elsewhere.`,
     );
   }
   let raw: unknown;

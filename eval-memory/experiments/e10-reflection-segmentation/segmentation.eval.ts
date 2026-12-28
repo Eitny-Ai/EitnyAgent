@@ -34,7 +34,7 @@ function envNumber(name: string, fallback: number): number {
   return Number.isFinite(n) ? n : fallback;
 }
 
-const MIN_CADENCE_RATIO = envNumber("ATOMIC_AGENT_E10_MIN_CADENCE_RATIO", 1.6);
+const MIN_CADENCE_RATIO = envNumber("EITNY_AGENT_E10_MIN_CADENCE_RATIO", 1.6);
 
 describe.sequential("E10 — reflection segmentation (v2.5 Phase B)", () => {
   let report: E10Report | null = null;
@@ -43,10 +43,10 @@ describe.sequential("E10 — reflection segmentation (v2.5 Phase B)", () => {
 
   beforeAll(async () => {
     loadMemoryEvalEnvFile();
-    const llamaUrl = process.env.ATOMIC_AGENT_EVAL_LLAMA_URL;
+    const llamaUrl = process.env.EITNY_AGENT_EVAL_LLAMA_URL;
     if (!llamaUrl) {
       skipReason =
-        "ATOMIC_AGENT_EVAL_LLAMA_URL not set; bring up the daemon via scripts/run-v25.mjs";
+        "EITNY_AGENT_EVAL_LLAMA_URL not set; bring up the daemon via scripts/run-v25.mjs";
       return;
     }
     run = startReportRun({ label: "e10" });

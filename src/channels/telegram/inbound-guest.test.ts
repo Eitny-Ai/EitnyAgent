@@ -27,7 +27,7 @@ const OWNER = 42;
 const GUEST = 77;
 const STRANGER = 99;
 const GROUP = -1001;
-const BOT = { id: 7, username: "atomic_bot" };
+const BOT = { id: 7, username: "eitny_bot" };
 
 interface Call {
   sessionId: string;
@@ -149,7 +149,7 @@ describe("handleInboundText: guests in groups (ATO-2221)", () => {
   it("accepts a guest's mention with role=guest and runs the turn read-only", async () => {
     const { runtime, calls } = fakeRuntime();
     const api = fakeApi();
-    await handleInboundText(groupUpdate("@atomic_bot what is in README?", GUEST), ctx(runtime, api));
+    await handleInboundText(groupUpdate("@eitny_bot what is in README?", GUEST), ctx(runtime, api));
     expect(calls).toHaveLength(1);
     expect(calls[0]!.userMessage).toBe(
       `[from] platform=telegram user=${GUEST} chat=${GROUP} role=guest\nwhat is in README?`,
@@ -176,7 +176,7 @@ describe("handleInboundText: guests in groups (ATO-2221)", () => {
   it("drops an unknown user even when they mention the bot", async () => {
     const { runtime, calls } = fakeRuntime();
     const api = fakeApi();
-    await handleInboundText(groupUpdate("@atomic_bot hi", STRANGER), ctx(runtime, api));
+    await handleInboundText(groupUpdate("@eitny_bot hi", STRANGER), ctx(runtime, api));
     expect(calls).toHaveLength(0);
     expect(api.sent).toHaveLength(0);
   });
@@ -196,7 +196,7 @@ describe("handleInboundText: guests in groups (ATO-2221)", () => {
     const { runtime, calls } = fakeRuntime();
     const api = fakeApi();
     await handleInboundText(
-      groupUpdate("@atomic_bot hi", GUEST),
+      groupUpdate("@eitny_bot hi", GUEST),
       ctx(runtime, api, { ownerUserId: null }),
     );
     expect(calls).toHaveLength(0);
@@ -206,12 +206,12 @@ describe("handleInboundText: guests in groups (ATO-2221)", () => {
     const { runtime, calls } = fakeRuntime();
     const api = fakeApi();
     const c = ctx(runtime, api);
-    await handleInboundText(groupUpdate("/new@atomic_bot", GUEST), c);
+    await handleInboundText(groupUpdate("/new@eitny_bot", GUEST), c);
     expect(api.sent.at(-1)!.text).toContain("/new is for the bot's owner");
     expect(pointer.get(String(GROUP)).current).toBeNull();
-    await handleInboundText(groupUpdate("/cancel@atomic_bot", GUEST), c);
+    await handleInboundText(groupUpdate("/cancel@eitny_bot", GUEST), c);
     expect(api.sent.at(-1)!.text).toContain("/cancel is for the bot's owner");
-    await handleInboundText(groupUpdate("/help@atomic_bot", GUEST), c);
+    await handleInboundText(groupUpdate("/help@eitny_bot", GUEST), c);
     expect(api.sent.at(-1)!.text).toContain("Telegram remote control");
     expect(calls).toHaveLength(0);
   });
@@ -221,7 +221,7 @@ describe("handleInboundText: guests in groups (ATO-2221)", () => {
     const api = fakeApi();
     const ensureApprovalSession = vi.fn();
     await handleInboundText(
-      groupUpdate("@atomic_bot hi", GUEST),
+      groupUpdate("@eitny_bot hi", GUEST),
       ctx(runtime, api, { ensureApprovalSession }),
     );
     expect(ensureApprovalSession).toHaveBeenCalledWith(
@@ -234,7 +234,7 @@ describe("handleInboundText: guests in groups (ATO-2221)", () => {
   it("tags the owner role=owner with guests configured, full tools", async () => {
     const { runtime, calls } = fakeRuntime();
     const api = fakeApi();
-    await handleInboundText(groupUpdate("@atomic_bot deploy", OWNER), ctx(runtime, api));
+    await handleInboundText(groupUpdate("@eitny_bot deploy", OWNER), ctx(runtime, api));
     expect(calls[0]!.userMessage).toBe(
       `[from] platform=telegram user=${OWNER} chat=${GROUP} role=owner\ndeploy`,
     );
@@ -247,7 +247,7 @@ describe("handleInboundText: guests in groups (ATO-2221)", () => {
     const api = fakeApi();
     const ensureApprovalSession = vi.fn();
     await handleInboundText(
-      groupUpdate("@atomic_bot deploy", OWNER),
+      groupUpdate("@eitny_bot deploy", OWNER),
       ctx(runtime, api, { allowedUsers: [], ensureApprovalSession }),
     );
     expect(calls[0]!.userMessage).toBe(
@@ -262,9 +262,9 @@ describe("handleInboundText: guests in groups (ATO-2221)", () => {
     const { runtime, calls, sessions } = fakeRuntime();
     const api = fakeApi();
     const c = ctx(runtime, api);
-    await handleInboundText(groupUpdate("@atomic_bot deploy", OWNER), c);
-    await handleInboundText(groupUpdate("@atomic_bot what is in README?", GUEST), c);
-    await handleInboundText(groupUpdate("@atomic_bot and the license?", GUEST), c);
+    await handleInboundText(groupUpdate("@eitny_bot deploy", OWNER), c);
+    await handleInboundText(groupUpdate("@eitny_bot what is in README?", GUEST), c);
+    await handleInboundText(groupUpdate("@eitny_bot and the license?", GUEST), c);
     expect(calls).toHaveLength(3);
     const [owner, guest, guestAgain] = calls.map((call) => call.sessionId);
     expect(guest).not.toBe(owner);
@@ -283,11 +283,11 @@ describe("handleInboundText: guests in groups (ATO-2221)", () => {
     const api = fakeApi();
     const releaseApprovalSession = vi.fn();
     const c = ctx(runtime, api, { releaseApprovalSession });
-    await handleInboundText(groupUpdate("@atomic_bot deploy", OWNER), c);
+    await handleInboundText(groupUpdate("@eitny_bot deploy", OWNER), c);
     const owner = calls[0]!.sessionId;
     // A hand-edited map pointing the guests at the owner's session.
     pointer.setCurrent(telegramGuestChatKey(String(GROUP)), owner);
-    await handleInboundText(groupUpdate("@atomic_bot hi", GUEST), c);
+    await handleInboundText(groupUpdate("@eitny_bot hi", GUEST), c);
     expect(calls[1]!.sessionId).not.toBe(owner);
     expect(releaseApprovalSession).not.toHaveBeenCalledWith(owner);
   });
@@ -298,7 +298,7 @@ describe("handleInboundText: guests in groups (ATO-2221)", () => {
     const controller = new AbortController();
     const c = ctx(runtime, api);
     c.inflight.set(telegramGuestChatKey(String(GROUP)), controller);
-    await handleInboundText(groupUpdate("/cancel@atomic_bot", OWNER), c);
+    await handleInboundText(groupUpdate("/cancel@eitny_bot", OWNER), c);
     expect(controller.signal.aborted).toBe(true);
   });
 });

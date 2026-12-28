@@ -26,7 +26,7 @@ describe("loop_stopped over SSE", () => {
       completionId: "cmpl-1",
       created: 0,
       session: { id: "sess-1" },
-      request: { model: "atomic-agent", extensionsEnabled },
+      request: { model: "eitny-agent", extensionsEnabled },
     }) as never;
   const breaker = {
     type: "loop_detected" as const,

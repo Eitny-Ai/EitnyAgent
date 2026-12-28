@@ -1,4 +1,4 @@
-# atomic-agent — memory, end to end
+# eitny-agent — memory, end to end
 
 A practical tour for operators: what the agent remembers, when, where it lives
 on disk, how it comes back into the conversation, and how to inspect or erase
@@ -31,8 +31,8 @@ with the default local `llama-server` it stays fully local.
 
 ## Where it lives on disk
 
-Everything is under the state directory — `~/.atomic-agent` by default,
-overridable with `ATOMIC_AGENT_STATE_DIR`:
+Everything is under the state directory — `~/.eitny-agent` by default,
+overridable with `EITNY_AGENT_STATE_DIR`:
 
 - `<stateDir>/memory.sqlite` — the whole memory fabric: `profile_facts`,
   `memories` (+ the `memories_fts` full-text index), `memory_links`,
@@ -45,21 +45,21 @@ overridable with `ATOMIC_AGENT_STATE_DIR`:
 It is a plain SQLite database — you can look at it directly:
 
 ```bash
-sqlite3 ~/.atomic-agent/memory.sqlite '.tables'
+sqlite3 ~/.eitny-agent/memory.sqlite '.tables'
 
 # active profile facts (superseded versions are kept, filtered here)
-sqlite3 ~/.atomic-agent/memory.sqlite \
+sqlite3 ~/.eitny-agent/memory.sqlite \
   "SELECT key, value, pinned FROM profile_facts WHERE superseded_by IS NULL;"
 
 # newest notes (archived = already distilled into a lesson)
-sqlite3 ~/.atomic-agent/memory.sqlite \
+sqlite3 ~/.eitny-agent/memory.sqlite \
   "SELECT id, substr(content, 1, 70), tags FROM memories
    WHERE consolidated_into IS NULL ORDER BY updated_at DESC LIMIT 10;"
 
 # distilled lessons and procedures
-sqlite3 ~/.atomic-agent/memory.sqlite \
+sqlite3 ~/.eitny-agent/memory.sqlite \
   "SELECT id, status, activation FROM lessons;"
-sqlite3 ~/.atomic-agent/memory.sqlite \
+sqlite3 ~/.eitny-agent/memory.sqlite \
   "SELECT id, status, activation FROM procedures;"
 ```
 
@@ -399,7 +399,7 @@ default-on except embeddings:
 **Wipe everything.** Stop the agent, then:
 
 ```bash
-rm ~/.atomic-agent/memory.sqlite*
+rm ~/.eitny-agent/memory.sqlite*
 ```
 
 (the glob also catches SQLite's `-wal`/`-shm` journal files). The next start
@@ -409,7 +409,7 @@ config, skills, and tasks are untouched.
 ## Agent memory vs your own notes (Obsidian)
 
 Memory is the agent's private working store — optimised for prompt injection,
-not for reading. For notes **you** own and read, atomic-agent ships an
+not for reading. For notes **you** own and read, eitny-agent ships an
 `obsidian` starter skill (auto-installed with the other starter skills on
 first run) that reads, searches, and writes plain Markdown in an Obsidian
 vault:
@@ -417,7 +417,7 @@ vault:
 - The vault path resolves from the `OBSIDIAN_VAULT_PATH` environment variable
   (put it in `<stateDir>/.env`), falling back to `~/Documents/Obsidian Vault`.
   If neither exists, the skill walks you through it: send the path in chat
-  and the agent verifies it and appends it to `~/.atomic-agent/.env` itself.
+  and the agent verifies it and appends it to `~/.eitny-agent/.env` itself.
 - "Add this to my notes" → the vault, as Markdown you can open in Obsidian.
 - "Remember this" → `memory.sqlite`, surfacing automatically in future
   prompts.

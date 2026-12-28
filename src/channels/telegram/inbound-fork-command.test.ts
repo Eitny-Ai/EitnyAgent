@@ -20,7 +20,7 @@ const OWNER = 42;
 const DM = 100;
 const GROUP = -1001;
 const TOPIC = 777;
-const BOT = { id: 7, username: "atomic_bot" };
+const BOT = { id: 7, username: "eitny_bot" };
 
 function sourceSession(id: string): SessionState {
   const state = createEmptySessionState({

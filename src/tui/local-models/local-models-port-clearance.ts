@@ -76,7 +76,7 @@ export async function clearEmbeddingPort(
   deps: PortClearanceDeps,
 ): Promise<EmbeddingClearance> {
   if (!requested) return { options: undefined, adoptedPid: null };
-  // Atomic Core's embedding module picks its own port: nothing to clear.
+  // Eitny Core's embedding module picks its own port: nothing to clear.
   if (EMBEDDING_MODELS_CATALOG.find(m => m.id === requested.modelId)?.requiresCoreEmbeddingModule) {
     return { options: requested, adoptedPid: null };
   }

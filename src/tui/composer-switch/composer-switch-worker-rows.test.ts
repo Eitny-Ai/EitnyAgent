@@ -9,10 +9,10 @@ import { selectComposerSwitchRows } from "./composer-switch-rows.js";
 import { selectWorkerRows } from "./composer-switch-worker-rows.js";
 import type { TuiState } from "../tui-state.js";
 
-/** The state with an engine control drawn (`atomicCoreChoice`), which snapshots no longer set. */
+/** The state with an engine control drawn (`eitnyCoreChoice`), which snapshots no longer set. */
 function withEngineChoice(state: TuiState): TuiState {
   const panel = state.localModelsPanel;
-  return { ...state, localModelsPanel: { ...panel, backend: { ...panel.backend, atomicCoreChoice: true } } };
+  return { ...state, localModelsPanel: { ...panel, backend: { ...panel.backend, eitnyCoreChoice: true } } };
 }
 
 describe("the workers switch", () => {
@@ -91,7 +91,7 @@ describe("the workers switch", () => {
     for (const state of [fusionState(), withEngineChoice(fusionState())]) {
       const local = selectComposerSwitchRows(state, "workerProvider").filter(r => r.intent.kind === "localEngine");
       expect(local.map(r => r.label)).toEqual(["Local"]);
-      expect(local[0]?.intent).toEqual({ kind: "localEngine", engine: state.localModelsPanel.backend.engine ?? "atomic-core", leg: "worker" });
+      expect(local[0]?.intent).toEqual({ kind: "localEngine", engine: state.localModelsPanel.backend.engine ?? "eitny-core", leg: "worker" });
     }
     const onLlama = fusionState();
     const llama = { ...onLlama, localModelsPanel: { ...onLlama.localModelsPanel, backend: { ...onLlama.localModelsPanel.backend, engine: "llama-server" as const } } };

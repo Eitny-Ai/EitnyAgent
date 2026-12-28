@@ -2,7 +2,7 @@
 /**
  * Seed-deterministic stratified subset of the LoCoMo `locomo10.json`
  * corpus, written as a drop-in replacement file the runner picks up
- * via `ATOMIC_AGENT_LOCOMO_PATH=<out>`.
+ * via `EITNY_AGENT_LOCOMO_PATH=<out>`.
  *
  * Only the `qa` array per conversation is sampled — sessions are
  * preserved verbatim because halving the conversation history would

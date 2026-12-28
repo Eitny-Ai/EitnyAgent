@@ -1,7 +1,7 @@
 #!/bin/sh
-# Install the desktop app (atomic-agent-desktop) from the repository in a clean container, the way
+# Install the desktop app (eitny-agent-desktop) from the repository in a clean container, the way
 # README.md tells users to add the repository, then check what the package promises: the version,
-# the app under /opt/Atomic Agent with every shared library it loads present (that is what the
+# the app under /opt/Eitny Agent with every shared library it loads present (that is what the
 # package's dependency list is for), the command on PATH, the bundled agent able to run, and a
 # removal that takes it all away. No window is opened: the container has no display.
 # linux-repo.yml runs it on the published repository after a desktop release.
@@ -13,8 +13,8 @@ manager=$1
 version=$2
 input=$3
 
-pkg=atomic-agent-desktop
-app='/opt/Atomic Agent'
+pkg=eitny-agent-desktop
+app='/opt/Eitny Agent'
 
 fail() {
   echo "smoke: $*" >&2
@@ -55,25 +55,25 @@ case $manager in
 esac
 
 test "$installed" = "$version" || fail "$pkg is at version '$installed', expected '$version'"
-test -x "$app/atomic-agent-desktop" || fail "$app/atomic-agent-desktop is missing or not executable"
-test "$(readlink -f /usr/bin/atomic-agent-desktop)" = "$app/atomic-agent-desktop" \
-  || fail "/usr/bin/atomic-agent-desktop does not point at $app"
-test -f /usr/share/applications/atomic-agent-desktop.desktop || fail "the .desktop file is missing"
+test -x "$app/eitny-agent-desktop" || fail "$app/eitny-agent-desktop is missing or not executable"
+test "$(readlink -f /usr/bin/eitny-agent-desktop)" = "$app/eitny-agent-desktop" \
+  || fail "/usr/bin/eitny-agent-desktop does not point at $app"
+test -f /usr/share/applications/eitny-agent-desktop.desktop || fail "the .desktop file is missing"
 
 # Every shared library the app loads must come with the package's dependencies.
-missing=$(ldd "$app/atomic-agent-desktop" | grep 'not found' || true)
+missing=$(ldd "$app/eitny-agent-desktop" | grep 'not found' || true)
 test -z "$missing" || fail "the app lacks libraries the package should depend on:
 $missing"
 
 # The agent inside the app is the same SEA binary the CLI ships; it must start here.
-agent="$app/resources/agent/atomic-agent"
+agent="$app/resources/agent/eitny-agent"
 test -x "$agent" || fail "$agent is missing or not executable"
-"$agent" --version | grep -q '^atomic-agent ' || fail "the bundled agent does not run: $("$agent" --version 2>&1)"
+"$agent" --version | grep -q '^eitny-agent ' || fail "the bundled agent does not run: $("$agent" --version 2>&1)"
 
 case $manager in
   apt) apt-get remove -qq "$pkg" >/dev/null ;;
   dnf) dnf remove -q "$pkg" ;;
 esac
-test ! -e /usr/bin/atomic-agent-desktop || fail "/usr/bin/atomic-agent-desktop is still there after removing the package"
-test ! -e "$app/atomic-agent-desktop" || fail "$app/atomic-agent-desktop is still there after removing the package"
+test ! -e /usr/bin/eitny-agent-desktop || fail "/usr/bin/eitny-agent-desktop is still there after removing the package"
+test ! -e "$app/eitny-agent-desktop" || fail "$app/eitny-agent-desktop is still there after removing the package"
 echo "smoke: $pkg $version from $manager: ok"

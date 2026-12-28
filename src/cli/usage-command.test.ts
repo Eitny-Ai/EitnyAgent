@@ -66,7 +66,7 @@ describe("usageCommand", () => {
     for (const args of [["--days", "0"], ["--days"], ["--days", "x"], ["--year"]]) {
       const { code, err } = await run(args);
       expect(code).toBe(2);
-      expect(err).toContain("Usage: atomic-agent usage");
+      expect(err).toContain("Usage: eitny-agent usage");
     }
   });
 

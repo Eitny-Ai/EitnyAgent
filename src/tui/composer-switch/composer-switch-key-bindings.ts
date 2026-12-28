@@ -136,7 +136,7 @@ function moveSwitch(
   // on the managed-local route that is backend ⇄ model, no provider.
   const kinds = composerSwitchKindsFor(
     selectComposerBackend(state),
-    state.localModelsPanel.backend.atomicCoreChoice === true,
+    state.localModelsPanel.backend.eitnyCoreChoice === true,
   );
   const next = neighbourSwitchKind(kind, delta, kinds);
   if (next === kind) return;

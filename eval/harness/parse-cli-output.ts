@@ -1,5 +1,5 @@
 /**
- * `atomic-agent run` writes the assistant's reply to stdout and a
+ * `eitny-agent run` writes the assistant's reply to stdout and a
  * structured JSON blob to stderr after the chat loop exits, e.g.:
  *
  *   {"sessionId":"s-...","status":"completed","turnCount":1,...}

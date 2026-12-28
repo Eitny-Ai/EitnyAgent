@@ -8,14 +8,14 @@
  *
  * `captureEnvironmentSnapshot()` collects what is knowable at runtime:
  *
- *  - `atomic-agent` version (from `package.json`).
+ *  - `eitny-agent` version (from `package.json`).
  *  - Node + platform metadata.
  *  - Chat llama-server `n_ctx` + model id (from `/props`).
  *  - Embedding daemon model + URL when reachable.
  *  - Git provenance (HEAD SHA + branch + dirty bit + number of dirty
  *    files). Defensive: missing `git` or non-repo checkouts fold into
  *    null fields.
- *  - Judge model name (from `ATOMIC_AGENT_JUDGE_MODEL`, defaults to
+ *  - Judge model name (from `EITNY_AGENT_JUDGE_MODEL`, defaults to
  *    `openai/gpt-5.4-mini`).
  *  - Fixed sampling knobs that the harness sends on every completion
  *    (`temperature`, `top_p`, `top_k`, `seed`). Bumping these here
@@ -216,10 +216,10 @@ export async function captureEnvironmentSnapshot(
   }
 
   const judgeModel =
-    process.env.ATOMIC_AGENT_JUDGE_MODEL ?? "openai/gpt-5.4-mini";
+    process.env.EITNY_AGENT_JUDGE_MODEL ?? "openai/gpt-5.4-mini";
   const judgeUrl =
-    process.env.ATOMIC_AGENT_JUDGE_URL ?? "https://openrouter.ai/api/v1";
-  const judgeDisabled = process.env.ATOMIC_AGENT_JUDGE_DISABLED === "1";
+    process.env.EITNY_AGENT_JUDGE_URL ?? "https://openrouter.ai/api/v1";
+  const judgeDisabled = process.env.EITNY_AGENT_JUDGE_DISABLED === "1";
 
   return {
     capturedAt: new Date().toISOString(),

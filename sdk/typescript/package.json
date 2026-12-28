@@ -1,7 +1,7 @@
 {
-  "name": "@atomicagent/sdk",
+  "name": "@eitnyagent/sdk",
   "version": "0.1.0",
-  "description": "TypeScript client for the Atomic Agent NDJSON sidecar: start threads, run turns, stream typed events.",
+  "description": "TypeScript client for the Eitny Agent NDJSON sidecar: start threads, run turns, stream typed events.",
   "license": "MIT",
   "private": true,
   "type": "module",

@@ -7,7 +7,7 @@ export interface MediaProgressUpdate { fraction: number; elapsedMs: number; labe
 export const CORE_DOWNLOAD_PROGRESS_EVERY_MS = 5_000;
 
 /**
- * The first picture or clip on a computer without Atomic Core downloads
+ * The first picture or clip on a computer without Eitny Core downloads
  * the Core binary (about 65-117 MB) before anything else happens; without
  * a line the tool looks stuck (ATO-425). These hooks for `withImageCore`
  * say so once when it starts, then how far it got, throttled, and once
@@ -27,7 +27,7 @@ export function coreDownloadProgress(
   return {
     onCoreInstall: () => {
       last = now();
-      emit({ fraction: 0, elapsedMs: 0, label: "downloading the Atomic Chat engine once (about 100 MB) before the first generation" });
+      emit({ fraction: 0, elapsedMs: 0, label: "downloading the EitnyChat engine once (about 100 MB) before the first generation" });
     },
     onCoreProgress: (percent, transferred, total) => {
       if (finished) return;
@@ -41,7 +41,7 @@ export function coreDownloadProgress(
       emit({
         fraction: pct / 100,
         elapsedMs: at - started,
-        label: done ? "Atomic Chat engine downloaded, starting it" : `downloading the Atomic Chat engine · ${pct}%${size}`,
+        label: done ? "EitnyChat engine downloaded, starting it" : `downloading the EitnyChat engine · ${pct}%${size}`,
       });
     },
   };

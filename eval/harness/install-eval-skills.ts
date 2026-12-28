@@ -8,7 +8,7 @@ const FIXTURES_DIR = resolve(HERE, "..", "fixtures", "skills");
 /**
  * Copy every skill from `eval/fixtures/skills/` into the per-case
  * `<stateDir>/skills/`. The runtime discovers them on bootstrap; no
- * `atomic-agent skill install` round-trip needed.
+ * `eitny-agent skill install` round-trip needed.
  *
  * No-op when `fixtures/skills/` is empty so OS-only cases incur zero
  * setup cost.

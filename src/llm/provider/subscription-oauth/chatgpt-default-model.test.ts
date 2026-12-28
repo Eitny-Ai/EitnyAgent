@@ -48,7 +48,7 @@ describe("codexDefaultModel", () => {
     await expect(codexDefaultModel({ tokens, fetch })).resolves.toEqual({ model: "m1", source: "backend" });
     expect(calls[0]?.url).toMatch(/^https:\/\/chatgpt\.com\/backend-api\/codex\/models\?client_version=/);
     expect(calls[0]?.headers["chatgpt-account-id"]).toBe("acct-1");
-    expect(calls[0]?.headers.originator).toBe("atomic_agent");
+    expect(calls[0]?.headers.originator).toBe("eitny_agent");
   });
 
   it("uses Codex's bundled default when the backend fails or answers oddly", async () => {

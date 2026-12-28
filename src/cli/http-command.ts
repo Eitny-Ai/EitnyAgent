@@ -13,7 +13,7 @@ import {
  * roles). The serve key stays admin; a named token gets its role's scopes.
  */
 export const HTTP_HELP = [
-  "Usage: atomic-agent http tokens <list|add|remove> [options]",
+  "Usage: eitny-agent http tokens <list|add|remove> [options]",
   "",
   "Named API tokens for `atag serve`, each with a role:",
   ...HTTP_ROLES.map((role) => `  ${role.padEnd(7)} ${ROLE_SCOPES[role].join(" + ")}`),
@@ -22,7 +22,7 @@ export const HTTP_HELP = [
   "  http tokens add <name> --role <role>    Make a token and print it once; only its hash is stored",
   "  http tokens remove <name>               Revoke a token; serve stops accepting it at once",
   "",
-  "The serve API key (--api-key / ATOMIC_AGENT_API_KEY) is always admin. Named tokens",
+  "The serve API key (--api-key / EITNY_AGENT_API_KEY) is always admin. Named tokens",
   "apply only while serve has an API key; without one serve listens on this machine",
   "only and asks for no token. A token without the scope a route needs gets 403.",
   "Tokens live in <stateDir>/http-tokens.json (owner-only).",

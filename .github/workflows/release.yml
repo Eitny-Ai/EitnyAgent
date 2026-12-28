@@ -15,9 +15,6 @@
 name: Release (SEA)
 
 on:
-  push:
-    tags:
-      - "v*"
   workflow_dispatch:
     inputs:
       publish:
@@ -62,7 +59,7 @@ jobs:
           # SEA takes the runner's own Node and better-sqlite3 builds for the runner's arch, so an
           # arm64 runner would produce an arm64 binary. macos-15-intel is the last Intel image
           # GitHub offers. Signed and notarized by the same macOS steps (runner.os == 'macOS').
-          # Local models: Atomic Chat Core publishes an x86_64-apple-darwin build; the older managed
+          # Local models: EitnyChat Core publishes an x86_64-apple-darwin build; the older managed
           # llama.cpp backend has none (src/local-llm/backend/platform-assets.ts says so at runtime).
           # Node 26 on this row only (ATO-1763): a SEA made from Node 25's x64 macOS build does not
           # start, before any of our code runs (dyld: "unsupported thread-local, larger than 4GB"
@@ -119,11 +116,11 @@ jobs:
       # binary of v0.8.0 shipped without ever starting; this stops a repeat at the build.
       - name: Check the binary starts
         run: |
-          bin="bundle/${{ matrix.slug }}/atomic-agent"
+          bin="bundle/${{ matrix.slug }}/eitny-agent"
           [[ "${{ runner.os }}" == "Windows" ]] && bin="$bin.exe"
           "$bin" --version
           probe="$RUNNER_TEMP/agent-probe"; mkdir -p "$probe"
-          ATOMIC_AGENT_STATE_DIR="$probe" "$bin" task list
+          EITNY_AGENT_STATE_DIR="$probe" "$bin" task list
           rm -rf "$probe"
 
       - name: Raise file descriptor limit (macOS)
@@ -154,7 +151,7 @@ jobs:
         run: |
           chmod +x scripts/sign-mac-binary.sh
           ulimit -n 524288 2>/dev/null || true
-          "./scripts/sign-mac-binary.sh" "bundle/${{ matrix.slug }}/atomic-agent"
+          "./scripts/sign-mac-binary.sh" "bundle/${{ matrix.slug }}/eitny-agent"
 
       - name: Notarize (macOS)
         if: runner.os == 'macOS'
@@ -173,7 +170,7 @@ jobs:
             echo "NOTARYTOOL_KEY not set; skipping notarization"
             exit 0
           fi
-          "./scripts/notarize-mac-binary.sh" "bundle/${{ matrix.slug }}/atomic-agent"
+          "./scripts/notarize-mac-binary.sh" "bundle/${{ matrix.slug }}/eitny-agent"
 
       # --- Windows code signing (DigiCert KeyLocker) -----------------------------
       # We sign the SOURCE files BEFORE `Package bundle` copies them into the zip.
@@ -251,7 +248,7 @@ jobs:
           $targets = @()
 
           # SEA binary — signed in place; package-bundle.ts archives this dir as-is.
-          $sea = "bundle\win32-x64\atomic-agent.exe"
+          $sea = "bundle\win32-x64\eitny-agent.exe"
           if (-not (Test-Path $sea)) {
             Write-Error "SEA binary not found at $sea"
             exit 1
@@ -279,7 +276,7 @@ jobs:
 
           # signtool is a native command, so a failure sets $LASTEXITCODE but does
           # not trip $ErrorActionPreference. Check it, or an unsigned binary ships
-          # (v0.6.6's atomic-agent.exe did).
+          # (v0.6.6's eitny-agent.exe did).
           Write-Host "Signing $($targets.Count) binaries"
           foreach ($t in $targets) {
             Write-Host "Signing: $t"
@@ -297,12 +294,12 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: release-${{ matrix.slug }}
-          path: bundle/atomic-agent-${{ matrix.slug }}*
+          path: bundle/eitny-agent-${{ matrix.slug }}*
           if-no-files-found: error
           retention-days: 14
 
   # The deb and rpm of this run's Linux bundles: the very archives `build` uploaded, extracted under
-  # /usr/lib/atomic-agent, nothing rebuilt (scripts/linux-packages.ts, packaging/nfpm.yaml). Each
+  # /usr/lib/eitny-agent, nothing rebuilt (scripts/linux-packages.ts, packaging/nfpm.yaml). Each
   # package depends on the glibc its binary and native addon require, read from the ELF files. The
   # rpm is signed with the packages key; a run by hand may set allow_unsigned, a tag never does.
   packages:
@@ -396,14 +393,14 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: release-packages
-          path: dist/pkg/atomic-agent_*
+          path: dist/pkg/eitny-agent_*
           if-no-files-found: error
           retention-days: 14
 
   # One SHA256SUMS.txt for every file of the release, signed with the packages key into
   # SHA256SUMS.txt.asc (the key in packaging/atomic-chat.asc that already signs the apt/dnf
   # repository and the rpms), and a GitHub build-provenance attestation for each file, so
-  # `gh attestation verify <file> -R AtomicBot-ai/atomic-agent` proves it came from this workflow
+  # `gh attestation verify <file> -R EitnyAi/EitnyAgent` proves it came from this workflow
   # at the tagged commit (ATO-1035). Attestations are made only for runs that publish a draft; a
   # run by hand with allow_unsigned writes the sums without a signature.
   checksums:
@@ -528,7 +525,7 @@ jobs:
           find . -maxdepth 1 -type f ! -name '*.sha256' -printf '%f\n' | LC_ALL=C sort | xargs sha256sum > SHA256SUMS
           cat SHA256SUMS
 
-      # Detached raw Ed25519 signature over SHA256SUMS, checked by `atomic-agent update`
+      # Detached raw Ed25519 signature over SHA256SUMS, checked by `eitny-agent update`
       # (src/update/release-signature.ts) and install.sh. Skipped until the RELEASE_SIGNING_KEY
       # secret exists, so the release still goes out without it. Key setup and rotation:
       # scripts/docs/bundling.md, "Release signature".
@@ -550,12 +547,12 @@ jobs:
           rm -f "$key"
 
       # Signed SLSA build provenance for every asset, stored on the repository's attestations and
-      # checked with `gh attestation verify <file> --repo AtomicBot-ai/atomic-agent`. Needs no secret.
+      # checked with `gh attestation verify <file> --repo EitnyAi/EitnyAgent`. Needs no secret.
       - name: Attest build provenance
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: |
-            release-assets/atomic-agent*
+            release-assets/eitny-agent*
             release-assets/SHA256SUMS
 
       - name: Create draft release and upload assets
@@ -579,7 +576,7 @@ jobs:
             # packaging/update-policy.json; gh puts these notes above the generated ones (ATO-1007).
             jq -e '(.minimum == null or (.minimum | type == "string")) and (.broken | type == "array")' \
               packaging/update-policy.json >/dev/null
-            printf '<!-- atomic-agent-update-policy: %s -->\n' "$(jq -c . packaging/update-policy.json)" \
+            printf '<!-- eitny-agent-update-policy: %s -->\n' "$(jq -c . packaging/update-policy.json)" \
               > "$RUNNER_TEMP/update-policy-notes.md"
             gh release create "$TAG" --draft --title "$TAG" --generate-notes \
               --notes-file "$RUNNER_TEMP/update-policy-notes.md"
@@ -647,7 +644,7 @@ jobs:
         run: |
           set -euo pipefail
           echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir dl -p 'atomic-agent_*' -p 'atomic-agent-linux-*'
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir dl -p 'eitny-agent_*' -p 'eitny-agent-linux-*'
           ls -la dl
 
       - name: Serve a repository of the draft's packages on loopback
@@ -656,7 +653,7 @@ jobs:
           set -euo pipefail
           sudo apt-get update -qq
           sudo apt-get install -y -qq dpkg-dev apt-utils createrepo-c >/dev/null
-          gpg --batch --passphrase '' --quick-gen-key 'atomic-agent smoke <smoke@invalid>' rsa3072 sign 1d
+          gpg --batch --passphrase '' --quick-gen-key 'eitny-agent smoke <smoke@invalid>' rsa3072 sign 1d
           fpr() { gpg --show-keys --with-colons "$1" | awk -F: '/^fpr:/ {print $10; exit}'; }
           smoke="$(gpg --list-keys --with-colons smoke@invalid | awk -F: '/^fpr:/ {print $10; exit}')"
           keys="$smoke"

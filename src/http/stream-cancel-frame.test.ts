@@ -27,7 +27,7 @@ describe("loop_failed for a cancelled turn over SSE", () => {
       completionId: "cmpl-1",
       created: 0,
       session: { id: "sess-1" },
-      request: { model: "atomic-agent", extensionsEnabled },
+      request: { model: "eitny-agent", extensionsEnabled },
     }) as never;
 
   const stoppedAfterAFallover = (): Error => {

@@ -7,7 +7,7 @@ import { isLoopbackUrlOnPort } from "../local-llm/server/managed-api-key.js";
 import { llamaDefaultPortNote } from "./llama-default-port-note.js";
 
 /**
- * The loopback ports the agent's own engine (Atomic Core) listens on:
+ * The loopback ports the agent's own engine (Eitny Core) listens on:
  * `localModels.managed.port` and `localModels.embeddings.port`. Callers
  * pass these so the `llama-auth` line can tell our engine from a server
  * the operator started themselves.
@@ -37,12 +37,12 @@ export function looksLikeOllamaUrl(url: string): boolean {
 }
 
 /**
- * True when `url` points at Atomic Chat's Local API Server port. The
+ * True when `url` points at EitnyChat's Local API Server port. The
  * server 404s `/health` and answers `/v1/models` OpenAI-shape, so it
  * gets the same `openai-compat` verdict Ollama does. Jan, which Atomic
  * Chat forks, uses the same port and the same server contract.
  */
-export function looksLikeAtomicChatUrl(url: string): boolean {
+export function looksLikeEitnyChatUrl(url: string): boolean {
   try {
     return new URL(url).port === "1337";
   } catch {
@@ -86,11 +86,11 @@ export function describeLlamaHealthFailure(
       }
       // Same reasoning as Ollama: the preset row saves its own
       // 127.0.0.1:1337, so name it only for a server on this machine.
-      if (looksLikeAtomicChatUrl(url) && isLocalProviderUrl(url)) {
+      if (looksLikeEitnyChatUrl(url) && isLocalProviderUrl(url)) {
         return (
-          `${url} answers like Atomic Chat's Local API Server, not ` +
-          `llama.cpp. Add it as Atomic Chat instead: LLM tab › Cloud › n › ` +
-          `Atomic Chat (local), base URL ${url}.`
+          `${url} answers like EitnyChat's Local API Server, not ` +
+          `llama.cpp. Add it as EitnyChat instead: LLM tab › Cloud › n › ` +
+          `EitnyChat (local), base URL ${url}.`
         );
       }
       return (
@@ -106,11 +106,11 @@ export function describeLlamaHealthFailure(
     case "llama-auth":
       // /health is exempt from --api-key, so this is the first moment
       // the key problem is even visible. Name the env var: there is no
-      // UI field for it. A daemon started by atomic-agent (managed mode,
+      // UI field for it. A daemon started by eitny-agent (managed mode,
       // `models start`) keeps its key in the models dir (#582), which is
       // where an operator pointing another client at it finds the value.
       // A loopback URL on localModels.managed.port / embeddings.port is
-      // the engine the agent runs itself (Atomic Core). Core makes and
+      // the engine the agent runs itself (Eitny Core). Core makes and
       // rotates that key, so the env var and the key file below are the
       // wrong advice. These callers save an External URL, where
       // `models start` refuses ("external mode"), so point at Local
@@ -119,7 +119,7 @@ export function describeLlamaHealthFailure(
       if (isLoopbackUrlOnPort(url, managedPorts)) {
         return (
           `${url} turned down the API key (http 401). This port belongs to ` +
-          `the engine Atomic Agent runs itself (Atomic Core), which makes ` +
+          `the engine Eitny Agent runs itself (Eitny Core), which makes ` +
           `and changes its own key, so setting a key by hand does not help. ` +
           `Choose Local models instead of an External URL for it. If the ` +
           `desktop app runs this engine, restart the app.`
@@ -127,8 +127,8 @@ export function describeLlamaHealthFailure(
       }
       return (
         `${url}: ${health.error ?? "http 401, API key required"}. ` +
-        `Set ATOMIC_AGENT_LLAMA_API_KEY in the state dir's .env and retry. ` +
-        `For a server started by atomic-agent, the key is in ` +
+        `Set EITNY_AGENT_LLAMA_API_KEY in the state dir's .env and retry. ` +
+        `For a server started by eitny-agent, the key is in ` +
         `<models dir>/llama-server.key.`
       );
     default: {

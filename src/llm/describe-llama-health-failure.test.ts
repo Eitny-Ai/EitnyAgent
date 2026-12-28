@@ -55,12 +55,12 @@ describe("describeLlamaHealthFailure", () => {
     expect(line).not.toContain("Ollama (local)");
   });
 
-  it("names the Atomic Chat preset for a local server on :1337", () => {
+  it("names the EitnyChat preset for a local server on :1337", () => {
     const line = describeLlamaHealthFailure(
       result({ kind: "openai-compat", status: 404, error: "http 404" }),
       "http://127.0.0.1:1337",
     );
-    expect(line).toContain("Atomic Chat (local), base URL http://127.0.0.1:1337");
+    expect(line).toContain("EitnyChat (local), base URL http://127.0.0.1:1337");
   });
 
   it("keeps a remote :1337 server on the manual compat row", () => {
@@ -71,7 +71,7 @@ describe("describeLlamaHealthFailure", () => {
       "http://192.168.1.50:1337",
     );
     expect(line).toContain("OpenAI-compatible API, base URL http://192.168.1.50:1337");
-    expect(line).not.toContain("Atomic Chat (local)");
+    expect(line).not.toContain("EitnyChat (local)");
   });
 
   it("says wait, not reconfigure, while the model is loading", () => {
@@ -91,7 +91,7 @@ describe("describeLlamaHealthFailure", () => {
       }),
       "http://127.0.0.1:8080",
     );
-    expect(line).toContain("ATOMIC_AGENT_LLAMA_API_KEY");
+    expect(line).toContain("EITNY_AGENT_LLAMA_API_KEY");
     expect(line).toContain("llama-server.key");
     expect(line).toContain("http 401");
   });
@@ -107,7 +107,7 @@ describe("describeLlamaHealthFailure", () => {
     expect(line).toContain("Local models");
     expect(line).toContain("restart the app");
     expect(line).not.toContain("llama-server.key");
-    expect(line).not.toContain("ATOMIC_AGENT_LLAMA_API_KEY");
+    expect(line).not.toContain("EITNY_AGENT_LLAMA_API_KEY");
     expect(line).not.toContain("--api-key");
     expect(line).not.toContain("—");
   });
@@ -116,7 +116,7 @@ describe("describeLlamaHealthFailure", () => {
     const auth = result({ kind: "llama-auth", status: 401, error: "http 401" });
     for (const url of ["http://127.0.0.1:8080", "http://192.168.1.5:19091"]) {
       const line = describeLlamaHealthFailure(auth, url, [19091]);
-      expect(line).toContain("ATOMIC_AGENT_LLAMA_API_KEY");
+      expect(line).toContain("EITNY_AGENT_LLAMA_API_KEY");
       expect(line).toContain("llama-server.key");
     }
   });

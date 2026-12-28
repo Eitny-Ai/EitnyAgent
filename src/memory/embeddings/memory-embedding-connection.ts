@@ -1,4 +1,4 @@
-import type { AtomicAgentConfig } from "../../config/config-schema.js";
+import type { EitnyAgentConfig } from "../../config/config-schema.js";
 import { checkLlamaServer } from "../../llm/llama-server-health.js";
 import { getEmbeddingModelDef, isKnownEmbeddingModelId } from "../../local-llm/catalog/models-catalog.js";
 import { coreEmbeddingStatus, createCoreEmbeddingClient } from "../../local-llm/core/core-embedding.js";
@@ -33,7 +33,7 @@ export type MemoryEmbeddingConnection =
  * daemon cannot wedge a boot. Never throws.
  */
 export async function connectMemoryEmbeddings(
-  config: Pick<AtomicAgentConfig, "paths" | "memory" | "localModels">,
+  config: Pick<EitnyAgentConfig, "paths" | "memory" | "localModels">,
 ): Promise<MemoryEmbeddingConnection> {
   const modelId = config.localModels.embeddings.modelId;
   if (
@@ -46,13 +46,13 @@ export async function connectMemoryEmbeddings(
   }
   const def = getEmbeddingModelDef(modelId);
   const url = config.localModels.embeddings.url;
-  // A model that runs in Atomic Core's embedding module has no URL of
+  // A model that runs in Eitny Core's embedding module has no URL of
   // its own: ask Core (never starting it) instead of probing `/health`.
   const viaCore = def.requiresCoreEmbeddingModule === true;
   const probe: { reachable: boolean; why?: string } = viaCore
     ? await probeCoreEmbedding(config.paths.localModelsDataDir, def).catch((err: unknown) => ({
         reachable: false,
-        why: `Atomic Core status failed: ${err instanceof Error ? err.message : String(err)}`,
+        why: `Eitny Core status failed: ${err instanceof Error ? err.message : String(err)}`,
       }))
     : await checkLlamaServer({ url, retries: 0, backoffMs: 0, timeoutMs: 2000 }).catch(() => ({ reachable: false }));
   if (!probe.reachable) {
@@ -84,7 +84,7 @@ export async function connectMemoryEmbeddings(
 }
 
 /**
- * Whether Atomic Core's embedding module can serve `def` now: Core runs,
+ * Whether Eitny Core's embedding module can serve `def` now: Core runs,
  * the module is on for this model and has not failed. An idle module is
  * fine (the first request starts it). A running module whose vectors do
  * not have the catalog's length is never attached: one memory store must
@@ -96,12 +96,12 @@ export async function probeCoreEmbedding(
   status: (dataDir: string) => ReturnType<typeof coreEmbeddingStatus> = coreEmbeddingStatus,
 ): Promise<{ reachable: boolean; why?: string }> {
   const st = await status(dataDir);
-  if (!st) return { reachable: false, why: `${def.name} is not running in Atomic Core` };
+  if (!st) return { reachable: false, why: `${def.name} is not running in Eitny Core` };
   if (!st.enabled || st.model_id !== def.id) {
-    return { reachable: false, why: `Atomic Core's embedding module is not serving ${def.name}` };
+    return { reachable: false, why: `Eitny Core's embedding module is not serving ${def.name}` };
   }
   if (st.state === "failed" || st.state === "unsupported" || st.state === "disabled") {
-    return { reachable: false, why: `Atomic Core's embedding module is ${st.state}${st.error ? ` (${st.error.message})` : ""}` };
+    return { reachable: false, why: `Eitny Core's embedding module is ${st.state}${st.error ? ` (${st.error.message})` : ""}` };
   }
   if (st.state === "ready" && st.dims !== def.dim) {
     return { reachable: false, why: `${def.name} answers ${st.dims}-dim vectors, expected ${def.dim}` };

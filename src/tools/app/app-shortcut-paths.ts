@@ -6,8 +6,8 @@
  * no launcher is left pointing at nothing. Like Chrome's "Install app":
  * one launcher per app in the OS app menu.
  *
- *   macOS   ~/Applications/Atomic Apps/<name>.app
- *   Windows %APPDATA%\Microsoft\Windows\Start Menu\Programs\Atomic Apps\<name>.lnk
+ *   macOS   ~/Applications/Eitny Apps/<name>.app
+ *   Windows %APPDATA%\Microsoft\Windows\Start Menu\Programs\Eitny Apps\<name>.lnk
  *   Linux   $XDG_DATA_HOME/applications/atomic-app-<id>.desktop (~/.local/share)
  *
  * A recorded path is removed only when it sits directly in that folder
@@ -19,7 +19,7 @@ import { readFileSync, rmSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, resolve, win32 } from "node:path";
 
 export const APP_INSTALL_RECORD = "install.json";
-export const APP_SHORTCUT_FOLDER_NAME = "Atomic Apps";
+export const APP_SHORTCUT_FOLDER_NAME = "Eitny Apps";
 
 export interface ShortcutPlace {
   platform: NodeJS.Platform;

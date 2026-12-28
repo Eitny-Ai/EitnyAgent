@@ -68,7 +68,7 @@ describe("LocalModelsOrchestrator CPU-backend fallback", () => {
 
   beforeEach(() => {
     stateDir = mkdtempSync(join(tmpdir(), "local-models-cpufb-"));
-    process.env.ATOMIC_AGENT_STATE_DIR = stateDir;
+    process.env.EITNY_AGENT_STATE_DIR = stateDir;
     // The fallback is Windows-only; the real eligibility gate must see
     // win32 or these tests would silently assert nothing.
     vi.spyOn(process, "platform", "get").mockReturnValue("win32");
@@ -92,7 +92,7 @@ describe("LocalModelsOrchestrator CPU-backend fallback", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     setConfiguredBackendVariant("auto");
-    delete process.env.ATOMIC_AGENT_STATE_DIR;
+    delete process.env.EITNY_AGENT_STATE_DIR;
     resetConfigCache();
     rmSync(stateDir, { recursive: true, force: true });
   });
@@ -284,7 +284,7 @@ describe("LocalModelsOrchestrator CPU-backend fallback", () => {
     writeFileSync(resolveModelFilePath(dataDir, def.id, def.filename), "stub");
     persistUserLocalModelsConfig({
       mode: "managed",
-      // These tests cover the llama.cpp engine; Atomic Core is the default since config v77.
+      // These tests cover the llama.cpp engine; Eitny Core is the default since config v77.
       managed: { engine: "llama-server", modelId: "qwen-3.5-4b" },
     });
     resetConfigCache();

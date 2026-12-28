@@ -17,17 +17,17 @@ async function main() {
   loadEnv();
   const { chatUrl, embedUrl, startedByUs } = await bringUpDaemons(log);
   if (!chatUrl) {
-    log("no chat llama URL — set ATOMIC_AGENT_EVAL_LLAMA_URL or start managed models");
+    log("no chat llama URL — set EITNY_AGENT_EVAL_LLAMA_URL or start managed models");
     return 2;
   }
 
   const extraEnv = {
-    ATOMIC_AGENT_EVAL_LLAMA_URL: chatUrl,
-    ATOMIC_AGENT_GAIA_SOURCE: "fixtures",
-    ATOMIC_AGENT_GAIA_MAX_STEPS: process.env.ATOMIC_AGENT_GAIA_MAX_STEPS ?? "20",
-    ATOMIC_AGENT_GAIA_TIMEOUT_MS: process.env.ATOMIC_AGENT_GAIA_TIMEOUT_MS ?? "300000",
+    EITNY_AGENT_EVAL_LLAMA_URL: chatUrl,
+    EITNY_AGENT_GAIA_SOURCE: "fixtures",
+    EITNY_AGENT_GAIA_MAX_STEPS: process.env.EITNY_AGENT_GAIA_MAX_STEPS ?? "20",
+    EITNY_AGENT_GAIA_TIMEOUT_MS: process.env.EITNY_AGENT_GAIA_TIMEOUT_MS ?? "300000",
   };
-  if (embedUrl) extraEnv.ATOMIC_AGENT_EVAL_EMBED_URL = embedUrl;
+  if (embedUrl) extraEnv.EITNY_AGENT_EVAL_EMBED_URL = embedUrl;
 
   let code = 1;
   try {

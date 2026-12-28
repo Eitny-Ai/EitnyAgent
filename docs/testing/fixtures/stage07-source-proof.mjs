@@ -100,7 +100,7 @@ try {
     const destination = path.join(work, `${label}.json`);
     const state = path.join(work, `${label}-state`);
     const run = spawnSync(process.execPath, ["--import", tsx, fileURLToPath(import.meta.url), "--capture", root, "--output", destination], {
-      cwd: currentRoot, encoding: "utf8", env: { ...process.env, ATOMIC_AGENT_STATE_DIR: state },
+      cwd: currentRoot, encoding: "utf8", env: { ...process.env, EITNY_AGENT_STATE_DIR: state },
     });
     assert.equal(run.status, 0, `${label} runtime capture failed: ${run.stderr}`);
     runtime[label] = JSON.parse(read(destination));

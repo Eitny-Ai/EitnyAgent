@@ -1,4 +1,4 @@
-import type { AtomicAgentConfig } from "../config/index.js";
+import type { EitnyAgentConfig } from "../config/index.js";
 import type { LocalEngineState, LocalEngineVerdict } from "../agent/agent-contract.js";
 import {
   explainManagedEngineLiveness,
@@ -12,8 +12,8 @@ import {
 
 /** The built-in managed local link (`LlamaServerProvider`'s default id). */
 const MANAGED_LOCAL_LINK = "local-llama";
-/** The Atomic Chat app's Local API Server preset (`provider-presets.ts`). */
-const ATOMIC_CHAT_LINK = "atomic-chat";
+/** The EitnyChat app's Local API Server preset (`provider-presets.ts`). */
+const EITNY_CHAT_LINK = "eitny-chat";
 
 /**
  * The managed engine's process state for the link a turn just failed on,
@@ -31,8 +31,8 @@ const ATOMIC_CHAT_LINK = "atomic-chat";
  * own, a cloud link is not a process on this machine, and a custom-id
  * `llama-server` entry is almost always a server the operator runs.
  *
- * The `atomic-chat` preset link, while it is the active text provider,
- * reads `atomic_chat_app` (ATO-1278): its server is the Atomic Chat
+ * The `eitny-chat` preset link, while it is the active text provider,
+ * reads `eitny_chat_app` (ATO-1278): its server is the EitnyChat
  * desktop app, which nothing here starts or restarts, so the outage wait
  * ends a refused connection there after a short start grace instead of
  * waiting out the budget. As a fallback tail behind another provider it
@@ -45,12 +45,12 @@ const ATOMIC_CHAT_LINK = "atomic-chat";
  */
 export function readLocalEngineState(
   providerId: string | undefined,
-  cfg: Pick<AtomicAgentConfig, "localModels" | "paths">,
+  cfg: Pick<EitnyAgentConfig, "localModels" | "paths">,
   activeTextProvider: string,
   liveness: (dataDir: string) => ManagedEngineLiveness = readManagedEngineLiveness,
 ): LocalEngineState {
-  if (providerId === ATOMIC_CHAT_LINK) {
-    return activeTextProvider === ATOMIC_CHAT_LINK ? "atomic_chat_app" : "unknown";
+  if (providerId === EITNY_CHAT_LINK) {
+    return activeTextProvider === EITNY_CHAT_LINK ? "eitny_chat_app" : "unknown";
   }
   if (providerId !== MANAGED_LOCAL_LINK) return "unknown";
   if (activeTextProvider !== MANAGED_LOCAL_LINK) return "unknown";
@@ -71,11 +71,11 @@ export function readLocalEngineState(
  * (`ManagedEngineLivenessReason`), or why the engine was not looked at.
  *
  *   - `not_local_link`        the link is neither `local-llama` nor
- *                             `atomic-chat` (a cloud or custom link).
+ *                             `eitny-chat` (a cloud or custom link).
  *   - `not_active_provider`   a local link that is a fallback tail behind
  *                             another active provider.
  *   - `not_managed`           `local-llama` in external mode.
- *   - `atomic_chat_app`       the Atomic Chat app's server, active.
+ *   - `eitny_chat_app`       the EitnyChat app's server, active.
  *   - `liveness_probe_failed` the liveness read threw.
  */
 export type LocalEngineStateReason =
@@ -83,7 +83,7 @@ export type LocalEngineStateReason =
   | "not_local_link"
   | "not_active_provider"
   | "not_managed"
-  | "atomic_chat_app"
+  | "eitny_chat_app"
   | "liveness_probe_failed";
 
 /**
@@ -92,14 +92,14 @@ export type LocalEngineStateReason =
  */
 export function explainLocalEngineState(
   providerId: string | undefined,
-  cfg: Pick<AtomicAgentConfig, "localModels" | "paths">,
+  cfg: Pick<EitnyAgentConfig, "localModels" | "paths">,
   activeTextProvider: string,
   explain: (dataDir: string) => ManagedEngineLivenessReport = explainManagedEngineLiveness,
   modelProcess: (dataDir: string) => ManagedModelProcess = readManagedModelProcess,
 ): LocalEngineVerdict & { reason: LocalEngineStateReason } {
-  if (providerId === ATOMIC_CHAT_LINK) {
-    return activeTextProvider === ATOMIC_CHAT_LINK
-      ? { state: "atomic_chat_app", reason: "atomic_chat_app" }
+  if (providerId === EITNY_CHAT_LINK) {
+    return activeTextProvider === EITNY_CHAT_LINK
+      ? { state: "eitny_chat_app", reason: "eitny_chat_app" }
       : { state: "unknown", reason: "not_active_provider" };
   }
   if (providerId !== MANAGED_LOCAL_LINK) return { state: "unknown", reason: "not_local_link" };

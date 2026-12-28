@@ -35,10 +35,10 @@ import type { CliOutdatedEvent } from "./cli-outdated-notice.js";
 import type { ReviewStallSignal } from "./review-stall.js";
 
 /**
- * See `AgentLoopDependencies.localEngineState`. `atomic_chat_app`: the link
- * is served by the Atomic Chat desktop app, a process nothing here starts.
+ * See `AgentLoopDependencies.localEngineState`. `eitny_chat_app`: the link
+ * is served by the EitnyChat desktop app, a process nothing here starts.
  */
-export type LocalEngineState = "alive" | "dead" | "unknown" | "atomic_chat_app";
+export type LocalEngineState = "alive" | "dead" | "unknown" | "eitny_chat_app";
 
 /**
  * A `LocalEngineState` with the fixed word for why it reads so (ATO-1432):
@@ -239,10 +239,10 @@ export interface AgentLoopDependencies {
    * certainly gone (pid dead or none recorded, no start or load under way),
    * so the turn ends with `LocalEngineDownError` after a short restart
    * grace (`LOCAL_ENGINE_RESTART_GRACE_MS`) instead of waiting out the
-   * whole budget. `atomic_chat_app`: that link is the Atomic Chat app's
+   * whole budget. `eitny_chat_app`: that link is the EitnyChat app's
    * server (ATO-1278), so a refused connection (`ECONNREFUSED`) that lasts
-   * through a short start grace (`ATOMIC_CHAT_START_GRACE_MS`) ends the
-   * turn with `AtomicChatNotRunningError`; any other failure there keeps
+   * through a short start grace (`EITNY_CHAT_START_GRACE_MS`) ends the
+   * turn with `EitnyChatNotRunningError`; any other failure there keeps
    * the wait. `alive` and `unknown` keep the wait. `providerId` is the
    * failing link (`readFailingLink`), `undefined` when the error does not
    * say. Absent (embedders, tests) means `unknown` for every link.
@@ -1145,7 +1145,7 @@ export type AgentLoopEvent =
    */
   | ToolDisabledEvent
   /**
-   * The subscription CLI that answered is older than Atomic Agent
+   * The subscription CLI that answered is older than Eitny Agent
    * supports (ATO-2523). Once per session and CLI.
    */
   | CliOutdatedEvent

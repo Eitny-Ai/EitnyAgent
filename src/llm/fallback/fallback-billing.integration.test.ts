@@ -207,7 +207,7 @@ function fieldRig(workingDir: string) {
       completionId: "cmpl-1",
       created: 0,
       session: { id: "s-billing" },
-      request: { model: "atomic-agent", extensionsEnabled: true },
+      request: { model: "eitny-agent", extensionsEnabled: true },
     } as never,
   );
   const events: AgentLoopEvent[] = [];

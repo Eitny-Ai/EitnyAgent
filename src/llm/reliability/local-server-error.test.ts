@@ -4,10 +4,10 @@ import { LlamaServerError, extractLlamaErrorDetail, readLlamaErrorBody } from ".
 import { OpenAiHttpError } from "../provider/openai/openai-http.js";
 import { parseProviderErrorBody } from "../provider/openai/parse-provider-error-body.js";
 import { GrammarError, TransportError } from "./llm-failures.js";
-import { ATOMIC_CHAT_KEY_ADVICE } from "../provider/openai/atomic-chat-key.js";
+import { EITNY_CHAT_KEY_ADVICE } from "../provider/openai/eitny-chat-key.js";
 import { LOCAL_PORT_TAKEN_ADVICE, LOCAL_PORT_TAKEN_CODE, LOCAL_PORT_TAKEN_MESSAGE, LocalPortTakenError } from "./local-port-taken.js";
 import {
-  ATOMIC_CHAT_KEY_REQUIRED_CODE,
+  EITNY_CHAT_KEY_REQUIRED_CODE,
   isUnreportedLocalServerFailure,
   LOCAL_CONTEXT_EXCEEDED_CODE,
   LOCAL_PROVIDER_NOT_FOUND_CODE,
@@ -105,7 +105,7 @@ describe("classifyLocalServerError: 404/405 on the llama.cpp route (ATO-708)", (
       `${LOCAL_SERVER_NOT_FOUND_MESSAGE} ${LOCAL_SERVER_NOT_FOUND_ADVICE}`,
       LOCAL_SERVER_RECHECK_HINT,
     ]);
-    expect(LOCAL_SERVER_RECHECK_HINT).toBe("Recheck the address with: atomic-agent models check");
+    expect(LOCAL_SERVER_RECHECK_HINT).toBe("Recheck the address with: eitny-agent models check");
   });
 });
 
@@ -284,41 +284,41 @@ function keyRefusal(
   );
 }
 
-describe("classifyLocalServerError: Atomic Chat's API key protection (ATO-1274)", () => {
+describe("classifyLocalServerError: EitnyChat's API key protection (ATO-1274)", () => {
   const URL = "http://127.0.0.1:1337/v1/chat/completions";
 
-  it("a 401 or 403 from the atomic-chat provider is atomic_chat_key_required, with its words", () => {
+  it("a 401 or 403 from the eitny-chat provider is eitny_chat_key_required, with its words", () => {
     for (const status of [401, 403] as const) {
-      const verdict = classifyLocalServerError(keyRefusal(status, "atomic-chat", URL));
+      const verdict = classifyLocalServerError(keyRefusal(status, "eitny-chat", URL));
       expect(verdict).toEqual({
-        code: ATOMIC_CHAT_KEY_REQUIRED_CODE,
+        code: EITNY_CHAT_KEY_REQUIRED_CODE,
         status,
         url: URL,
-        message: `Atomic Chat answered ${status}: its API key protection is on and it refused the agent's key.`,
-        advice: ATOMIC_CHAT_KEY_ADVICE,
+        message: `EitnyChat answered ${status}: its API key protection is on and it refused the agent's key.`,
+        advice: EITNY_CHAT_KEY_ADVICE,
       });
     }
   });
 
   it("says the agent has no key when it sent none", () => {
-    const verdict = classifyLocalServerError(keyRefusal(401, "atomic-chat", URL, "missing"));
-    expect(verdict?.code).toBe(ATOMIC_CHAT_KEY_REQUIRED_CODE);
-    expect(verdict?.message).toBe("Atomic Chat answered 401: its API key protection is on and the agent has no key for it.");
+    const verdict = classifyLocalServerError(keyRefusal(401, "eitny-chat", URL, "missing"));
+    expect(verdict?.code).toBe(EITNY_CHAT_KEY_REQUIRED_CODE);
+    expect(verdict?.message).toBe("EitnyChat answered 401: its API key protection is on and the agent has no key for it.");
   });
 
-  it("names the provider's API key and Atomic Chat's own setting", () => {
-    expect(ATOMIC_CHAT_KEY_ADVICE).toContain("Providers panel");
-    expect(ATOMIC_CHAT_KEY_ADVICE).toContain("ATOMIC_CHAT_API_KEY");
-    expect(ATOMIC_CHAT_KEY_ADVICE).toContain("Local API Server");
+  it("names the provider's API key and EitnyChat's own setting", () => {
+    expect(EITNY_CHAT_KEY_ADVICE).toContain("Providers panel");
+    expect(EITNY_CHAT_KEY_ADVICE).toContain("EITNY_CHAT_API_KEY");
+    expect(EITNY_CHAT_KEY_ADVICE).toContain("Local API Server");
   });
 
   it("is found under the agent loop's wrapper", () => {
-    const wrapped = new TransportError("wrapped", 401, URL, { cause: keyRefusal(401, "atomic-chat", URL) });
-    expect(classifyLocalServerError(wrapped)?.code).toBe(ATOMIC_CHAT_KEY_REQUIRED_CODE);
+    const wrapped = new TransportError("wrapped", 401, URL, { cause: keyRefusal(401, "eitny-chat", URL) });
+    expect(classifyLocalServerError(wrapped)?.code).toBe(EITNY_CHAT_KEY_REQUIRED_CODE);
   });
 
   it("a key that could not be sent (non-ASCII) keeps its own words", () => {
-    expect(classifyLocalServerError(keyRefusal(401, "atomic-chat", URL, "non_ascii"))).toBeNull();
+    expect(classifyLocalServerError(keyRefusal(401, "eitny-chat", URL, "non_ascii"))).toBeNull();
   });
 
   it("other providers' 401/403 are unchanged, local or not", () => {
@@ -328,7 +328,7 @@ describe("classifyLocalServerError: Atomic Chat's API key protection (ATO-1274)"
   });
 
   it("is kept out of Sentry; other local-server codes are not", () => {
-    expect(isUnreportedLocalServerFailure(keyRefusal(401, "atomic-chat", URL))).toBe(true);
+    expect(isUnreportedLocalServerFailure(keyRefusal(401, "eitny-chat", URL))).toBe(true);
     expect(isUnreportedLocalServerFailure(keyRefusal(401, "lmstudio", "http://127.0.0.1:1234/v1/chat/completions"))).toBe(false);
     expect(isUnreportedLocalServerFailure(llamaHttp(404, "http://127.0.0.1:9931/completion"))).toBe(false);
     expect(isUnreportedLocalServerFailure(new LocalPortTakenError("local-llama", "http://127.0.0.1:9931/completion"))).toBe(false);
@@ -357,6 +357,6 @@ describe("classifyLocalServerError: the managed port held by another program (AT
 
   it("the advice names the real port setting and no command", () => {
     expect(LOCAL_PORT_TAKEN_ADVICE).toContain("localModels.managed.port");
-    expect(LOCAL_PORT_TAKEN_ADVICE).not.toContain("atomic-agent");
+    expect(LOCAL_PORT_TAKEN_ADVICE).not.toContain("eitny-agent");
   });
 });

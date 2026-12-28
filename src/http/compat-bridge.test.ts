@@ -46,11 +46,11 @@ describe("CaptureResponse", () => {
   it("hands a JSON answer to onJson with lower-cased headers", () => {
     const { calls, sink } = recordingSink();
     const res = new CaptureResponse(sink);
-    res.writeHead(400, { "Content-Type": "application/json", "X-Atomic-Session-Id": "s1" });
+    res.writeHead(400, { "Content-Type": "application/json", "X-Eitny-Session-Id": "s1" });
     res.end('{"error":{"message":"bad"}}');
     expect(res.writableEnded).toBe(true);
     expect(calls).toEqual([
-      ["json", 400, { "content-type": "application/json", "x-atomic-session-id": "s1" }, { error: { message: "bad" } }],
+      ["json", 400, { "content-type": "application/json", "x-eitny-session-id": "s1" }, { error: { message: "bad" } }],
     ]);
   });
 

@@ -1,7 +1,7 @@
-// Live check: notes memory + EmbeddingGemma 2 via Atomic Core, end to end.
+// Live check: notes memory + EmbeddingGemma 2 via Eitny Core, end to end.
 // Inserts 3 notes with no vectors, attaches embeddings the way the runtime does,
 // backfills, recalls by meaning (hybrid + the memory.notes.recall tool), cleans up.
-// Run after `npm run build` with ATOMIC_AGENT_STATE_DIR set to the test profile.
+// Run after `npm run build` with EITNY_AGENT_STATE_DIR set to the test profile.
 import { getConfig } from "../dist/config/index.js";
 import { MemoryStore } from "../dist/memory/memory-store.js";
 import { connectMemoryEmbeddings } from "../dist/memory/embeddings/memory-embedding-connection.js";

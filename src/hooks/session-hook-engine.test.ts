@@ -101,7 +101,7 @@ describe("session hook engine", () => {
     expect(run).not.toHaveBeenCalled();
     await engine.beforeTurn(turn);
     await engine.endSession("s1", "finished");
-    expect(inputs.end).toMatchObject({ hook_event_name: "SessionEnd", session_id: "s1", cwd: "/work", reason: "other", atomic_reason: "finished" });
+    expect(inputs.end).toMatchObject({ hook_event_name: "SessionEnd", session_id: "s1", cwd: "/work", reason: "other", eitny_reason: "finished" });
     expect(inputs["only-clear"]).toBeUndefined();
     await engine.endSession("s1", "deleted");
     expect(run).toHaveBeenCalledTimes(1);
@@ -112,7 +112,7 @@ describe("session hook engine", () => {
     const engine = new SessionHookEngine({ stateDir: "/s", load: loaded({ hooks: { SessionEnd: entry("end") } }), run });
     await engine.beforeTurn(turn);
     await engine.endAll();
-    expect(inputs.end).toMatchObject({ reason: "prompt_input_exit", atomic_reason: "shutdown" });
+    expect(inputs.end).toMatchObject({ reason: "prompt_input_exit", eitny_reason: "shutdown" });
   });
 
   it("SubagentStop gets the parent's session id and the worker's, and its block keeps the worker going", async () => {
@@ -147,7 +147,7 @@ describe("session hook engine", () => {
     emitters[0]!("change", file);
     fire!();
     await new Promise((r) => setImmediate(r));
-    expect(inputs.env).toMatchObject({ hook_event_name: "FileChanged", session_id: "s1", file_path: file, event: "change", atomic_relative_path: ".env" });
+    expect(inputs.env).toMatchObject({ hook_event_name: "FileChanged", session_id: "s1", file_path: file, event: "change", eitny_relative_path: ".env" });
   });
 
   it("FileChanged: no hook configured, no watcher", async () => {

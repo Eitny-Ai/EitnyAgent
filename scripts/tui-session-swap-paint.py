@@ -8,7 +8,7 @@ carrying a non-default background in the left 40 columns went from 33 to
 this script passes on the current Ink.
 
 It runs the built TUI (`dist/cli/index.js tui`) twice in a real PTY, once
-with incremental rendering forced on (ATOMIC_AGENT_INK_INCREMENTAL=1) and
+with incremental rendering forced on (EITNY_AGENT_INK_INCREMENTAL=1) and
 once with the default full-frame repaint as the control, and for each run
 counts the painted rows before and after `ctrl+g n`. It passes when every
 run paints the same rows before and after the swap, and that count is the
@@ -26,7 +26,7 @@ Options: --mode on|off|both (default both), --expect N (default 32, or
 temporary state dir and the raw .ansi capture for inspection).
 
 Needs Node 25 on PATH (or --node). No model, network or credentials: the
-TUI starts with --skip-llama-setup on a throwaway ATOMIC_AGENT_STATE_DIR.
+TUI starts with --skip-llama-setup on a throwaway EITNY_AGENT_STATE_DIR.
 """
 import argparse
 import fcntl
@@ -69,16 +69,16 @@ class Tty:
             "TERM": "xterm-256color",
             "COLORTERM": "truecolor",
             "LANG": "en_US.UTF-8",
-            "ATOMIC_AGENT_STATE_DIR": str(state_dir),
-            "ATOMIC_AGENT_TUI_SKIP_LLAMA_SETUP": "1",
-            "ATOMIC_AGENT_ANALYTICS": "off",
-            "ATOMIC_AGENT_UPDATE_CHECK_ON_STARTUP": "false",
-            "ATOMIC_AGENT_BROWSER_ENABLED": "false",
-            "ATOMIC_AGENT_TASKS_SCHEDULER_ENABLED": "false",
-            "ATOMIC_AGENT_GRAMMARS_DIR": str(REPO / "grammars"),
+            "EITNY_AGENT_STATE_DIR": str(state_dir),
+            "EITNY_AGENT_TUI_SKIP_LLAMA_SETUP": "1",
+            "EITNY_AGENT_ANALYTICS": "off",
+            "EITNY_AGENT_UPDATE_CHECK_ON_STARTUP": "false",
+            "EITNY_AGENT_BROWSER_ENABLED": "false",
+            "EITNY_AGENT_TASKS_SCHEDULER_ENABLED": "false",
+            "EITNY_AGENT_GRAMMARS_DIR": str(REPO / "grammars"),
         })
         if incremental:
-            env["ATOMIC_AGENT_INK_INCREMENTAL"] = "1"
+            env["EITNY_AGENT_INK_INCREMENTAL"] = "1"
         self.raw = bytearray()
         self.screen = pyte.Screen(COLS, ROWS)
         self.stream = pyte.ByteStream(self.screen)

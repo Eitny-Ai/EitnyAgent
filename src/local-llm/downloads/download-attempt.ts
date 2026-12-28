@@ -89,7 +89,7 @@ export function isGitHubUrl(url: string): boolean {
 
 export function baseHeaders(url: string, userAgent?: string): Record<string, string> {
   const headers: Record<string, string> = {
-    "User-Agent": userAgent ?? "atomic-agent/local-llm",
+    "User-Agent": userAgent ?? "eitny-agent/local-llm",
   };
   if (isGitHubUrl(url)) {
     const token = (

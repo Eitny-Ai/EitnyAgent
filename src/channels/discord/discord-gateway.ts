@@ -247,8 +247,8 @@ export class DiscordGateway {
       intents: this.deps.intents,
       properties: {
         os: process.platform,
-        browser: "atomic-agent",
-        device: "atomic-agent",
+        browser: "eitny-agent",
+        device: "eitny-agent",
       },
     });
   }

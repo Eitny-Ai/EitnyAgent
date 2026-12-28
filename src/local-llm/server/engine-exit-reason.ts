@@ -5,7 +5,7 @@ import { currentRunLog } from "./server-fault.js";
 /**
  * Why the managed engine's process is gone, as one fixed word for an error
  * report (ATO-1435). Read from the tail of the chat server's log, which
- * llama-server and the Atomic Core session both write
+ * llama-server and the Eitny Core session both write
  * (`resolveLogFilePath`), by fixed patterns only. The log text never leaves
  * this module: its lines can carry prompt text, paths and model names.
  *

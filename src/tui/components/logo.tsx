@@ -1,11 +1,11 @@
 import { Box, Text } from "ink";
 import type { ReactElement } from "react";
 import { theme } from "../theme/theme.js";
-import { CROSS_MARKS, FACE_GLYPHS } from "./logo-art.js";
+import { BRAND_MARKS, FACE_GLYPHS } from "./logo-art.js";
 import type { LogoVariant, WordmarkPlacement } from "./logo-types.js";
 
 /**
- * Atomic cross + `ATOMIC AGENT` wordmark, rendered side-by-side and
+ * The "e" mark + `EITNY AGENT` wordmark, rendered side-by-side and
  * vertically centred. Extracted from `SplashBanner` so the same artwork
  * can be reused in any centered "home" layout (e.g. the empty-chat
  * landing surface) without copying the row data.
@@ -35,7 +35,7 @@ export interface LogoProps {
    * existing callers keep working; prefer `wordmark={false}`.
    */
   compact?: boolean;
-  /** Draw the `ATOMIC AGENT` wordmark beside the mark. */
+  /** Draw the `EITNY AGENT` wordmark beside the mark. */
   wordmark?: boolean;
   /** Draw the "Local AI-First Agent" tagline under the wordmark. */
   tagline?: boolean;
@@ -53,10 +53,10 @@ export interface LogoProps {
  * re-measures the rows and fails if the two ever drift apart.
  */
 export const LOGO_ART: Readonly<Record<LogoVariant, readonly string[]>> = {
-  full: CROSS_MARKS.ascii.lg,
-  small: CROSS_MARKS.ascii.md,
-  mini: CROSS_MARKS.ascii.sm,
-  tiny: CROSS_MARKS.ascii.xs,
+  full: BRAND_MARKS.ascii.lg,
+  small: BRAND_MARKS.ascii.md,
+  mini: BRAND_MARKS.ascii.sm,
+  tiny: BRAND_MARKS.ascii.xs,
 };
 
 /**
@@ -64,10 +64,10 @@ export const LOGO_ART: Readonly<Record<LogoVariant, readonly string[]>> = {
  * `sidebar.tsx` keeps {@link MARK_COLUMNS} in step with its width, and
  * `SIDEBAR_CHROME_ROWS` counts its five rows.
  */
-export const RAIL_MARK: readonly string[] = CROSS_MARKS.block.sm;
+export const RAIL_MARK: readonly string[] = BRAND_MARKS.block.sm;
 
 /**
- * `ATOMIC AGENT` — the original half-block lockup, restored.
+ * `EITNY AGENT` — the original half-block lockup, restored.
  *
  * It is two rows of `▀`/`▄`, which is what gives it its weight at two
  * rows tall. Those glyphs need the terminal to split a cell at an
@@ -77,8 +77,8 @@ export const RAIL_MARK: readonly string[] = CROSS_MARKS.block.sm;
  * what the layout guarantees and what it cannot.
  */
 export const WORDMARK_ROWS: readonly string[] = [
-  "\u2584\u2580\u2588 \u2580\u2588\u2580 \u2588\u2580\u2588 \u2588\u2580\u2584\u2580\u2588 \u2588 \u2588\u2580\u2580   \u2584\u2580\u2588 \u2588\u2580\u2580 \u2588\u2580\u2580 \u2588\u2584 \u2588 \u2580\u2588\u2580",
-  "\u2588\u2580\u2588  \u2588  \u2588\u2584\u2588 \u2588 \u2580 \u2588 \u2588 \u2588\u2584\u2584   \u2588\u2580\u2588 \u2588\u2584\u2588 \u2588\u2588\u2584 \u2588 \u2580\u2588  \u2588 ",
+  "\u2588\u2580\u2580 \u2588 \u2580\u2588\u2580 \u2588\u2584 \u2588 \u2588\u2584\u2588   \u2584\u2580\u2588 \u2588\u2580\u2580 \u2588\u2580\u2580 \u2588\u2584 \u2588 \u2580\u2588\u2580",
+  "\u2588\u2588\u2584 \u2588  \u2588  \u2588 \u2580\u2588  \u2588    \u2588\u2580\u2588 \u2588\u2584\u2588 \u2588\u2588\u2584 \u2588 \u2580\u2588  \u2588 ",
 ];
 
 export const TAGLINE = "Local AI-First Agent";

@@ -2,11 +2,11 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import type { AtomicDesktopImportTargets } from "../import/atomic-desktop/atomic-desktop-importer.js";
+import type { EitnyDesktopImportTargets } from "../import/eitny-desktop/eitny-desktop-importer.js";
 import {
-  AtomicAgentImporter,
-  type AtomicAgentOptionId,
-} from "../import/atomic-agent/atomic-agent-importer.js";
+  EitnyAgentImporter,
+  type EitnyAgentOptionId,
+} from "../import/eitny-agent/eitny-agent-importer.js";
 import { readSetupBundle } from "./setup-bundle-read.js";
 import type { SetupManifest } from "./setup-bundle-format.js";
 import {
@@ -35,8 +35,8 @@ import {
  *     runs and no local key is sent to a URL the sender chose.
  *  4. Preview everything. Skills, MCP servers, cloud providers and, when
  *     the bundle has it and stores are given, memory go through the
- *     existing Atomic Agent importer (the staging folder looks like
- *     another Atomic Agent data folder), so config sections are merged by
+ *     existing Eitny Agent importer (the staging folder looks like
+ *     another Eitny Agent data folder), so config sections are merged by
  *     name rather than replaced and no key is ever imported. Subagent
  *     profiles and persona definitions are planned here.
  *  5. A dry run stops after the preview. Otherwise a conflict (same name,
@@ -52,7 +52,7 @@ export interface ImportSetupInput {
   force: boolean;
   acknowledgeRisk: boolean;
   /** Opened only when the bundle carries memory (`--include-memory` on export). */
-  openMemoryTargets?: () => { targets: AtomicDesktopImportTargets; close(): void };
+  openMemoryTargets?: () => { targets: EitnyDesktopImportTargets; close(): void };
 }
 
 export type ImportSetupStatus = "dry-run" | "applied" | "refused-dangerous" | "refused-conflict" | "nothing-to-do";
@@ -71,7 +71,7 @@ export interface ImportSetupResult {
 export async function importSetup(input: ImportSetupInput): Promise<ImportSetupResult> {
   const scratch = mkdtempSync(join(tmpdir(), "atag-setup-import-"));
   const staging = join(scratch, "bundle");
-  let memory: { targets: AtomicDesktopImportTargets; close(): void } | null = null;
+  let memory: { targets: EitnyDesktopImportTargets; close(): void } | null = null;
   try {
     const manifest = await readSetupBundle(input.bundle, staging);
     const scan = await scanStagedBundle(staging, manifest);
@@ -81,12 +81,12 @@ export async function importSetup(input: ImportSetupInput): Promise<ImportSetupR
     const droppedKeySources = disarmStagedProviders(staging);
     const mustFill = [...new Set([...manifest.redacted, ...droppedKeySources])];
 
-    const options: AtomicAgentOptionId[] = ["skills", "mcp", "providers"];
+    const options: EitnyAgentOptionId[] = ["skills", "mcp", "providers"];
     if (manifest.contents.memory && input.openMemoryTargets) {
       memory = input.openMemoryTargets();
       options.push("memory");
     }
-    const importer = new AtomicAgentImporter({
+    const importer = new EitnyAgentImporter({
       sourceDir: staging,
       stateDir: input.stateDir,
       userConfigFile: input.userConfigFile,

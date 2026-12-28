@@ -1,4 +1,4 @@
-// promptfoo custom provider: one test = one real `atomic-agent run` in a
+// promptfoo custom provider: one test = one real `eitny-agent run` in a
 // fresh temp project and state dir, exactly like eval/harness/spawn-agent.ts.
 //
 //   providers:
@@ -51,7 +51,7 @@ function runAgent({ workingDir, stateDir, task, maxSteps, timeoutMs, noApproval 
       cwd: REPO_ROOT,
       env: {
         ...process.env,
-        ATOMIC_AGENT_STATE_DIR: stateDir,
+        EITNY_AGENT_STATE_DIR: stateDir,
         DO_NOT_TRACK: "1",
         FORCE_COLOR: "0",
         NO_COLOR: "1",
@@ -77,14 +77,14 @@ function runAgent({ workingDir, stateDir, task, maxSteps, timeoutMs, noApproval 
   });
 }
 
-export default class AtomicAgentProvider {
+export default class EitnyAgentProvider {
   constructor(options = {}) {
     this.config = options.config ?? {};
-    this.label = options.label ?? "atomic-agent";
+    this.label = options.label ?? "eitny-agent";
   }
 
   id() {
-    return "atomic-agent-run";
+    return "eitny-agent-run";
   }
 
   async callApi(prompt, context) {

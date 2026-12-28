@@ -38,10 +38,10 @@ import { runModelsDir } from "./models-dir-command.js";
 
 const HELP =
   [
-    "atomic-agent models — manage the local-LLM runtime (llama.cpp backend + GGUF models)",
+    "eitny-agent models — manage the local-LLM runtime (llama.cpp backend + GGUF models)",
     "",
     '`start` and `update` refuse unless config.localModels.mode = "managed"; `use` switches',
-    "to managed mode (see `atomic-agent config`).",
+    "to managed mode (see `eitny-agent config`).",
     "",
     "Subcommands:",
     "  list                          Show model catalog + disk presence (active marked with *)",
@@ -71,13 +71,13 @@ const HELP =
     "                                `models stop`, start the window at least this large",
     "  stop [--chat-only]            Stop daemon (SIGTERM → SIGKILL after 3s); --chat-only",
     "                                keeps the embedding model running for memory search",
-    "  engine [status|check|atomic-core|llama-server]  Inspect or choose the local engine",
+    "  engine [status|check|eitny-core|llama-server]  Inspect or choose the local engine",
     "  stop-embedding                Stop the embedding model through its engine",
     "  update                        Install the supported engine and inference backend",
     "                                (stops daemon first; does not auto-restart)",
     "  remove <id>                   Delete a downloaded model (refuses if active + daemon running)",
     "  catalog [--refresh] [--json]  Models an external catalog adds (models-catalog.json in",
-    "                                the state dir, or our hosted catalog; ATOMIC_AGENT_MODEL_",
+    "                                the state dir, or our hosted catalog; EITNY_AGENT_MODEL_",
     "                                CATALOG_URL overrides it), each with its fit for this",
     "                                machine; --refresh fetches the URL",
     "  share [--rotate] [--off]      Let other apps and devices use the local model through",
@@ -136,21 +136,21 @@ const HELP =
     "                                if the embedding daemon fails the chat one stays up.",
     "",
     "Examples:",
-    "  atomic-agent models list",
-    "  atomic-agent models search claude vision",
-    "  atomic-agent models pull qwen-3.5-4b",
-    "  atomic-agent models pull --background qwen-3.5-35b",
-    "  atomic-agent models pull --run qwen-3.5-4b",
-    "  atomic-agent models downloads",
-    "  atomic-agent models recommend",
-    "  atomic-agent models upgrade",
-    "  atomic-agent models use qwen-3.5-4b",
-    "  atomic-agent models pull-embedding nomic-embed-text-v1.5",
-    "  atomic-agent models use-embedding nomic-embed-text-v1.5",
-    "  atomic-agent models update",
-    "  atomic-agent models start [--interactive] [--context-size <tokens>]",
-    "  atomic-agent models status",
-    "  atomic-agent models check",
+    "  eitny-agent models list",
+    "  eitny-agent models search claude vision",
+    "  eitny-agent models pull qwen-3.5-4b",
+    "  eitny-agent models pull --background qwen-3.5-35b",
+    "  eitny-agent models pull --run qwen-3.5-4b",
+    "  eitny-agent models downloads",
+    "  eitny-agent models recommend",
+    "  eitny-agent models upgrade",
+    "  eitny-agent models use qwen-3.5-4b",
+    "  eitny-agent models pull-embedding nomic-embed-text-v1.5",
+    "  eitny-agent models use-embedding nomic-embed-text-v1.5",
+    "  eitny-agent models update",
+    "  eitny-agent models start [--interactive] [--context-size <tokens>]",
+    "  eitny-agent models status",
+    "  eitny-agent models check",
   ].join("\n") + "\n";
 
 /**
@@ -179,7 +179,7 @@ export async function modelsCommand(args: string[]): Promise<number> {
   const startedAt = Date.now();
   const cancel = new AbortController();
   const cancelCore = () => cancel.abort();
-  const handlesCancellation = getConfig().localModels.managed.engine === "atomic-core" && ["start", "start-embedding", "update"].includes(sub);
+  const handlesCancellation = getConfig().localModels.managed.engine === "eitny-core" && ["start", "start-embedding", "update"].includes(sub);
   if (handlesCancellation) { process.on("SIGINT", cancelCore); process.on("SIGTERM", cancelCore); }
   try {
     switch (sub) {

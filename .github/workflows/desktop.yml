@@ -17,7 +17,7 @@
 #   signed before they are bundled and electron-builder signs the app exe, the
 #   installer and the uninstaller through desktop/scripts/win-sign.cjs.
 #
-# Atomic Chat Core ships inside every app (resources/core). "Fetch Atomic Chat
+# EitnyChat Core ships inside every app (resources/core). "Fetch EitnyChat
 # Core" downloads the release asset for the job's slug into
 # desktop/build/core/<slug> and fails unless it matches the release's
 # SHA256SUMS. On Windows it is signed there, before packaging, like the agent
@@ -41,7 +41,7 @@
 #
 # Linux (linux-x64 on ubuntu-22.04, linux-arm64 on ubuntu-24.04-arm) produces
 # an AppImage, a deb and an rpm per arch, all unsigned, named
-# Atomic-Agent-<version>-<arch>.<ext> with the arch spelled the format's way:
+# Eitny-Agent-<version>-<arch>.<ext> with the arch spelled the format's way:
 # x86_64/arm64 for the AppImage, amd64/arm64 for the deb, x86_64/aarch64 for
 # the rpm. The rpm needs rpmbuild on the runner ("Install rpmbuild"); the
 # apt/dnf repository on main (scripts/linux-repo.ts) picks the deb and the
@@ -86,9 +86,6 @@ on:
         required: false
         default: ""
         type: string
-  push:
-    branches:
-      - desktop/cross-platform
 
 concurrency:
   # Two test builds of one ref (A and B, ATO-229) differ only by version_override: they must not cancel each other.
@@ -181,7 +178,7 @@ jobs:
         run: npm run bundle:build-binary
 
       # Before the Windows signing steps: they sign this file where it lands.
-      - name: Fetch Atomic Chat Core
+      - name: Fetch EitnyChat Core
         run: node desktop/scripts/fetch-core.mjs --slug "${{ matrix.slug }}"
 
       # ---- Windows code signing (DigiCert KeyLocker) --------------------------
@@ -262,8 +259,8 @@ jobs:
           SM_HOST: https://clientauth.one.digicert.com
         run: |
           $ErrorActionPreference = "Stop"
-          $targets = @((Get-Item "bundle\${{ matrix.slug }}\atomic-agent.exe").FullName)
-          # Atomic Chat Core, staged by "Fetch Atomic Chat Core"; extraResources ships it as resources/core.
+          $targets = @((Get-Item "bundle\${{ matrix.slug }}\eitny-agent.exe").FullName)
+          # EitnyChat Core, staged by "Fetch EitnyChat Core"; extraResources ships it as resources/core.
           $targets += (Get-Item "desktop\build\core\${{ matrix.slug }}\atomic-chat-core.exe").FullName
           $rg = "assets\ripgrep\${{ matrix.slug }}\rg.exe"
           if (Test-Path $rg) { $targets += (Get-Item $rg).FullName }
@@ -440,19 +437,19 @@ jobs:
         if: matrix.slug == 'darwin-arm64' && env.HAS_MAC_SIGNING == 'true'
         run: |
           set -euo pipefail
-          app="desktop/release/mac-arm64/Atomic Agent.app"
+          app="desktop/release/mac-arm64/Eitny Agent.app"
           dmg=$(ls desktop/release/*.dmg)
           codesign --verify --deep --strict --verbose=2 "$app"
           codesign -dv "$app" 2>&1 | grep -E "^(Identifier|Authority|TeamIdentifier|Runtime Version)="
-          codesign -dv "$app" 2>&1 | grep -q "^Identifier=io.atomicagent.desktop$"
-          agent_sig=$(codesign -dvv "$app/Contents/Resources/agent/atomic-agent" 2>&1)
+          codesign -dv "$app" 2>&1 | grep -q "^Identifier=io.eitnyagent.desktop$"
+          agent_sig=$(codesign -dvv "$app/Contents/Resources/agent/eitny-agent" 2>&1)
           grep -q "^Authority=Developer ID Application" <<<"$agent_sig"
           grep -q "^CodeDirectory .*flags=.*runtime" <<<"$agent_sig"
           # Voice input (ATO-162): the helper is in the app and signed like the agent.
           speech_sig=$(codesign -dvv "$app/Contents/Resources/native/atomic-speech" 2>&1)
           grep -q "^Authority=Developer ID Application" <<<"$speech_sig"
           grep -q "^CodeDirectory .*flags=.*runtime" <<<"$speech_sig"
-          # Atomic Chat Core: Developer ID, hardened runtime, secure timestamp.
+          # EitnyChat Core: Developer ID, hardened runtime, secure timestamp.
           core_sig=$(codesign -dvv "$app/Contents/Resources/core/atomic-chat-core" 2>&1)
           grep -q "^Authority=Developer ID Application" <<<"$core_sig"
           grep -q "^CodeDirectory .*flags=.*runtime" <<<"$core_sig"
@@ -468,8 +465,8 @@ jobs:
         run: |
           # win32-x64 only here; package-win32-arm64 checks win-arm64-unpacked.
           $files = @(Get-ChildItem "desktop\release\*.exe") +
-            @(Get-Item "desktop\release\win-unpacked\Atomic Agent.exe") +
-            @(Get-Item "desktop\release\win-unpacked\resources\agent\atomic-agent.exe") +
+            @(Get-Item "desktop\release\win-unpacked\Eitny Agent.exe") +
+            @(Get-Item "desktop\release\win-unpacked\resources\agent\eitny-agent.exe") +
             @(Get-Item "desktop\release\win-unpacked\resources\core\atomic-chat-core.exe")
           foreach ($f in $files) {
             Write-Host "Verifying: $($f.FullName)"
@@ -501,13 +498,13 @@ jobs:
       # every user download Core at first start. Run on each runner's own
       # architecture; win32-arm64 is built on x64 (package-win32-arm64) and is
       # not run.
-      - name: Run the packaged Atomic Chat Core
+      - name: Run the packaged EitnyChat Core
         shell: bash
         run: |
           set -euo pipefail
           expected=$(node --input-type=module -e "import('./desktop/scripts/fetch-core.mjs').then((m) => console.log(m.bundledCoreVersion()))")
           case "${{ matrix.slug }}" in
-            darwin-arm64) core="desktop/release/mac-arm64/Atomic Agent.app/Contents/Resources/core/atomic-chat-core" ;;
+            darwin-arm64) core="desktop/release/mac-arm64/Eitny Agent.app/Contents/Resources/core/atomic-chat-core" ;;
             win32-x64)    core="desktop/release/win-unpacked/resources/core/atomic-chat-core.exe" ;;
             linux-x64)    core="desktop/release/linux-unpacked/resources/core/atomic-chat-core" ;;
             linux-arm64)  core="desktop/release/linux-arm64-unpacked/resources/core/atomic-chat-core" ;;
@@ -517,7 +514,7 @@ jobs:
           got=$("$core" --version | tr -d '\r' | head -n 1 | xargs)
           echo "packaged Core: $core -> '$got' (expected '$expected')"
           if [[ "$got" != "$expected" ]]; then
-            echo "::error::the packaged Atomic Chat Core reports '$got', expected '$expected'"
+            echo "::error::the packaged EitnyChat Core reports '$got', expected '$expected'"
             exit 1
           fi
 
@@ -631,7 +628,7 @@ jobs:
       - name: Check the bundle's binaries are arm64
         run: |
           set -euo pipefail
-          files=(bundle/win32-arm64/atomic-agent.exe bundle/win32-arm64/node_modules/better-sqlite3/build/Release/better_sqlite3.node)
+          files=(bundle/win32-arm64/eitny-agent.exe bundle/win32-arm64/node_modules/better-sqlite3/build/Release/better_sqlite3.node)
           if [[ -f bundle/win32-arm64/vendor/rg.exe ]]; then
             files+=(bundle/win32-arm64/vendor/rg.exe)
           else
@@ -659,11 +656,11 @@ jobs:
         timeout-minutes: 5
         run: |
           set -uo pipefail
-          exe=bundle/win32-arm64/atomic-agent.exe
+          exe=bundle/win32-arm64/eitny-agent.exe
           "$exe" --version || { echo "::error::the arm64 agent does not start (--version failed)"; exit 1; }
           state="$RUNNER_TEMP/atag-agent-abi"
           rm -rf "$state" && mkdir -p "$state"
-          ATOMIC_AGENT_STATE_DIR="$state" "$exe" task list > "$RUNNER_TEMP/agent-probe.log" 2>&1
+          EITNY_AGENT_STATE_DIR="$state" "$exe" task list > "$RUNNER_TEMP/agent-probe.log" 2>&1
           rc=$?
           cat "$RUNNER_TEMP/agent-probe.log"
           if [[ $rc -ne 0 ]]; then
@@ -732,13 +729,13 @@ jobs:
       - name: Check the downloaded bundle
         run: |
           set -euo pipefail
-          test -f bundle/win32-arm64/atomic-agent.exe
+          test -f bundle/win32-arm64/eitny-agent.exe
           test -f bundle/win32-arm64/node_modules/better-sqlite3/build/Release/better_sqlite3.node
           ls -la bundle/win32-arm64
 
       # The arm64 asset, fetched on this x64 runner: it is only signed and
       # packed here, never run.
-      - name: Fetch Atomic Chat Core
+      - name: Fetch EitnyChat Core
         run: node desktop/scripts/fetch-core.mjs --slug win32-arm64
 
       # ---- Windows code signing (DigiCert KeyLocker), as in the package job ---
@@ -803,7 +800,7 @@ jobs:
           }
 
       # The same binaries the win32-x64 row signs (the agent, ripgrep,
-      # better-sqlite3, Atomic Chat Core), the agent's signed where they already
+      # better-sqlite3, EitnyChat Core), the agent's signed where they already
       # sit in the staged bundle: package-bundle ran on the ARM runner. afterPack copies the
       # bundle into resources/agent; the signatures live inside the files.
       - name: Sign agent binaries (Windows)
@@ -817,7 +814,7 @@ jobs:
           SM_HOST: https://clientauth.one.digicert.com
         run: |
           $ErrorActionPreference = "Stop"
-          $targets = @((Get-Item "bundle\win32-arm64\atomic-agent.exe").FullName)
+          $targets = @((Get-Item "bundle\win32-arm64\eitny-agent.exe").FullName)
           $targets += (Get-Item "desktop\build\core\win32-arm64\atomic-chat-core.exe").FullName
           $rg = "bundle\win32-arm64\vendor\rg.exe"
           if (Test-Path $rg) { $targets += (Get-Item $rg).FullName }
@@ -881,8 +878,8 @@ jobs:
         shell: pwsh
         run: |
           $files = @(Get-ChildItem "desktop\release\*.exe") +
-            @(Get-Item "desktop\release\win-arm64-unpacked\Atomic Agent.exe") +
-            @(Get-Item "desktop\release\win-arm64-unpacked\resources\agent\atomic-agent.exe") +
+            @(Get-Item "desktop\release\win-arm64-unpacked\Eitny Agent.exe") +
+            @(Get-Item "desktop\release\win-arm64-unpacked\resources\agent\eitny-agent.exe") +
             @(Get-Item "desktop\release\win-arm64-unpacked\resources\core\atomic-chat-core.exe")
           foreach ($f in $files) {
             Write-Host "Verifying: $($f.FullName)"
@@ -928,7 +925,7 @@ jobs:
   # jobs only when the feed goes up (desktop/README.md "App updates"). Without
   # the key secret the sums are written unsigned, with a warning. A run started
   # by hand also gets a GitHub build-provenance attestation for each installer,
-  # which `gh attestation verify <file> -R AtomicBot-ai/atomic-agent` checks.
+  # which `gh attestation verify <file> -R EitnyAi/EitnyAgent` checks.
   # Upload desktop-checksums' two files to the desktop-vX.Y.Z release with the
   # installers, in place of a SHA256SUMS.txt made by hand.
   checksums:

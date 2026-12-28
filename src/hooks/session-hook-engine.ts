@@ -174,7 +174,7 @@ export class SessionHookEngine {
     this.files?.unwatch(sessionId);
     await this.runEvent(
       "SessionEnd",
-      { ...sessionHookBase("SessionEnd", { sessionId, cwd: entry.cwd }), reason: CLAUDE_END_REASON[cause], atomic_reason: cause },
+      { ...sessionHookBase("SessionEnd", { sessionId, cwd: entry.cwd }), reason: CLAUDE_END_REASON[cause], eitny_reason: cause },
       { cwd: entry.cwd, target: [CLAUDE_END_REASON[cause], cause] },
     );
   }
@@ -208,7 +208,7 @@ export class SessionHookEngine {
     const rel = relative(dir, path).split("\\").join("/");
     await this.runEvent(
       "FileChanged",
-      { ...sessionHookBase("FileChanged", { sessionId, cwd: dir }), file_path: path, event, atomic_relative_path: rel },
+      { ...sessionHookBase("FileChanged", { sessionId, cwd: dir }), file_path: path, event, eitny_relative_path: rel },
       { cwd: dir, target: [name, rel] },
     );
   }

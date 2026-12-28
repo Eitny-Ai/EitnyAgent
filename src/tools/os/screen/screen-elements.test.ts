@@ -219,7 +219,7 @@ describe("os.screen.press", () => {
     expect(ops.map((o) => o.op)).toEqual(["probe", "press"]);
     expect(ops[1]).toMatchObject({ op: "press", pid: 501, title: "New Message", path: [0, 2], role: "AXButton", name: "Send", expectBundleId: "com.apple.mail" });
     expect(ops[1]).not.toHaveProperty("value");
-    expect(ops[1]!.protectedIds).toEqual(expect.arrayContaining(["com.apple.Safari", "io.atomicagent.desktop"]));
+    expect(ops[1]!.protectedIds).toEqual(expect.arrayContaining(["com.apple.Safari", "io.eitnyagent.desktop"]));
   });
 
   it("sets a text field's value, showing the whole text in the approval", async () => {

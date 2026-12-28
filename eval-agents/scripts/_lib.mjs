@@ -72,11 +72,11 @@ export async function waitForHealth(url, timeoutMs) {
 }
 
 export async function bringUpDaemons(log) {
-  if (process.env.ATOMIC_AGENT_EVAL_LLAMA_URL) {
-    log(`ATOMIC_AGENT_EVAL_LLAMA_URL=${process.env.ATOMIC_AGENT_EVAL_LLAMA_URL}`);
+  if (process.env.EITNY_AGENT_EVAL_LLAMA_URL) {
+    log(`EITNY_AGENT_EVAL_LLAMA_URL=${process.env.EITNY_AGENT_EVAL_LLAMA_URL}`);
     return {
-      chatUrl: process.env.ATOMIC_AGENT_EVAL_LLAMA_URL,
-      embedUrl: process.env.ATOMIC_AGENT_EVAL_EMBED_URL ?? null,
+      chatUrl: process.env.EITNY_AGENT_EVAL_LLAMA_URL,
+      embedUrl: process.env.EITNY_AGENT_EVAL_EMBED_URL ?? null,
       startedByUs: false,
     };
   }
@@ -109,7 +109,7 @@ export async function bringUpDaemons(log) {
 
   let embedUrl = null;
   for (const url of [
-    process.env.ATOMIC_AGENT_EVAL_EMBED_URL,
+    process.env.EITNY_AGENT_EVAL_EMBED_URL,
     "http://127.0.0.1:19092",
     "http://127.0.0.1:18992",
   ].filter(Boolean)) {
@@ -119,13 +119,13 @@ export async function bringUpDaemons(log) {
       break;
     }
   }
-  if (!embedUrl) log("no embedding daemon — atomic-agent runs FTS5-only memory");
+  if (!embedUrl) log("no embedding daemon — eitny-agent runs FTS5-only memory");
 
   return { chatUrl, embedUrl, startedByUs };
 }
 
 export function teardownDaemons(log, startedByUs) {
-  if (!startedByUs || process.env.ATOMIC_AGENT_EVAL_KEEP_DAEMON === "1") return;
+  if (!startedByUs || process.env.EITNY_AGENT_EVAL_KEEP_DAEMON === "1") return;
   log("stopping managed daemons");
   try {
     runCli(["models", "stop"]);

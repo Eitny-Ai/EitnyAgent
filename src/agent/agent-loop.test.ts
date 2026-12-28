@@ -106,7 +106,7 @@ describe("AgentLoop end-to-end with mock LLM", () => {
   let workingDir: string;
 
   beforeEach(() => {
-    workingDir = mkdtempSync(join(tmpdir(), "atomic-agent-loop-"));
+    workingDir = mkdtempSync(join(tmpdir(), "eitny-agent-loop-"));
   });
 
   afterEach(() => {
@@ -1742,7 +1742,7 @@ describe("AgentLoop end-to-end with mock LLM", () => {
         throw new LlamaServerError(
           "llama-server sent no first token within 1800000ms — it may still be " +
             "evaluating the prompt or queued behind other requests; raise " +
-            "ATOMIC_AGENT_LLAMA_FIRST_TOKEN_TIMEOUT_MS (localModels.firstTokenTimeoutMs)",
+            "EITNY_AGENT_LLAMA_FIRST_TOKEN_TIMEOUT_MS (localModels.firstTokenTimeoutMs)",
           null,
           "http://127.0.0.1:8080/completion",
           true,
@@ -4827,7 +4827,7 @@ describe("AgentLoop reflection hook", () => {
   let workingDir: string;
 
   beforeEach(() => {
-    workingDir = mkdtempSync(join(tmpdir(), "atomic-agent-loop-reflect-"));
+    workingDir = mkdtempSync(join(tmpdir(), "eitny-agent-loop-reflect-"));
   });
   afterEach(() => {
     rmSync(workingDir, { recursive: true, force: true });

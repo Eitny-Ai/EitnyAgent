@@ -402,7 +402,7 @@ export function resolveDownloadAsset(
     );
     return { ...base, assetName, alternateAssetNames };
   }
-  // ATO-619: CUDA or ROCm when the machine can run it, as Atomic Core picks.
+  // ATO-619: CUDA or ROCm when the machine can run it, as Eitny Core picks.
   if (base.platform === "linux" && base.arch === "x64") {
     return { ...base, assetName: detectLinuxX64BackendAsset() };
   }

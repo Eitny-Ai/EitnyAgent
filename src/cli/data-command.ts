@@ -13,11 +13,11 @@ import { exportDatasetCommand } from "./data-export-dataset.js";
  * The folder is shared by the terminal and the desktop app, so every
  * command says so, and nothing is deleted: a restore or a reset moves the
  * old folder aside (`<stateDir>.before-restore-<time>`, `.reset-<time>`)
- * and prints where. Close every Atomic Agent window and terminal first;
+ * and prints where. Close every Eitny Agent window and terminal first;
  * the desktop app stops its own agent before it calls these.
  */
 const HELP = [
-  "Usage: atomic-agent data <command>",
+  "Usage: eitny-agent data <command>",
   "",
   "The data folder holds chats, memory, tasks, settings and models. The terminal",
   "and the desktop app share it: everything here acts on both.",
@@ -118,7 +118,7 @@ export async function dataCommand(args: string[], deps: DataCommandDeps = {}): P
 
   if (sub === "backup") {
     const file = positional[0];
-    if (!file) { write("data backup needs a file name, e.g. atomic-agent-backup.tar.gz\n"); return 2; }
+    if (!file) { write("data backup needs a file name, e.g. eitny-agent-backup.tar.gz\n"); return 2; }
     const withModels = rest.includes("--with-models");
     const modelsDir = withModels ? movedModelsDir(real) : null;
     if (modelsDir && !existsSync(modelsDir)) {
@@ -159,7 +159,7 @@ export async function dataCommand(args: string[], deps: DataCommandDeps = {}): P
       renameSync(real, aside);
     } catch (err) {
       rmSync(incoming, { recursive: true, force: true });
-      write(`could not move ${real} aside (${(err as Error).message}); close every Atomic Agent window and terminal, then try again\n`);
+      write(`could not move ${real} aside (${(err as Error).message}); close every Eitny Agent window and terminal, then try again\n`);
       return 1;
     }
     try {

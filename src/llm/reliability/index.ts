@@ -45,11 +45,11 @@ export {
   isLocalEngineDown,
 } from "./local-engine-down.js";
 export {
-  ATOMIC_CHAT_NOT_RUNNING_CODE,
-  ATOMIC_CHAT_NOT_RUNNING_MESSAGE,
-  AtomicChatNotRunningError,
-  isAtomicChatNotRunning,
-} from "./atomic-chat-not-running.js";
+  EITNY_CHAT_NOT_RUNNING_CODE,
+  EITNY_CHAT_NOT_RUNNING_MESSAGE,
+  EitnyChatNotRunningError,
+  isEitnyChatNotRunning,
+} from "./eitny-chat-not-running.js";
 export {
   LOCAL_PORT_TAKEN_ADVICE,
   LOCAL_PORT_TAKEN_CODE,
@@ -68,7 +68,7 @@ export {
   isLocalOutOfMemory,
 } from "./local-out-of-memory.js";
 export {
-  ATOMIC_CHAT_KEY_REQUIRED_CODE,
+  EITNY_CHAT_KEY_REQUIRED_CODE,
   LOCAL_CONTEXT_EXCEEDED_CODE,
   LOCAL_PROVIDER_NOT_FOUND_CODE,
   LOCAL_REQUEST_INVALID_CODE,

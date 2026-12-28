@@ -4,7 +4,7 @@
  *
  * `upstream_error_type` says THAT a provider refused a turn
  * (`invalid_request_error` on ~600 events in two weeks, across DeepSeek,
- * Anthropic, Gemini and Atomic Chat) but never WHAT it refused: the
+ * Anthropic, Gemini and EitnyChat) but never WHAT it refused: the
  * provider's sentence is the only place that says, and the sentence can
  * quote the user's prompt, a file path or a tool argument, so it never
  * leaves the machine. This module reads that sentence on the machine and

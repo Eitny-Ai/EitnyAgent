@@ -15,9 +15,9 @@ describe("OnboardingHeader", () => {
       <OnboardingHeader subtitle="step 1 of 3" mark={fit.mark} />,
     );
     const frame = strip(lastFrame() ?? "");
-    expect(frame).toContain("▗█▄░");
-    expect(frame).toContain("▀█▘░");
-    expect(frame).toContain("atomic");
+    expect(frame).toContain("▄██░");
+    expect(frame).toContain("▀▄▄░");
+    expect(frame).toContain("eitny");
     expect(frame).toContain("step 1 of 3");
   });
 
@@ -26,8 +26,8 @@ describe("OnboardingHeader", () => {
       <OnboardingHeader subtitle="pick a backend" mark="sm" />,
     );
     const frame = strip(lastFrame() ?? "");
-    // SM's middle bar — five face cells — only exists at three rows.
-    expect(frame).toContain("█████");
-    expect(frame).toContain("atomic");
+    // SM's middle row — the bar of the "e" — only exists at three rows.
+    expect(frame).toContain("██▀▀▀░");
+    expect(frame).toContain("eitny");
   });
 });

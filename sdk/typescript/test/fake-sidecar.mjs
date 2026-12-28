@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// A stand-in for `atomic-agent-sidecar` used by the SDK tests. It speaks
+// A stand-in for `eitny-agent-sidecar` used by the SDK tests. It speaks
 // the same NDJSON frames as src/sidecar/main.ts but scripts the turns from
 // the prompt text, so the tests need no model, no state dir and no build.
 //
@@ -120,4 +120,4 @@ process.stdin.on("data", (chunk) => {
 process.stdin.on("end", () => process.exit(0));
 // Not a frame: the client must skip it.
 process.stdout.write("fake sidecar booted\n");
-event("log", { level: "info", message: "atomic-agent sidecar booted" });
+event("log", { level: "info", message: "eitny-agent sidecar booted" });

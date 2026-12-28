@@ -52,8 +52,8 @@ export function formatShareSummary(input: {
   const lines: string[] = [];
   if (input.listening === false) {
     lines.push(
-      `Model sharing is switched on${rotated}, but nothing answers yet: atomic-agent serve (or the desktop app) is not running.`,
-      "Start it with: atomic-agent serve",
+      `Model sharing is switched on${rotated}, but nothing answers yet: eitny-agent serve (or the desktop app) is not running.`,
+      "Start it with: eitny-agent serve",
       "",
       "Then paste these into the other app (OpenAI-compatible):",
     );
@@ -67,10 +67,10 @@ export function formatShareSummary(input: {
     "",
     input.network
       ? "Other devices: a running serve (or the desktop app) opens this port on the network for the model routes only."
-      : "Only this computer can reach it. For other devices too: atomic-agent models share --network",
+      : "Only this computer can reach it. For other devices too: eitny-agent models share --network",
     "Warning: traffic on the local network is plain http; anyone on the same network can read it.",
     SHARE_KEY_NOTE,
-    "One request at a time: a second one gets 429 while the first runs. Stop with: atomic-agent models share --off",
+    "One request at a time: a second one gets 429 while the first runs. Stop with: eitny-agent models share --off",
   );
   return `${lines.join("\n")}\n`;
 }

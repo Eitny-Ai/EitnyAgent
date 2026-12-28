@@ -55,7 +55,7 @@ export interface HttpServerOptions {
   host: string;
   port: number;
   /**
-   * The bearer key every authenticated route requires. `atomic-agent
+   * The bearer key every authenticated route requires. `eitny-agent
    * serve` always passes one (its own, generated on the first run, when
    * the operator gives none). `null` turns the check off and is accepted
    * only together with `unauthenticated: true`.

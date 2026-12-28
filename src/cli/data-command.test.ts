@@ -14,7 +14,7 @@ const run = (args: string[]) => dataCommand(args, { stateDir: state, write, now:
 
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), "data-cmd-"));
-  state = join(root, ".atomic-agent");
+  state = join(root, ".eitny-agent");
   mkdirSync(join(state, "models"), { recursive: true });
   mkdirSync(join(state, "browser-profile"));
   mkdirSync(join(state, "skills", "a"), { recursive: true });
@@ -46,7 +46,7 @@ describe("atag data (ATO-579)", () => {
     const db = new Database(join(state, "sessions.sqlite"), { readonly: true });
     expect(db.prepare("select x from t").get()).toEqual({ x: 42 });
     db.close();
-    expect(readdirSync(root).some((n) => n.startsWith(".atomic-agent.before-restore-"))).toBe(true);
+    expect(readdirSync(root).some((n) => n.startsWith(".eitny-agent.before-restore-"))).toBe(true);
   });
 
   it("a file that is not a backup is refused and nothing changes", async () => {
@@ -76,7 +76,7 @@ describe("atag data (ATO-579)", () => {
     expect(await run(["reset", "--keep-models"])).toBe(2);
     expect(await run(["reset", "--keep-models", "--yes"])).toBe(0);
     expect(readdirSync(state)).toEqual(["models"]);
-    const aside = readdirSync(root).find((n) => n.startsWith(".atomic-agent.reset-"))!;
+    const aside = readdirSync(root).find((n) => n.startsWith(".eitny-agent.reset-"))!;
     expect(existsSync(join(root, aside, "config.json"))).toBe(true);
   });
 });

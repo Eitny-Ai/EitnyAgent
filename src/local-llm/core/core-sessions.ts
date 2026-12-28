@@ -80,7 +80,7 @@ export async function loadCoreSession(dataDir: string, options: {
       options.signal?.throwIfAborted();
       const s = result.session;
       if (!Number.isInteger(s.pid) || s.pid <= 0 || s.port !== options.port || s.model_id !== options.modelId || s.model_path !== options.modelPath || s.is_embedding !== (options.role === "embedding") || typeof s.api_key !== "string" || !s.api_key) {
-        throw new Error("Atomic Core returned a model session that does not match the requested engine.");
+        throw new Error("Eitny Core returned a model session that does not match the requested engine.");
       }
       const record: CoreSessionRecord = { ...s, provider: backend.provider, coreVersion: backend.coreVersion, instanceId: client.instanceId };
       writeCoreJson(coreSessionPath(dataDir, options.role), record);
@@ -145,7 +145,7 @@ export async function stopCoreSession(dataDir: string, role: "chat" | "embedding
         throw new Error("The Core session changed. Refresh engine status before stopping it.");
       }
       const result = await client.call<{ success: boolean; error?: string }>(`/models/${record.provider}/${encodeURIComponent(record.model_id)}/unload`, {}, { timeoutMs: 30_000 });
-      if (!result.success) throw new Error(result.error ?? "Atomic Core could not stop the model.");
+      if (!result.success) throw new Error(result.error ?? "Eitny Core could not stop the model.");
       // On Windows the unload can answer before Core's llama-server has exited and
       // freed its port; the next load on that port then failed to bind (ATO-304).
       // Waited under the engine lock, so a start queued behind this stop waits too.
@@ -185,7 +185,7 @@ async function waitForExit(pid: number, ms: number): Promise<boolean> {
  * reap the process. The caller holds the engine operation lock.
  */
 async function reapThroughNewCore(dataDir: string, role: "chat" | "embedding", record: CoreSessionRecord): Promise<void> {
-  const stuck = `Atomic Core stopped unexpectedly while its model server (pid ${record.pid}) kept running`;
+  const stuck = `Eitny Core stopped unexpectedly while its model server (pid ${record.pid}) kept running`;
   try { await ensureCore(dataDir, record.coreVersion); }
   catch (err) { throw new Error(`${stuck}, and Core could not be restarted to stop it: ${err instanceof Error ? err.message : String(err)}`, { cause: err }); }
   if (!(await waitForExit(record.pid, ORPHAN_EXIT_WAIT_MS))) {

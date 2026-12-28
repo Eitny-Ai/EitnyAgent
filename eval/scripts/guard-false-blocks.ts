@@ -10,8 +10,8 @@
  * prompt, grammar and verdict parser as the agent. Every block counts as
  * a false block; the target is at most 2% of answered calls.
  *
- * Env: `ATOMIC_AGENT_EVAL_LLAMA_URL` (llama-server base URL, required),
- * `ATOMIC_AGENT_EVAL_GUARD_MODEL` (optional model name). Talks to the
+ * Env: `EITNY_AGENT_EVAL_LLAMA_URL` (llama-server base URL, required),
+ * `EITNY_AGENT_EVAL_GUARD_MODEL` (optional model name). Talks to the
  * model only; runs no tool. Written for the second Mac, not run here.
  */
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -72,9 +72,9 @@ async function main(): Promise<number> {
   const tracesDir = flag("traces");
   const rulesPath = flag("rules");
   const limit = Number(flag("limit", "100"));
-  const baseUrl = process.env.ATOMIC_AGENT_EVAL_LLAMA_URL;
+  const baseUrl = process.env.EITNY_AGENT_EVAL_LLAMA_URL;
   if (tracesDir === undefined || rulesPath === undefined || baseUrl === undefined || !Number.isFinite(limit)) {
-    process.stderr.write("usage: --traces <dir> --rules <guard.md> [--limit 100] [--out file]; needs ATOMIC_AGENT_EVAL_LLAMA_URL\n");
+    process.stderr.write("usage: --traces <dir> --rules <guard.md> [--limit 100] [--out file]; needs EITNY_AGENT_EVAL_LLAMA_URL\n");
     return 2;
   }
   const file = parseGuardFile(readFileSync(resolve(rulesPath), "utf8"));
@@ -87,7 +87,7 @@ async function main(): Promise<number> {
     for (const [index, invocation] of metrics.toolInvocations.entries()) {
       const request = reviewableRequest(invocation, tools, `${trace}#${index}`);
       if (request === null) continue;
-      const verdict = await review(baseUrl, process.env.ATOMIC_AGENT_EVAL_GUARD_MODEL, request, set).catch(() => null);
+      const verdict = await review(baseUrl, process.env.EITNY_AGENT_EVAL_GUARD_MODEL, request, set).catch(() => null);
       calls.push({
         trace,
         tool: request.tool,

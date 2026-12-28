@@ -11,13 +11,13 @@ Checks: `npx vitest run src/analytics` when tests are present; `npm run lint`; `
 
 ## Offline mode
 
-Offline mode (`network.offline` or `ATOMIC_AGENT_OFFLINE=1`, ATO-1084) counts as a kill switch in `isAnalyticsKilledByEnv`: no PostHog or Sentry client is built while it is on, and a client built before it was switched on at run time drops every event while it is on (ATO-1085). See [offline mode](../llm/docs/offline-network.md).
+Offline mode (`network.offline` or `EITNY_AGENT_OFFLINE=1`, ATO-1084) counts as a kill switch in `isAnalyticsKilledByEnv`: no PostHog or Sentry client is built while it is on, and a client built before it was switched on at run time drops every event while it is on (ATO-1085). See [offline mode](../llm/docs/offline-network.md).
 
 ## Install events and the shared state folder
 
-Every event carries `surface` (`desktop` / `tui` / `cli`), stamped by the client after the caller's properties so no event can drop or change it (ATO-1603). A client built without dimensions still stamps it, from `ATOMIC_AGENT_SURFACE`, else `cli`. The desktop app stamps the same property name on its own events. That is the one surface property: there is no `$app_surface`. Events with no surface at all come from builds older than 0.6.7.
+Every event carries `surface` (`desktop` / `tui` / `cli`), stamped by the client after the caller's properties so no event can drop or change it (ATO-1603). A client built without dimensions still stamps it, from `EITNY_AGENT_SURFACE`, else `cli`. The desktop app stamps the same property name on its own events. That is the one surface property: there is no `$app_surface`. Events with no surface at all come from builds older than 0.6.7.
 
-Desktop (0.0.3 and later) and the terminal share one state folder, `~/.atomic-agent`, so they share `analytics.json` and one install id. `app_installed` is still counted per surface: the file keeps one "sent" flag for the terminal (`appInstalledSent`, used by `tui` and `cli`) and one for the desktop (`appInstalledSentDesktop`), picked by the `surface` passed to `captureAppInstalled` (ATO-1227). Each surface therefore reports `app_installed` once. `other_surface_installed` on that event is `true` when the other surface's flag is already set, or when a legacy separate state dir (`~/.atomic-agent-desktop`) holds an `analytics.json`.
+Desktop (0.0.3 and later) and the terminal share one state folder, `~/.eitny-agent`, so they share `analytics.json` and one install id. `app_installed` is still counted per surface: the file keeps one "sent" flag for the terminal (`appInstalledSent`, used by `tui` and `cli`) and one for the desktop (`appInstalledSentDesktop`), picked by the `surface` passed to `captureAppInstalled` (ATO-1227). Each surface therefore reports `app_installed` once. `other_surface_installed` on that event is `true` when the other surface's flag is already set, or when a legacy separate state dir (`~/.eitny-agent-desktop`) holds an `analytics.json`.
 
 A file written before the desktop flag existed has only `appInstalledSent`; it reads as "terminal reported, desktop not". On a machine where the desktop ran first on an older build, the desktop therefore sends `app_installed` one more time after the upgrade.
 
@@ -27,13 +27,13 @@ Writes merge the file's current flags first (a flag only goes from `false` to `t
 
 ## `install_page` on `app_installed`
 
-`app_installed` also carries `install_page`: the atomicagent.io article the install came from, so we can tell which posts bring installs. It comes from `ATOMIC_AGENT_INSTALL_PAGE`, else the first line of `<stateDir>/install-page`, which `scripts/install.sh` / `install.ps1` write from the same variable (the first recorded page is kept). The only values that can leave the machine are `/blog/<slug>/` and `/compare/<slug>/`, slug `a-z`, `0-9` and `-`, 1 to 80 characters ([resolve-install-page.ts](resolve-install-page.ts) `parseInstallPage`: an `https://atomicagent.io` origin, a `?query` and a `#hash` are stripped first; anything else is dropped and nothing is sent). It is the only path-like value analytics sends: a narrow exception to ATO-419's "one fixed word" rule, approved by the product owner, because it can only ever be one of our own public article paths, never a URL, a host or anything the operator typed. `install_source` stays a fixed word list. It is sent on `app_installed` only, not stamped on every event, and goes out only when analytics is on.
+`app_installed` also carries `install_page`: the github.com/EitnyAi/EitnyAgent article the install came from, so we can tell which posts bring installs. It comes from `EITNY_AGENT_INSTALL_PAGE`, else the first line of `<stateDir>/install-page`, which `scripts/install.sh` / `install.ps1` write from the same variable (the first recorded page is kept). The only values that can leave the machine are `/blog/<slug>/` and `/compare/<slug>/`, slug `a-z`, `0-9` and `-`, 1 to 80 characters ([resolve-install-page.ts](resolve-install-page.ts) `parseInstallPage`: an `https://github.com/EitnyAi/EitnyAgent` origin, a `?query` and a `#hash` are stripped first; anything else is dropped and nothing is sent). It is the only path-like value analytics sends: a narrow exception to ATO-419's "one fixed word" rule, approved by the product owner, because it can only ever be one of our own public article paths, never a URL, a host or anything the operator typed. `install_source` stays a fixed word list. It is sent on `app_installed` only, not stamped on every event, and goes out only when analytics is on.
 
 ## Team and CI tags
 
-Two tags mark runs that are not a person at a keyboard. Neither one stops events; `ATOMIC_AGENT_ANALYTICS=off` (or `DO_NOT_TRACK=1`) is the only way to send nothing.
+Two tags mark runs that are not a person at a keyboard. Neither one stops events; `EITNY_AGENT_ANALYTICS=off` (or `DO_NOT_TRACK=1`) is the only way to send nothing.
 
-- `test_run: true` on the event and `atomic_team: true` on the person: our own machines and test runs, from `ATOMIC_AGENT_TEAM=1` or a `~/.atomic-agent-team` file ([read-team-run-marker.ts](read-team-run-marker.ts), ATO-1247). Left out of the metrics.
+- `test_run: true` on the event and `eitny_team: true` on the person: our own machines and test runs, from `EITNY_AGENT_TEAM=1` or a `~/.eitny-agent-team` file ([read-team-run-marker.ts](read-team-run-marker.ts), ATO-1247). Left out of the metrics.
 - `automation: true` on the event and on the person: the process runs on a CI server, detected from the usual CI variables (`CI`, `GITHUB_ACTIONS`, `GITLAB_CI`, `JENKINS_URL`, ...; [read-ci-environment.ts](read-ci-environment.ts), ATO-272). Counted as use (decision 12.10.2026: only our own runs are left out), tagged so a dashboard can split it. Only the boolean is sent, never the CI system's name or job ids.
 
 ## `ui_action` from the terminal
@@ -43,7 +43,7 @@ Every built-in slash command the TUI runs sends one `ui_action` (ATO-1465), the 
 - `action`: the command's canonical name with its slash (`/report`, `/discord`; an alias counts as its command, so `/cost` is `/usage`). Never its arguments: `/discord foo bar` sends `/discord`.
 - `via`: `slash` (typed), `palette` (picked in the slash palette) or `menu` (a menu entry that runs a command).
 
-Only names from the built-in registry are sent. Skills, plugin commands, unknown input and plain messages send nothing. The event goes through the normal client, so it is dropped while analytics is off, under `ATOMIC_AGENT_ANALYTICS=off` and under `DO_NOT_TRACK`. Wiring: `reportBuiltInSlashCommand` in `src/tui/submit-handler.ts` → `TuiAppCallbacks.onUiAction` → `runtime.reportUiAction` → `captureUiAction`.
+Only names from the built-in registry are sent. Skills, plugin commands, unknown input and plain messages send nothing. The event goes through the normal client, so it is dropped while analytics is off, under `EITNY_AGENT_ANALYTICS=off` and under `DO_NOT_TRACK`. Wiring: `reportBuiltInSlashCommand` in `src/tui/submit-handler.ts` → `TuiAppCallbacks.onUiAction` → `runtime.reportUiAction` → `captureUiAction`.
 
 TUI navigation is counted the same way (ATO-4756), with action words in the desktop's `sanitizeAct` style ([nav-ui-action.ts](../tui/nav-ui-action.ts)):
 
@@ -68,13 +68,13 @@ A failed check (offline, rate limit) sends nothing. The check, and so the event,
 
 ## `starter_suggestion_shown` from the terminal
 
-When the TUI's empty chat draws its starter suggestions (ATO-4566: "Sort the 214 files in Downloads", "Explain this project", built from the names at the top of the working folder, [starter suggestions](../starter-suggestions/README.md)), it sends one `starter_suggestion_shown`, once per appearance of the empty chat. No properties: never the folder, a file name or a suggestion's text. Its own name on purpose: the desktop's `suggestion_shown` counts the next-step suggestion (ATO-1096), a different thing. Dropped while analytics is off, under `ATOMIC_AGENT_ANALYTICS=off` and under `DO_NOT_TRACK`. Wiring: `SplashBanner` → `TuiAppCallbacks.onStarterSuggestionsShown` → `runtime.reportStarterSuggestionShown` → `captureStarterSuggestionShown`.
+When the TUI's empty chat draws its starter suggestions (ATO-4566: "Sort the 214 files in Downloads", "Explain this project", built from the names at the top of the working folder, [starter suggestions](../starter-suggestions/README.md)), it sends one `starter_suggestion_shown`, once per appearance of the empty chat. No properties: never the folder, a file name or a suggestion's text. Its own name on purpose: the desktop's `suggestion_shown` counts the next-step suggestion (ATO-1096), a different thing. Dropped while analytics is off, under `EITNY_AGENT_ANALYTICS=off` and under `DO_NOT_TRACK`. Wiring: `SplashBanner` → `TuiAppCallbacks.onStarterSuggestionsShown` → `runtime.reportStarterSuggestionShown` → `captureStarterSuggestionShown`.
 
 ## `update_installed` from the terminal
 
 A successful self-update of the terminal sends one `update_installed`, the same event name the desktop app sends for its own updates; `surface` tells them apart. An update re-runs the installer, which downloads the same release archive a new install does, so the metrics digest (`sosidudku1/atomic-metrics-bot`) subtracts these from the GitHub download count instead of guessing updates from version changes. `app_version` on the event is the version updated from, since the old binary is still running.
 
-- `via`: `tui` (the in-app update offer, `ChatOrchestrator.runUpdate`) or `cli` (`atomic-agent update`, sent through a one-shot client: [report-update-installed.ts](report-update-installed.ts)).
+- `via`: `tui` (the in-app update offer, `ChatOrchestrator.runUpdate`) or `cli` (`eitny-agent update`, sent through a one-shot client: [report-update-installed.ts](report-update-installed.ts)).
 - `version`: the version installed, without the `v`, when it is known and a plain version; otherwise left out.
 
 Only a finished update counts: a failed or cancelled one sends nothing, and a re-run of `install.sh` by hand sends nothing either. Dropped while analytics is off, like every event.
@@ -85,7 +85,7 @@ A turn served by a local llama-server also carries `prefill_ms` (time spent read
 
 ## Desktop events the terminal also sends
 
-The TUI sends the desktop's product events where it has the same action (ATO-4571), with the same event name and property names, so a dashboard unions both surfaces and splits them by `surface` (`tui` here). Fixed words and counts only: never a path, a server or skill name, a token, a task's prompt, a tool argument or any text. Every value is checked against its list in [terminal-product-events.ts](terminal-product-events.ts); an unknown approval category is sent as `other`, any other value outside its list drops the event. One runtime method carries all of them: `runtime.reportProductEvent` → `captureTerminalProductEvent`. Dropped while analytics is off, offline, under `ATOMIC_AGENT_ANALYTICS=off` and under `DO_NOT_TRACK`.
+The TUI sends the desktop's product events where it has the same action (ATO-4571), with the same event name and property names, so a dashboard unions both surfaces and splits them by `surface` (`tui` here). Fixed words and counts only: never a path, a server or skill name, a token, a task's prompt, a tool argument or any text. Every value is checked against its list in [terminal-product-events.ts](terminal-product-events.ts); an unknown approval category is sent as `other`, any other value outside its list drops the event. One runtime method carries all of them: `runtime.reportProductEvent` → `captureTerminalProductEvent`. Dropped while analytics is off, offline, under `EITNY_AGENT_ANALYTICS=off` and under `DO_NOT_TRACK`.
 
 | Event | Properties | Sent when (wiring) |
 |---|---|---|
@@ -120,7 +120,7 @@ A failed turn (`outcome: failed`) also carries `error_category` (ATO-4753): the 
 - Source: the category on the turn's `loop_failed` event; for a turn that threw instead of resolving, the category of the thrown value only when it is a typed `LlmFailure` ([turn-error-category.ts](../runtime/composition/turn-error-category.ts)). Any other throw (a `UserPromptSubmit` hook refusal, a full disk on save) sends no `error_category` rather than a guessed `tool`.
 - A turn that threw because it was stopped (its signal aborted, or an abort, e.g. stopped while still queued behind another turn) is sent as `outcome: cancelled`, with `cancel_phase` / `cancel_by` when known, not as `failed`.
 - Only the category word, checked against the list in [message-error-category.ts](message-error-category.ts); a value outside it sends nothing. Never the error's message, a status line or a URL.
-- Absent on every other outcome (`reply`, `finish`, `cancelled`, `max_steps`). Dropped while analytics is off, under `ATOMIC_AGENT_ANALYTICS=off` and under `DO_NOT_TRACK`, like every event.
+- Absent on every other outcome (`reply`, `finish`, `cancelled`, `max_steps`). Dropped while analytics is off, under `EITNY_AGENT_ANALYTICS=off` and under `DO_NOT_TRACK`, like every event.
 
 ## `app_closed` from the terminal
 
@@ -133,7 +133,7 @@ When the TUI ends it sends one `app_closed` (ATO-4755), the desktop's event name
 
 `how` and `last_actions` are new for both surfaces: the desktop sends the same names and words.
 
-Captured once per process, at the moment the TUI says how it is ending, while the analytics client is still open; shutdown's bounded flush then sends it ([runtime-app-session.ts](../runtime/composition/runtime-app-session.ts)). If that capture throws, `beforeAnalyticsFlush` in `runtime-lifecycle.ts` tries once more right before the flush; otherwise it does nothing. Only a host that says how it ends sends it: the TUI calls `runtime.reportAppClosing` from its quit callback and its signal handler; `serve`, the sidecar and one-shot `run` send none. Dropped while analytics is off, offline, under `ATOMIC_AGENT_ANALYTICS=off` and under `DO_NOT_TRACK`.
+Captured once per process, at the moment the TUI says how it is ending, while the analytics client is still open; shutdown's bounded flush then sends it ([runtime-app-session.ts](../runtime/composition/runtime-app-session.ts)). If that capture throws, `beforeAnalyticsFlush` in `runtime-lifecycle.ts` tries once more right before the flush; otherwise it does nothing. Only a host that says how it ends sends it: the TUI calls `runtime.reportAppClosing` from its quit callback and its signal handler; `serve`, the sidecar and one-shot `run` send none. Dropped while analytics is off, offline, under `EITNY_AGENT_ANALYTICS=off` and under `DO_NOT_TRACK`.
 
 ## Post-reply offers
 

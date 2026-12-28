@@ -19,8 +19,6 @@ name: linux-repo
 # PACKAGES_S3_SECRET_ACCESS_KEY (the Hetzner Object Storage bucket named in
 # scripts/linux-packaging.ts), AUR_SSH_PRIVATE_KEY (the AUR account that owns atc-bin).
 on:
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       tag:
@@ -109,7 +107,7 @@ jobs:
 
   # The live repository, the way README.md tells users to add it: catches what the loopback smoke
   # in release.yml cannot (the domain, the cache, the published key). For a desktop release it
-  # installs atomic-agent-desktop instead (scripts/smoke-linux-desktop-package.sh), which no
+  # installs eitny-agent-desktop instead (scripts/smoke-linux-desktop-package.sh), which no
   # earlier smoke covers: the desktop's packages are built outside release.yml.
   smoke-repo:
     needs: [release, repo]
@@ -142,8 +140,8 @@ jobs:
           docker run --rm -v "$PWD:/w:ro" "$IMAGE" \
             sh "/w/scripts/$smoke" "$MANAGER" "$VERSION" /w/install-commands.sh
 
-  # The AUR package of the product released: atomic-agent-bin downloads the CLI release's public
-  # bundles, atomic-agent-desktop-bin repacks the desktop release's debs. Only the product's
+  # The AUR package of the product released: eitny-agent-bin downloads the CLI release's public
+  # bundles, eitny-agent-desktop-bin repacks the desktop release's debs. Only the product's
   # latest release goes there (publishing an older one later must not downgrade it), and a re-run
   # finds the AUR already at this version and does nothing.
   aur:
@@ -171,7 +169,7 @@ jobs:
             gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'SHA256SUMS.txt' --dir release
             npx tsx scripts/linux-packages.ts pkgbuild --product desktop --version "$VERSION" --sums release/SHA256SUMS.txt --out aur
           else
-            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'atomic-agent-linux-*.tar.gz.sha256' --dir release
+            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'eitny-agent-linux-*.tar.gz.sha256' --dir release
             npx tsx scripts/linux-packages.ts pkgbuild --version "$VERSION" --archives release --out aur
           fi
       - name: Skip unless this is the product's latest release and the AUR does not have it yet
@@ -194,7 +192,7 @@ jobs:
         with:
           pkgname: ${{ needs.release.outputs.aur }}
           pkgbuild: aur/PKGBUILD
-          commit_username: Atomic Chat
+          commit_username: EitnyChat
           commit_email: support@atomic.chat
           ssh_private_key: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
           commit_message: ${{ needs.release.outputs.package }} ${{ needs.release.outputs.version }}

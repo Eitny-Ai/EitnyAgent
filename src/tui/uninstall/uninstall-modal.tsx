@@ -124,13 +124,13 @@ interface BodyLine {
 function title(flow: UninstallFlowState): string {
   switch (flow.step) {
     case "loading":
-      return "UNINSTALL ATOMIC-AGENT — READING DISK…";
+      return "UNINSTALL EITNY-AGENT — READING DISK…";
     case "review":
-      return "UNINSTALL ATOMIC-AGENT — THIS DELETES DATA";
+      return "UNINSTALL EITNY-AGENT — THIS DELETES DATA";
     case "confirm":
-      return "UNINSTALL ATOMIC-AGENT — LAST CHANCE";
+      return "UNINSTALL EITNY-AGENT — LAST CHANCE";
     case "desktop":
-      return "UNINSTALL ATOMIC-AGENT: DESKTOP APP DATA";
+      return "UNINSTALL EITNY-AGENT: DESKTOP APP DATA";
     case "closing":
       return "UNINSTALLING…";
     case "failed":

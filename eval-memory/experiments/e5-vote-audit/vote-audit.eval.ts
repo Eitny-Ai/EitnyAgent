@@ -17,16 +17,16 @@ import { runE5, type E5Report } from "./runner.js";
 /**
  * E5 vitest entry. Requires:
  *
- *  - `ATOMIC_AGENT_EVAL_LLAMA_URL` (chat llama, for the isolated
+ *  - `EITNY_AGENT_EVAL_LLAMA_URL` (chat llama, for the isolated
  *    vote sub-call). When missing, `scripts/run-e5.mjs` brings up
  *    the managed daemon and sets this var.
  *  - `OPENROUTER_API_KEY` (judge). The whole spec is skipped when
  *    the judge is unavailable — E5 is judge-bound by design.
  *
  * Decision-boundary asserts:
- *  - correctness     >= ATOMIC_AGENT_E5_MIN_CORRECTNESS (default 0.60)
- *  - falseVoteRate   <= ATOMIC_AGENT_E5_MAX_FALSE_VOTE (default 0.20)
- *  - missedSignalRate<= ATOMIC_AGENT_E5_MAX_MISSED     (default 0.50)
+ *  - correctness     >= EITNY_AGENT_E5_MIN_CORRECTNESS (default 0.60)
+ *  - falseVoteRate   <= EITNY_AGENT_E5_MAX_FALSE_VOTE (default 0.20)
+ *  - missedSignalRate<= EITNY_AGENT_E5_MAX_MISSED     (default 0.50)
  *
  * The thresholds intentionally start permissive: voting is a brand-
  * new sub-call on a 9B model, and Phase 7a's design contract is
@@ -41,9 +41,9 @@ function envNumber(name: string, fallback: number): number {
   return Number.isFinite(n) ? n : fallback;
 }
 
-const MIN_CORRECTNESS = envNumber("ATOMIC_AGENT_E5_MIN_CORRECTNESS", 0.6);
-const MAX_FALSE_VOTE = envNumber("ATOMIC_AGENT_E5_MAX_FALSE_VOTE", 0.2);
-const MAX_MISSED = envNumber("ATOMIC_AGENT_E5_MAX_MISSED", 0.5);
+const MIN_CORRECTNESS = envNumber("EITNY_AGENT_E5_MIN_CORRECTNESS", 0.6);
+const MAX_FALSE_VOTE = envNumber("EITNY_AGENT_E5_MAX_FALSE_VOTE", 0.2);
+const MAX_MISSED = envNumber("EITNY_AGENT_E5_MAX_MISSED", 0.5);
 
 describe.sequential("E5 — vote decision audit", () => {
   let report: E5Report | null = null;
@@ -52,9 +52,9 @@ describe.sequential("E5 — vote decision audit", () => {
 
   beforeAll(async () => {
     loadMemoryEvalEnvFile();
-    const llamaUrl = process.env.ATOMIC_AGENT_EVAL_LLAMA_URL;
+    const llamaUrl = process.env.EITNY_AGENT_EVAL_LLAMA_URL;
     if (!llamaUrl) {
-      skipReason = "ATOMIC_AGENT_EVAL_LLAMA_URL not set; bring up the daemon via scripts/run-e5.mjs";
+      skipReason = "EITNY_AGENT_EVAL_LLAMA_URL not set; bring up the daemon via scripts/run-e5.mjs";
       return;
     }
     const judge = resolveJudge();

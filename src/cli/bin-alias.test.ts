@@ -20,12 +20,12 @@ describe("atag alias", () => {
     const manifest = JSON.parse(read("package.json")) as {
       bin: Record<string, string>;
     };
-    expect(manifest.bin.atag).toBe(manifest.bin["atomic-agent"]);
+    expect(manifest.bin.atag).toBe(manifest.bin["eitny-agent"]);
   });
 
   it("the POSIX installer links it next to the binary", () => {
     const script = read("scripts/install.sh");
-    expect(script).toContain('link_alias atomic-agent "$INSTALL_DIR/atag"');
+    expect(script).toContain('link_alias eitny-agent "$INSTALL_DIR/atag"');
     // Relative link target, so moving the install dir does not break it.
     expect(script).toContain('ln -sfn "$1" "$2"');
   });
@@ -34,7 +34,7 @@ describe("atag alias", () => {
     const script = read("scripts/install.ps1");
     expect(script).toContain('Join-Path $InstallDir "atag.cmd"');
     // %~dp0 keeps the shim pointed at the binary beside it.
-    expect(script).toContain('"`"%~dp0atomic-agent.exe`" %*"');
+    expect(script).toContain('"`"%~dp0eitny-agent.exe`" %*"');
   });
 
   it("is documented in the CLI help", () => {

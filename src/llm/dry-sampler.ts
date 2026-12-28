@@ -11,7 +11,7 @@
  * a repeated JSON tool call is only lightly penalised.
  *
  * Only `LlamaServerClient` sends these fields, on every `/completion`
- * request, so they reach llama.cpp engines only: Atomic Core's
+ * request, so they reach llama.cpp engines only: Eitny Core's
  * llama-server, the managed llama-server and an External llama-server.
  * Ollama and cloud providers use other clients; the vision describe call
  * (`/v1/chat/completions`) does not carry them either.

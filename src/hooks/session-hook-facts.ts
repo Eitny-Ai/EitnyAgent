@@ -5,7 +5,7 @@
 
 /**
  * Why a session ended, ours; `reason` on stdin is Claude Code's word for
- * it (`clear`, `prompt_input_exit`, `other`), `atomic_reason` is this.
+ * it (`clear`, `prompt_input_exit`, `other`), `eitny_reason` is this.
  */
 export type SessionEndCause = "deleted" | "finished" | "shutdown";
 

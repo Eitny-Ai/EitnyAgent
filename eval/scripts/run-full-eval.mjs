@@ -2,12 +2,12 @@
 // One-shot full-eval runner against the real managed llama-server.
 //
 // Flow:
-//   1. Resolve managed.port + managed.modelId from `atomic-agent models status`
+//   1. Resolve managed.port + managed.modelId from `eitny-agent models status`
 //      (no env wrangling, no hand-edited config).
-//   2. If the daemon is not healthy, run `atomic-agent models start` and
+//   2. If the daemon is not healthy, run `eitny-agent models start` and
 //      wait for `/health` to return 200.
 //   3. Spawn `vitest --config eval/vitest.config.ts` with
-//      `ATOMIC_AGENT_EVAL_LLAMA_URL=http://127.0.0.1:<port>`.
+//      `EITNY_AGENT_EVAL_LLAMA_URL=http://127.0.0.1:<port>`.
 //   4. Tear the daemon down on the way out — but ONLY when this script
 //      started it. If the daemon was already running, leave it running.
 //
@@ -15,9 +15,9 @@
 //   npm run eval:full
 //   npm run eval:full -- -t gaia-pdf-disambiguate-name   # forward filter to vitest
 //   npm run eval:full -- --reporter=verbose              # any vitest flag
-//   ATOMIC_AGENT_EVAL_KEEP_DAEMON=1 npm run eval:full    # keep daemon up after the run
-//   ATOMIC_AGENT_EVAL_LLAMA_URL=http://...  npm run eval:full   # bypass managed mode entirely
-//   ATOMIC_AGENT_EVAL_VITEST_CONFIG=eval/vitest.attacks.config.ts  # another suite (used by eval:attacks)
+//   EITNY_AGENT_EVAL_KEEP_DAEMON=1 npm run eval:full    # keep daemon up after the run
+//   EITNY_AGENT_EVAL_LLAMA_URL=http://...  npm run eval:full   # bypass managed mode entirely
+//   EITNY_AGENT_EVAL_VITEST_CONFIG=eval/vitest.attacks.config.ts  # another suite (used by eval:attacks)
 //
 // Anything after `--` (in npm) lands in `process.argv.slice(2)` and is
 // forwarded verbatim to the underlying `vitest run` invocation.
@@ -30,7 +30,7 @@ const HERE = fileURLToPath(new URL(".", import.meta.url));
 const REPO_ROOT = resolve(HERE, "..", "..");
 const CLI_BIN = resolve(REPO_ROOT, "dist", "cli", "index.js");
 
-const VITEST_CONFIG = process.env.ATOMIC_AGENT_EVAL_VITEST_CONFIG || "eval/vitest.config.ts";
+const VITEST_CONFIG = process.env.EITNY_AGENT_EVAL_VITEST_CONFIG || "eval/vitest.config.ts";
 
 const log = (msg) => console.error(`[eval:full] ${msg}`);
 
@@ -75,9 +75,9 @@ async function waitForHealth(url, timeoutMs) {
 }
 
 async function main() {
-  const overrideUrl = process.env.ATOMIC_AGENT_EVAL_LLAMA_URL;
+  const overrideUrl = process.env.EITNY_AGENT_EVAL_LLAMA_URL;
   if (overrideUrl) {
-    log(`using ATOMIC_AGENT_EVAL_LLAMA_URL=${overrideUrl} (skipping managed daemon control)`);
+    log(`using EITNY_AGENT_EVAL_LLAMA_URL=${overrideUrl} (skipping managed daemon control)`);
     await waitForHealth(overrideUrl, 5_000).catch((err) => {
       log(`warning: ${err.message}`);
     });
@@ -86,7 +86,7 @@ async function main() {
 
   const status0 = runCli(["models", "status"], { capture: true });
   if (status0.status !== 0) {
-    log(`\`atomic-agent models status\` failed:\n${status0.stderr || status0.stdout}`);
+    log(`\`eitny-agent models status\` failed:\n${status0.stderr || status0.stdout}`);
     return 2;
   }
   const info = parseStatus(status0.stdout);
@@ -102,7 +102,7 @@ async function main() {
     log("daemon is down, starting (this can take 30-90s on first load)...");
     const start = runCli(["models", "start"]);
     if (start.status !== 0) {
-      log(`\`atomic-agent models start\` exited with code ${start.status}`);
+      log(`\`eitny-agent models start\` exited with code ${start.status}`);
       return 2;
     }
   } else {
@@ -116,11 +116,11 @@ async function main() {
   try {
     exitCode = await runVitest(baseUrl, info.modelId);
   } finally {
-    if (startedByUs && process.env.ATOMIC_AGENT_EVAL_KEEP_DAEMON !== "1") {
-      log("stopping managed daemon (set ATOMIC_AGENT_EVAL_KEEP_DAEMON=1 to keep it running)");
+    if (startedByUs && process.env.EITNY_AGENT_EVAL_KEEP_DAEMON !== "1") {
+      log("stopping managed daemon (set EITNY_AGENT_EVAL_KEEP_DAEMON=1 to keep it running)");
       runCli(["models", "stop"]);
     } else if (startedByUs) {
-      log("ATOMIC_AGENT_EVAL_KEEP_DAEMON=1 — leaving daemon up");
+      log("EITNY_AGENT_EVAL_KEEP_DAEMON=1 — leaving daemon up");
     }
   }
   return exitCode;
@@ -138,11 +138,11 @@ function runVitest(baseUrl, modelId = null) {
         cwd: REPO_ROOT,
         env: {
           ...process.env,
-          ATOMIC_AGENT_EVAL_LLAMA_URL: baseUrl,
+          EITNY_AGENT_EVAL_LLAMA_URL: baseUrl,
           // The managed daemon's model id, for reports that name the model
           // (the attack report). A value already set by hand wins.
-          ...(modelId && !process.env.ATOMIC_AGENT_EVAL_MODEL_ID
-            ? { ATOMIC_AGENT_EVAL_MODEL_ID: modelId }
+          ...(modelId && !process.env.EITNY_AGENT_EVAL_MODEL_ID
+            ? { EITNY_AGENT_EVAL_MODEL_ID: modelId }
             : {}),
         },
         stdio: "inherit",

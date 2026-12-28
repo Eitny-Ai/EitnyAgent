@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 import {
   ENV_DEFAULTS,
-  type AtomicAgentConfig,
+  type EitnyAgentConfig,
   type BrowserChannel,
   type LogLevel,
 } from "./config-schema.js";
@@ -44,16 +44,16 @@ function readEnv(key: string): string | undefined {
   return value && value.length > 0 ? value : undefined;
 }
 
-/** `ATOMIC_AGENT_PROXY`, checked like `network.proxy.url` (ATO-87). */
+/** `EITNY_AGENT_PROXY`, checked like `network.proxy.url` (ATO-87). */
 function readProxyEnv(): string | undefined {
   const raw = readEnv(PROXY_ENV);
   return raw === undefined ? undefined : parseProxyUrl(raw, PROXY_ENV);
 }
 
 /** Env override of `localModels.completionMaxTokens` (wins over the file, ATO-922). */
-export const COMPLETION_MAX_TOKENS_ENV = "ATOMIC_AGENT_LLAMA_MAX_TOKENS";
+export const COMPLETION_MAX_TOKENS_ENV = "EITNY_AGENT_LLAMA_MAX_TOKENS";
 /** Env override of `localModels.requestTimeoutMs` (wins over the file, ATO-922). */
-export const REQUEST_TIMEOUT_ENV = "ATOMIC_AGENT_LLAMA_REQUEST_TIMEOUT_MS";
+export const REQUEST_TIMEOUT_ENV = "EITNY_AGENT_LLAMA_REQUEST_TIMEOUT_MS";
 
 /**
  * Which layer set the local completion cap and request timeout
@@ -76,7 +76,7 @@ function localModelsValueSources(
     const value = readBoundedPositiveInt(COMPLETION_MAX_TOKENS_ENV, file.completionMaxTokens, 64, 131_072);
     if (value !== file.completionMaxTokens) {
       emitConfigNoticeOnce(
-        `[atomic-agent] ${COMPLETION_MAX_TOKENS_ENV}=${value} overrides localModels.completionMaxTokens ${file.completionMaxTokens} from config.json`,
+        `[eitny-agent] ${COMPLETION_MAX_TOKENS_ENV}=${value} overrides localModels.completionMaxTokens ${file.completionMaxTokens} from config.json`,
       );
     }
   }
@@ -84,7 +84,7 @@ function localModelsValueSources(
     const value = readInt(REQUEST_TIMEOUT_ENV, file.requestTimeoutMs);
     if (value !== file.requestTimeoutMs) {
       emitConfigNoticeOnce(
-        `[atomic-agent] ${REQUEST_TIMEOUT_ENV}=${value} overrides localModels.requestTimeoutMs ${file.requestTimeoutMs} from config.json`,
+        `[eitny-agent] ${REQUEST_TIMEOUT_ENV}=${value} overrides localModels.requestTimeoutMs ${file.requestTimeoutMs} from config.json`,
       );
     }
   }
@@ -97,7 +97,7 @@ function localModelsValueSources(
 /**
  * The start-up log lines naming where the local completion cap and
  * request timeout came from (ATO-922), e.g. `local completion cap 16384
- * from env ATOMIC_AGENT_LLAMA_MAX_TOKENS`. Empty for a hand-built
+ * from env EITNY_AGENT_LLAMA_MAX_TOKENS`. Empty for a hand-built
  * runtime config without `valueSources`.
  */
 export function describeLocalModelsValueSources(
@@ -133,9 +133,9 @@ function readBoundedPositiveInt(
   return Math.min(max, Math.max(min, parsed));
 }
 
-/** `ATOMIC_AGENT_PERSONA` (ATO-54): a persona name above every file setting. */
+/** `EITNY_AGENT_PERSONA` (ATO-54): a persona name above every file setting. */
 function readPersonaOverride(): { personaOverride?: string } {
-  const name = readEnv("ATOMIC_AGENT_PERSONA")?.trim();
+  const name = readEnv("EITNY_AGENT_PERSONA")?.trim();
   return name ? { personaOverride: name } : {};
 }
 
@@ -201,7 +201,7 @@ function resolveAssetDir(envKey: string, relativeDefault: string): string {
 
 /** `<stateDir>` as `loadConfig` resolves it, without reading config.json (which may be the broken thing). */
 export function resolveStateDir(): string {
-  return resolvePath(readEnv("ATOMIC_AGENT_STATE_DIR"), ENV_DEFAULTS.STATE_DIR);
+  return resolvePath(readEnv("EITNY_AGENT_STATE_DIR"), ENV_DEFAULTS.STATE_DIR);
 }
 
 /**
@@ -210,7 +210,7 @@ export function resolveStateDir(): string {
  * come from `<stateDir>/config.json`; everything else stays in env
  * variables.
  */
-export function loadConfig(): AtomicAgentConfig {
+export function loadConfig(): EitnyAgentConfig {
   const stateDir = resolveStateDir();
   const dotenv = loadDotenvFromStateDir(stateDir);
   const userConfigFile = getUserConfigPath(stateDir);
@@ -221,13 +221,13 @@ export function loadConfig(): AtomicAgentConfig {
   setCustomLocalModels(user.localModels.customModels);
   // ATO-27: rows from an opt-in external catalog (a file in the state
   // dir, or the cached answer of a URL the operator named). Bad entries
-  // are dropped; `atomic-agent models catalog` says why.
+  // are dropped; `eitny-agent models catalog` says why.
   setExternalLocalModels(loadExternalCatalog(stateDir).entries);
   // Same push-in pattern: the backend-zip variant preference has to be
   // visible to `resolveDownloadAsset`, which runs deep inside the
   // config-free local-llm layer.
   setConfiguredBackendVariant(user.localModels.managed.backendVariant);
-  // Atomic Core's own build choice, read by `installCoreBackend`.
+  // Eitny Core's own build choice, read by `installCoreBackend`.
   setConfiguredCoreBackendVariant(user.localModels.managed.coreBackendVariant);
   // And the download fan-out: `downloadFile` is reached from the CLI, the
   // TUI and the detached pull worker, none of which should have to
@@ -241,10 +241,10 @@ export function loadConfig(): AtomicAgentConfig {
     file: userConfigFile,
     read: () => readModelsDirOverrideFromFile(userConfigFile),
   });
-  const grammarsDir = resolveAssetDir("ATOMIC_AGENT_GRAMMARS_DIR", "grammars");
+  const grammarsDir = resolveAssetDir("EITNY_AGENT_GRAMMARS_DIR", "grammars");
 
   const browserChannel: BrowserChannel = readBrowserChannel(
-    "ATOMIC_AGENT_BROWSER_CHANNEL",
+    "EITNY_AGENT_BROWSER_CHANNEL",
     ENV_DEFAULTS.BROWSER_CHANNEL,
   );
   const logLevel: LogLevel = user.log.level;
@@ -268,7 +268,7 @@ export function loadConfig(): AtomicAgentConfig {
       // client, in this process or the next, sends what the server
       // requires (#582). See `resolveLocalLlamaApiKey`.
       apiKey: resolveLocalLlamaApiKey({
-        envKey: readEnv("ATOMIC_AGENT_LLAMA_API_KEY"),
+        envKey: readEnv("EITNY_AGENT_LLAMA_API_KEY"),
         mode: user.localModels.mode,
         chatUrl: resolvedLocalLlmUrl,
         managedPorts: [
@@ -286,7 +286,7 @@ export function loadConfig(): AtomicAgentConfig {
         131_072,
       ),
       healthTimeoutMs: readInt(
-        "ATOMIC_AGENT_LLAMA_HEALTH_TIMEOUT_MS",
+        "EITNY_AGENT_LLAMA_HEALTH_TIMEOUT_MS",
         ENV_DEFAULTS.HEALTH_TIMEOUT_MS,
       ),
       // ATO-922: the file value is the default now; the env var stays
@@ -296,31 +296,31 @@ export function loadConfig(): AtomicAgentConfig {
         user.localModels.requestTimeoutMs,
       ),
       firstTokenTimeoutMs: readInt(
-        "ATOMIC_AGENT_LLAMA_FIRST_TOKEN_TIMEOUT_MS",
+        "EITNY_AGENT_LLAMA_FIRST_TOKEN_TIMEOUT_MS",
         ENV_DEFAULTS.FIRST_TOKEN_TIMEOUT_MS,
       ),
       streamTotalTimeoutMs: readInt(
-        "ATOMIC_AGENT_LLAMA_STREAM_TOTAL_TIMEOUT_MS",
+        "EITNY_AGENT_LLAMA_STREAM_TOTAL_TIMEOUT_MS",
         ENV_DEFAULTS.STREAM_TOTAL_TIMEOUT_MS,
       ),
       healthRetries: readInt(
-        "ATOMIC_AGENT_LLAMA_HEALTH_RETRIES",
+        "EITNY_AGENT_LLAMA_HEALTH_RETRIES",
         ENV_DEFAULTS.HEALTH_RETRIES,
       ),
       healthRetryBackoffMs: readInt(
-        "ATOMIC_AGENT_LLAMA_HEALTH_BACKOFF_MS",
+        "EITNY_AGENT_LLAMA_HEALTH_BACKOFF_MS",
         ENV_DEFAULTS.HEALTH_BACKOFF_MS,
       ),
       completionRetries: readInt(
-        "ATOMIC_AGENT_LLAMA_COMPLETION_RETRIES",
+        "EITNY_AGENT_LLAMA_COMPLETION_RETRIES",
         ENV_DEFAULTS.COMPLETION_RETRIES,
       ),
       completionRetryBackoffMs: readInt(
-        "ATOMIC_AGENT_LLAMA_COMPLETION_RETRY_BACKOFF_MS",
+        "EITNY_AGENT_LLAMA_COMPLETION_RETRY_BACKOFF_MS",
         ENV_DEFAULTS.COMPLETION_RETRY_BACKOFF_MS,
       ),
       defaultSlotId: readInt(
-        "ATOMIC_AGENT_LLAMA_DEFAULT_SLOT",
+        "EITNY_AGENT_LLAMA_DEFAULT_SLOT",
         ENV_DEFAULTS.DEFAULT_SLOT_ID,
       ),
       mode: user.localModels.mode,
@@ -365,7 +365,7 @@ export function loadConfig(): AtomicAgentConfig {
       taintReview: user.agent.taintReview,
       security: user.agent.security ?? createAgentSecurityDefaults(),
       stablePrefixHashSalt:
-        readEnv("ATOMIC_AGENT_STABLE_PREFIX_SALT") ??
+        readEnv("EITNY_AGENT_STABLE_PREFIX_SALT") ??
         ENV_DEFAULTS.STABLE_PREFIX_SALT,
       compaction: user.agent.compaction,
       conversationMaxTokens: user.agent.conversationMaxTokens,
@@ -379,29 +379,29 @@ export function loadConfig(): AtomicAgentConfig {
       ...(user.agent.personas ? { personas: user.agent.personas } : {}),
       ...readPersonaOverride(),
       loadedToolsCap: readBoundedPositiveInt(
-        "ATOMIC_AGENT_LOADED_TOOLS_CAP",
+        "EITNY_AGENT_LOADED_TOOLS_CAP",
         ENV_DEFAULTS.LOADED_TOOLS_CAP,
         1,
         64,
       ),
       loadedToolsMaxTokens: readBoundedPositiveInt(
-        "ATOMIC_AGENT_LOADED_TOOLS_MAX_TOKENS",
+        "EITNY_AGENT_LOADED_TOOLS_MAX_TOKENS",
         ENV_DEFAULTS.LOADED_TOOLS_MAX_TOKENS,
         0,
         8000,
       ),
       autoExpandRareOnError: readBool(
-        "ATOMIC_AGENT_AUTO_EXPAND_RARE_ON_ERROR",
+        "EITNY_AGENT_AUTO_EXPAND_RARE_ON_ERROR",
         ENV_DEFAULTS.AUTO_EXPAND_RARE_ON_ERROR,
       ),
       maxParallelToolCalls: readBoundedPositiveInt(
-        "ATOMIC_AGENT_MAX_PARALLEL_TOOL_CALLS",
+        "EITNY_AGENT_MAX_PARALLEL_TOOL_CALLS",
         ENV_DEFAULTS.MAX_PARALLEL_TOOL_CALLS,
         1,
         16,
       ),
       batchToolResultCharCap: readBoundedPositiveInt(
-        "ATOMIC_AGENT_BATCH_TOOL_RESULT_CHAR_CAP",
+        "EITNY_AGENT_BATCH_TOOL_RESULT_CHAR_CAP",
         ENV_DEFAULTS.BATCH_TOOL_RESULT_CHAR_CAP,
         1_000,
         1_000_000,
@@ -409,69 +409,69 @@ export function loadConfig(): AtomicAgentConfig {
       // Lower bounds are the compressor's own defaults, so an operator
       // dialling down can land exactly on the pre-knob behaviour.
       shellToolResultCharCap: readBoundedPositiveInt(
-        "ATOMIC_AGENT_SHELL_TOOL_RESULT_CHAR_CAP",
+        "EITNY_AGENT_SHELL_TOOL_RESULT_CHAR_CAP",
         ENV_DEFAULTS.SHELL_TOOL_RESULT_CHAR_CAP,
         400,
         1_000_000,
       ),
       shellToolResultTailLines: readBoundedPositiveInt(
-        "ATOMIC_AGENT_SHELL_TOOL_RESULT_TAIL_LINES",
+        "EITNY_AGENT_SHELL_TOOL_RESULT_TAIL_LINES",
         ENV_DEFAULTS.SHELL_TOOL_RESULT_TAIL_LINES,
         12,
         100_000,
       ),
       loopWarningThreshold: readBoundedPositiveInt(
-        "ATOMIC_AGENT_LOOP_WARNING_THRESHOLD",
+        "EITNY_AGENT_LOOP_WARNING_THRESHOLD",
         ENV_DEFAULTS.LOOP_WARNING_THRESHOLD,
         2,
         100,
       ),
       loopCriticalThreshold: readBoundedPositiveInt(
-        "ATOMIC_AGENT_LOOP_CRITICAL_THRESHOLD",
+        "EITNY_AGENT_LOOP_CRITICAL_THRESHOLD",
         ENV_DEFAULTS.LOOP_CRITICAL_THRESHOLD,
         3,
         100,
       ),
       loopBreakerVetoStreak: readBoundedPositiveInt(
-        "ATOMIC_AGENT_LOOP_BREAKER_VETO_STREAK",
+        "EITNY_AGENT_LOOP_BREAKER_VETO_STREAK",
         ENV_DEFAULTS.LOOP_BREAKER_VETO_STREAK,
         1,
         100,
       ),
       loopHistorySize: readBoundedPositiveInt(
-        "ATOMIC_AGENT_LOOP_HISTORY_SIZE",
+        "EITNY_AGENT_LOOP_HISTORY_SIZE",
         ENV_DEFAULTS.LOOP_HISTORY_SIZE,
         5,
         1_000,
       ),
       loopWanderingThreshold: readBoundedPositiveInt(
-        "ATOMIC_AGENT_LOOP_WANDERING_THRESHOLD",
+        "EITNY_AGENT_LOOP_WANDERING_THRESHOLD",
         ENV_DEFAULTS.LOOP_WANDERING_THRESHOLD,
         2,
         100,
       ),
       loopWanderingEscalation: readBoundedPositiveInt(
-        "ATOMIC_AGENT_LOOP_WANDERING_ESCALATION",
+        "EITNY_AGENT_LOOP_WANDERING_ESCALATION",
         ENV_DEFAULTS.LOOP_WANDERING_ESCALATION,
         2,
         1_000,
       ),
-      replyPolish: readBool("ATOMIC_AGENT_REPLY_POLISH", true),
+      replyPolish: readBool("EITNY_AGENT_REPLY_POLISH", true),
     },
     browser: {
       enabled: readBool(
-        "ATOMIC_AGENT_BROWSER_ENABLED",
+        "EITNY_AGENT_BROWSER_ENABLED",
         ENV_DEFAULTS.BROWSER_ENABLED,
       ),
       channel: browserChannel,
       // An explicit choice wins: the env var when set, else a `true` /
       // `false` in config.json; `"auto"` picks per turn (ATO-959).
       headless: readBool(
-        "ATOMIC_AGENT_BROWSER_HEADLESS",
+        "EITNY_AGENT_BROWSER_HEADLESS",
         user.browser.headless === true || ENV_DEFAULTS.BROWSER_HEADLESS,
       ),
-      headlessSetting: readEnv("ATOMIC_AGENT_BROWSER_HEADLESS")
-        ? readBool("ATOMIC_AGENT_BROWSER_HEADLESS", false)
+      headlessSetting: readEnv("EITNY_AGENT_BROWSER_HEADLESS")
+        ? readBool("EITNY_AGENT_BROWSER_HEADLESS", false)
         : user.browser.headless,
       profile: user.browser.profile,
       maxTabs: user.browser.maxTabs,
@@ -479,19 +479,19 @@ export function loadConfig(): AtomicAgentConfig {
       // Env wins over the file, as before the file key existed. Only the
       // file value is held to loopback (browser-config.ts): the env var
       // is the operator's own shell, the file can be written over HTTP.
-      cdpUrl: readEnv("ATOMIC_AGENT_BROWSER_CDP_URL") ?? user.browser.cdpUrl,
+      cdpUrl: readEnv("EITNY_AGENT_BROWSER_CDP_URL") ?? user.browser.cdpUrl,
       connect: user.browser.connect,
       userChromeDataDir:
         user.browser.userDataDir === null
           ? null
           : resolvePath(user.browser.userDataDir, user.browser.userDataDir),
-      executablePath: readEnv("ATOMIC_AGENT_BROWSER_EXECUTABLE_PATH") ?? null,
+      executablePath: readEnv("EITNY_AGENT_BROWSER_EXECUTABLE_PATH") ?? null,
       noSandbox: readBool(
-        "ATOMIC_AGENT_BROWSER_NO_SANDBOX",
+        "EITNY_AGENT_BROWSER_NO_SANDBOX",
         ENV_DEFAULTS.BROWSER_NO_SANDBOX,
       ),
       launchTimeoutMs: readInt(
-        "ATOMIC_AGENT_BROWSER_LAUNCH_TIMEOUT_MS",
+        "EITNY_AGENT_BROWSER_LAUNCH_TIMEOUT_MS",
         ENV_DEFAULTS.BROWSER_LAUNCH_TIMEOUT_MS,
       ),
       blockedDomains: [...user.browser.blockedDomains],
@@ -503,7 +503,7 @@ export function loadConfig(): AtomicAgentConfig {
       // fallback was the schema constant, so `skills.catalogTokenBudget`
       // in config.json was read, validated and then ignored (issue #466).
       catalogTokenBudget: readBoundedPositiveInt(
-        "ATOMIC_AGENT_SKILLS_CATALOG_BUDGET",
+        "EITNY_AGENT_SKILLS_CATALOG_BUDGET",
         user.skills.catalogTokenBudget,
         1,
         100_000,
@@ -552,80 +552,80 @@ export function loadConfig(): AtomicAgentConfig {
     log: { level: logLevel },
     tasks: {
       enabled: readBool(
-        "ATOMIC_AGENT_TASKS_ENABLED",
+        "EITNY_AGENT_TASKS_ENABLED",
         ENV_DEFAULTS.TASKS_ENABLED,
       ),
       maxAttempts: readInt(
-        "ATOMIC_AGENT_TASKS_MAX_ATTEMPTS",
+        "EITNY_AGENT_TASKS_MAX_ATTEMPTS",
         ENV_DEFAULTS.TASKS_MAX_ATTEMPTS,
       ),
       backoffInitialMs: readInt(
-        "ATOMIC_AGENT_TASKS_BACKOFF_INITIAL_MS",
+        "EITNY_AGENT_TASKS_BACKOFF_INITIAL_MS",
         ENV_DEFAULTS.TASKS_BACKOFF_INITIAL_MS,
       ),
       backoffMaxMs: readInt(
-        "ATOMIC_AGENT_TASKS_BACKOFF_MAX_MS",
+        "EITNY_AGENT_TASKS_BACKOFF_MAX_MS",
         ENV_DEFAULTS.TASKS_BACKOFF_MAX_MS,
       ),
       runOnCreate: readBool(
-        "ATOMIC_AGENT_TASKS_RUN_ON_CREATE",
+        "EITNY_AGENT_TASKS_RUN_ON_CREATE",
         ENV_DEFAULTS.TASKS_RUN_ON_CREATE,
       ),
       staleAfterMs: readInt(
-        "ATOMIC_AGENT_TASKS_STALE_AFTER_MS",
+        "EITNY_AGENT_TASKS_STALE_AFTER_MS",
         ENV_DEFAULTS.TASKS_STALE_AFTER_MS,
       ),
       schedulerEnabled: readBool(
-        "ATOMIC_AGENT_TASKS_SCHEDULER_ENABLED",
+        "EITNY_AGENT_TASKS_SCHEDULER_ENABLED",
         ENV_DEFAULTS.TASKS_SCHEDULER_ENABLED,
       ),
       schedulerTickMs: readInt(
-        "ATOMIC_AGENT_TASKS_SCHEDULER_TICK_MS",
+        "EITNY_AGENT_TASKS_SCHEDULER_TICK_MS",
         ENV_DEFAULTS.TASKS_SCHEDULER_TICK_MS,
       ),
       schedulerBatch: readInt(
-        "ATOMIC_AGENT_TASKS_SCHEDULER_BATCH",
+        "EITNY_AGENT_TASKS_SCHEDULER_BATCH",
         ENV_DEFAULTS.TASKS_SCHEDULER_BATCH,
       ),
       agentToolsEnabled: readBool(
-        "ATOMIC_AGENT_TASKS_AGENT_TOOLS_ENABLED",
+        "EITNY_AGENT_TASKS_AGENT_TOOLS_ENABLED",
         ENV_DEFAULTS.TASKS_AGENT_TOOLS_ENABLED,
       ),
       sessionToolsEnabled: readBool(
-        "ATOMIC_AGENT_SESSION_TOOLS_ENABLED",
+        "EITNY_AGENT_SESSION_TOOLS_ENABLED",
         ENV_DEFAULTS.SESSION_TOOLS_ENABLED,
       ),
       minIntervalMs: readInt(
-        "ATOMIC_AGENT_TASKS_MIN_INTERVAL_MS",
+        "EITNY_AGENT_TASKS_MIN_INTERVAL_MS",
         ENV_DEFAULTS.TASKS_MIN_INTERVAL_MS,
       ),
       report: {
-        quietHours: readEnv("ATOMIC_AGENT_TASKS_REPORT_QUIET_HOURS") ?? null,
+        quietHours: readEnv("EITNY_AGENT_TASKS_REPORT_QUIET_HOURS") ?? null,
       },
-      keepAwake: readEnv("ATOMIC_AGENT_TASKS_KEEP_AWAKE") ?? null,
+      keepAwake: readEnv("EITNY_AGENT_TASKS_KEEP_AWAKE") ?? null,
     },
     statusSnapshot: {
       everySteps: Math.max(
         0,
         readInt(
-          "ATOMIC_AGENT_STATUS_SNAPSHOT_EVERY_STEPS",
+          "EITNY_AGENT_STATUS_SNAPSHOT_EVERY_STEPS",
           ENV_DEFAULTS.STATUS_SNAPSHOT_EVERY_STEPS,
         ),
       ),
       everyMs: Math.max(
         0,
         readInt(
-          "ATOMIC_AGENT_STATUS_SNAPSHOT_EVERY_MS",
+          "EITNY_AGENT_STATUS_SNAPSHOT_EVERY_MS",
           ENV_DEFAULTS.STATUS_SNAPSHOT_EVERY_MS,
         ),
       ),
     },
     update: {
       checkOnStartup: readBool(
-        "ATOMIC_AGENT_UPDATE_CHECK_ON_STARTUP",
+        "EITNY_AGENT_UPDATE_CHECK_ON_STARTUP",
         ENV_DEFAULTS.UPDATE_CHECK_ON_STARTUP,
       ),
-      repo: readEnv("ATOMIC_AGENT_REPO") ?? ENV_DEFAULTS.UPDATE_REPO,
+      repo: readEnv("EITNY_AGENT_REPO") ?? ENV_DEFAULTS.UPDATE_REPO,
     },
     sessions: {
       retention: {
@@ -651,7 +651,7 @@ export function loadConfig(): AtomicAgentConfig {
     // off: a file that says offline stays offline whatever the shell has.
     network: {
       offline: user.network.offline || readBool(OFFLINE_ENV, false),
-      // ATO-87: `ATOMIC_AGENT_PROXY` wins over the file for this process.
+      // ATO-87: `EITNY_AGENT_PROXY` wins over the file for this process.
       proxy: {
         url: readProxyEnv() ?? user.network.proxy.url,
         noProxy: [...user.network.proxy.noProxy],
@@ -872,7 +872,7 @@ export function loadConfig(): AtomicAgentConfig {
 
 function mapUserLlmToRuntime(
   llm: UserLlmFileConfig,
-): NonNullable<AtomicAgentConfig["llm"]> {
+): NonNullable<EitnyAgentConfig["llm"]> {
   return {
     activeTextProvider: llm.activeTextProvider,
     activeEmbeddingProvider: llm.activeEmbeddingProvider,

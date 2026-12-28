@@ -82,13 +82,13 @@ describe("TuiTelegramOrchestrator", () => {
 
   beforeEach(() => {
     stateDir = mkdtempSync(join(tmpdir(), "tui-telegram-orch-"));
-    process.env.ATOMIC_AGENT_STATE_DIR = stateDir;
+    process.env.EITNY_AGENT_STATE_DIR = stateDir;
     delete process.env.TELEGRAM_BOT_TOKEN;
     resetConfigCache();
   });
 
   afterEach(() => {
-    delete process.env.ATOMIC_AGENT_STATE_DIR;
+    delete process.env.EITNY_AGENT_STATE_DIR;
     delete process.env.TELEGRAM_BOT_TOKEN;
     resetConfigCache();
     vi.useRealTimers();

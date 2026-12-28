@@ -4,7 +4,7 @@ import { posix } from "node:path";
 
 /**
  * ATO-619: the Linux x64 builds of the stable turboquant repo
- * (`AtomicBot-ai/atomic-llama-cpp-turboquant`, the one Atomic Core installs
+ * (`AtomicBot-ai/atomic-llama-cpp-turboquant`, the one Eitny Core installs
  * from). Every zip carries `build/bin/llama-server` and the dispatched CPU
  * backends; the CUDA zips also bundle their CUDA runtime (`libcudart`,
  * `libcublas`), the ROCm zip needs a HIP runtime on the host, the Vulkan
@@ -34,7 +34,7 @@ export function isLinuxX64AcceleratedAsset(assetName: string): boolean {
 }
 
 /**
- * Driver floors Atomic Core applies to the fork's Linux CUDA builds
+ * Driver floors Eitny Core applies to the fork's Linux CUDA builds
  * (`TURBOQUANT_CUDA_DRIVER_FLOORS.linux` in Core's `backend/turboquant.ts`).
  * Kept identical so the direct llama-server path and Core pick the same
  * build on the same machine.

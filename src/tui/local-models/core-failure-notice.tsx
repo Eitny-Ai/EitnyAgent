@@ -6,7 +6,7 @@ import { showsCoreFailureNotice, type LocalModelsPanelState } from "./local-mode
 export const CORE_FAILURE_NOTICE_ROWS = 6;
 
 /**
- * Atomic Core could not be installed or started: what happened, and the
+ * Eitny Core could not be installed or started: what happened, and the
  * one way forward (download again). Never a dead end, never a silent failure.
  */
 export function CoreFailureNotice({ panel }: { panel: LocalModelsPanelState }): ReactElement | null {
@@ -22,7 +22,7 @@ export function CoreFailureNotice({ panel }: { panel: LocalModelsPanelState }): 
       width="100%"
     >
       <Text bold color="red">
-        ⚠ Atomic Chat engine is not available
+        ⚠ EitnyChat engine is not available
       </Text>
       <Text>{failure.reason}</Text>
       <Text>

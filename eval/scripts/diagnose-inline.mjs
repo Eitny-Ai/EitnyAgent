@@ -142,8 +142,8 @@ async function main() {
       cwd: REPO_ROOT,
       env: {
         ...process.env,
-        ATOMIC_AGENT_STATE_DIR: stateDir,
-        ATOMIC_AGENT_LOG_LEVEL: "debug",
+        EITNY_AGENT_STATE_DIR: stateDir,
+        EITNY_AGENT_LOG_LEVEL: "debug",
         FORCE_COLOR: "0",
         NO_COLOR: "1",
       },

@@ -1,5 +1,5 @@
 /**
- * Which Atomic Core providers can run speculative decoding (ATO-452).
+ * Which Eitny Core providers can run speculative decoding (ATO-452).
  *
  * Core's load call takes `mtp` and `dflash` switches, but its argument
  * builder clears both for the `llamacpp` provider (the TurboQuant fork

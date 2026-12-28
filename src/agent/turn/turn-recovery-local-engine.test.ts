@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-  ATOMIC_CHAT_NOT_RUNNING_CODE,
-  ATOMIC_CHAT_NOT_RUNNING_MESSAGE,
-  AtomicChatNotRunningError,
+  EITNY_CHAT_NOT_RUNNING_CODE,
+  EITNY_CHAT_NOT_RUNNING_MESSAGE,
+  EitnyChatNotRunningError,
   LOCAL_ENGINE_DOWN_CODE,
   LOCAL_ENGINE_DOWN_MESSAGE,
   LOCAL_PORT_TAKEN_CODE,
@@ -16,7 +16,7 @@ import { classifyFailureCause } from "../../llm/reliability/index.js";
 import { attachFailingLink } from "../../llm/fallback/failed-attempts.js";
 import { createEmptySessionState } from "../../session/session-state.js";
 import type { AgentLoopEvent, LocalEngineState, LocalEngineVerdict } from "../agent-contract.js";
-import { ATOMIC_CHAT_START_GRACE_MS, LOCAL_ENGINE_NO_PROCESS_CEILING_MS, LOCAL_ENGINE_RESTART_GRACE_MS, recoverTurnStep, type TurnRecoveryContext } from "./turn-recovery.js";
+import { EITNY_CHAT_START_GRACE_MS, LOCAL_ENGINE_NO_PROCESS_CEILING_MS, LOCAL_ENGINE_RESTART_GRACE_MS, recoverTurnStep, type TurnRecoveryContext } from "./turn-recovery.js";
 import { createTurnLoopState } from "./turn-state.js";
 
 /**
@@ -165,26 +165,26 @@ describe("turn recovery: managed local engine down", () => {
 });
 
 /**
- * ATO-1278: the `atomic-chat` link is the Atomic Chat app's server. A
+ * ATO-1278: the `eitny-chat` link is the EitnyChat app's server. A
  * connection it refuses outright, past a short start grace, ends the turn
- * with `AtomicChatNotRunningError` instead of the five-minute wait. Other
+ * with `EitnyChatNotRunningError` instead of the five-minute wait. Other
  * failures there, and every other provider, keep the wait.
  */
-describe("turn recovery: Atomic Chat app not running", () => {
-  const ATOMIC_CHAT_URL = "http://127.0.0.1:1337/v1/chat/completions";
+describe("turn recovery: EitnyChat app not running", () => {
+  const EITNY_CHAT_URL = "http://127.0.0.1:1337/v1/chat/completions";
 
-  function refusedAtomicChat(code = "ECONNREFUSED"): TransportError {
-    const err = new TransportError("fetch failed", null, ATOMIC_CHAT_URL, {
+  function refusedEitnyChat(code = "ECONNREFUSED"): TransportError {
+    const err = new TransportError("fetch failed", null, EITNY_CHAT_URL, {
       cause: Object.assign(new Error(`connect ${code} 127.0.0.1:1337`), { code }),
     });
-    attachFailingLink(err, "atomic-chat");
+    attachFailingLink(err, "eitny-chat");
     return err;
   }
 
-  /** The runtime's reading in miniature: only the atomic-chat link is the app. */
+  /** The runtime's reading in miniature: only the eitny-chat link is the app. */
   function app() {
     return vi.fn((providerId: string | undefined): LocalEngineState =>
-      providerId === "atomic-chat" ? "atomic_chat_app" : "unknown");
+      providerId === "eitny-chat" ? "eitny_chat_app" : "unknown");
   }
 
   it("ECONNREFUSED ends the turn after two quick retries, with its own reason code", () => {
@@ -192,7 +192,7 @@ describe("turn recovery: Atomic Chat app not running", () => {
     const events: AgentLoopEvent[] = [];
     const deps = { localEngineState: app(), onEvent: (e: AgentLoopEvent) => events.push(e) };
     const waits: number[] = [];
-    const err = refusedAtomicChat();
+    const err = refusedEitnyChat();
     let ended: ReturnType<typeof recoverTurnStep> | undefined;
     for (;;) {
       const decision = recoverTurnStep(err, context(), deps, turn);
@@ -204,47 +204,47 @@ describe("turn recovery: Atomic Chat app not running", () => {
       turn.outageWaitedMs += decision.nextRetryMs;
     }
     expect(waits).toEqual([2_000, 2_000]);
-    expect(turn.outageWaitedMs).toBe(ATOMIC_CHAT_START_GRACE_MS);
+    expect(turn.outageWaitedMs).toBe(EITNY_CHAT_START_GRACE_MS);
     expect(ended?.kind).toBe("failure");
     if (ended?.kind !== "failure") return;
     expect(ended.category).toBe("transport");
-    expect(ended.runError).toBeInstanceOf(AtomicChatNotRunningError);
-    expect(ended.runError.message).toBe(ATOMIC_CHAT_NOT_RUNNING_MESSAGE);
-    expect((ended.runError as AtomicChatNotRunningError).reasonCode).toBe(ATOMIC_CHAT_NOT_RUNNING_CODE);
+    expect(ended.runError).toBeInstanceOf(EitnyChatNotRunningError);
+    expect(ended.runError.message).toBe(EITNY_CHAT_NOT_RUNNING_MESSAGE);
+    expect((ended.runError as EitnyChatNotRunningError).reasonCode).toBe(EITNY_CHAT_NOT_RUNNING_CODE);
     expect((ended.runError as { cause?: unknown }).cause).toBe(err);
-    expect(classifyFailureCause(ended.runError, "transport").cause).toBe("atomic_chat_not_running");
+    expect(classifyFailureCause(ended.runError, "transport").cause).toBe("eitny_chat_not_running");
     expect(events.at(-1)).toMatchObject({ type: "loop_failed" });
   });
 
   it("during the grace the turn waits, so an app that is starting is picked up", () => {
     const turn = createTurnLoopState();
-    turn.outageWaitedMs = ATOMIC_CHAT_START_GRACE_MS - 1;
-    const decision = recoverTurnStep(refusedAtomicChat(), context(), { localEngineState: app() }, turn);
+    turn.outageWaitedMs = EITNY_CHAT_START_GRACE_MS - 1;
+    const decision = recoverTurnStep(refusedEitnyChat(), context(), { localEngineState: app() }, turn);
     expect(decision).toEqual({ kind: "wait", nextRetryMs: 2_000 });
   });
 
   it("with waiting disabled it ends at once with the same reason", () => {
-    const decision = recoverTurnStep(refusedAtomicChat(), context({ providerWaitCfg: { enabled: false, maxWaitMs: 300_000 } }), { localEngineState: app() }, createTurnLoopState());
+    const decision = recoverTurnStep(refusedEitnyChat(), context({ providerWaitCfg: { enabled: false, maxWaitMs: 300_000 } }), { localEngineState: app() }, createTurnLoopState());
     expect(decision.kind).toBe("failure");
-    if (decision.kind === "failure") expect(decision.runError).toBeInstanceOf(AtomicChatNotRunningError);
+    if (decision.kind === "failure") expect(decision.runError).toBeInstanceOf(EitnyChatNotRunningError);
   });
 
-  it("an HTTP 500 from Atomic Chat is an app that answered: the wait is unchanged", () => {
+  it("an HTTP 500 from EitnyChat is an app that answered: the wait is unchanged", () => {
     const turn = createTurnLoopState();
     turn.outageWaitedMs = 60_000;
-    const err = new TransportError("atomic chat 500", 500, ATOMIC_CHAT_URL);
-    attachFailingLink(err, "atomic-chat");
+    const err = new TransportError("eitny chat 500", 500, EITNY_CHAT_URL);
+    attachFailingLink(err, "eitny-chat");
     const probe = app();
     const decision = recoverTurnStep(err, context(), { localEngineState: probe }, turn);
     expect(decision).toEqual({ kind: "wait", nextRetryMs: 2_000 });
     expect(probe).not.toHaveBeenCalled();
   });
 
-  it("a reset or timeout on the Atomic Chat link is not a refusal: the wait is unchanged", () => {
+  it("a reset or timeout on the EitnyChat link is not a refusal: the wait is unchanged", () => {
     const turn = createTurnLoopState();
     turn.outageWaitedMs = 60_000;
     turn.outageAttempts = 3;
-    const decision = recoverTurnStep(refusedAtomicChat("ECONNRESET"), context(), { localEngineState: app() }, turn);
+    const decision = recoverTurnStep(refusedEitnyChat("ECONNRESET"), context(), { localEngineState: app() }, turn);
     expect(decision).toEqual({ kind: "wait", nextRetryMs: 16_000 });
   });
 
@@ -258,10 +258,10 @@ describe("turn recovery: Atomic Chat app not running", () => {
     expect(probe).toHaveBeenCalledWith("ollama");
   });
 
-  it("the Atomic Chat link as a fallback tail (runtime answers unknown) keeps the wait", () => {
+  it("the EitnyChat link as a fallback tail (runtime answers unknown) keeps the wait", () => {
     const turn = createTurnLoopState();
     turn.outageWaitedMs = 60_000;
-    const decision = recoverTurnStep(refusedAtomicChat(), context(), { localEngineState: () => "unknown" }, turn);
+    const decision = recoverTurnStep(refusedEitnyChat(), context(), { localEngineState: () => "unknown" }, turn);
     expect(decision).toEqual({ kind: "wait", nextRetryMs: 2_000 });
   });
 });

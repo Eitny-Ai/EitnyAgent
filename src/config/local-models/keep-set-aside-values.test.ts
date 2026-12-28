@@ -18,7 +18,7 @@ beforeEach(() => {
   setConfigNoticeSink(() => {});
   const tree = structuredClone(USER_CONFIG_DEFAULTS) as Record<string, any>;
   tree.version = USER_CONFIG_VERSION;
-  tree.localModels.managed = { ...tree.localModels.managed, modelId: "qwen-9.9-from-the-future", engine: "atomic-core-next", backendVariant: "future-gpu" };
+  tree.localModels.managed = { ...tree.localModels.managed, modelId: "qwen-9.9-from-the-future", engine: "eitny-core-next", backendVariant: "future-gpu" };
   writeFileSync(path, JSON.stringify(tree));
 });
 afterEach(() => { setConfigNoticeSink(null); rmSync(dir, { recursive: true, force: true }); });
@@ -30,7 +30,7 @@ describe("set-aside values survive a whole-file write (ATO-1239)", () => {
     writeUserConfigFileSync(path, { ...parsed, log: { ...parsed.log, level: "debug" } });
     const m = disk().localModels.managed;
     expect(m.modelId).toBe("qwen-9.9-from-the-future");
-    expect(m.engine).toBe("atomic-core-next");
+    expect(m.engine).toBe("eitny-core-next");
     expect(m.backendVariant).toBe("future-gpu");
   });
 
@@ -44,7 +44,7 @@ describe("set-aside values survive a whole-file write (ATO-1239)", () => {
   /* ATO-1265: the engine and variant were kept unconditionally, so a choice made here was put back to the newer value. */
   it("an engine chosen here replaces the newer build's engine; the variant nobody touched stays", () => {
     const parsed = readUserConfigFileSync(path)!;
-    expect(parsed.localModels.managed.engine).toBe("atomic-core");
+    expect(parsed.localModels.managed.engine).toBe("eitny-core");
     writeUserConfigFileSync(path, { ...parsed, localModels: { ...parsed.localModels, managed: { ...parsed.localModels.managed, engine: "llama-server" } } });
     const m = disk().localModels.managed;
     expect(m.engine).toBe("llama-server");
@@ -58,7 +58,7 @@ describe("set-aside values survive a whole-file write (ATO-1239)", () => {
     writeUserConfigFileSync(path, { ...parsed, localModels: { ...parsed.localModels, managed: { ...parsed.localModels.managed, backendVariant: "cpu" } } });
     const m = disk().localModels.managed;
     expect(m.backendVariant).toBe("cpu");
-    expect(m.engine).toBe("atomic-core-next");
+    expect(m.engine).toBe("eitny-core-next");
   });
 
   it("after a choice here, a later unrelated write keeps that choice", () => {

@@ -39,7 +39,7 @@ export interface PolicyFile {
   /**
    * A policy URL to fetch at start. Read only from the machine-wide file:
    * there it pins the organisation's URL, which the user cannot unset the
-   * way they can unset `ATOMIC_POLICY_URL`.
+   * way they can unset `EITNY_POLICY_URL`.
    */
   url?: string;
 }

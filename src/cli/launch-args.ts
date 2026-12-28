@@ -11,15 +11,15 @@ import { parsePrintEnvShell, PRINT_ENV_SHELLS, type PrintEnvShell } from "./prin
  * - `local`: the bare local model through serve's `/local/v1` routes; the
  *   CLI sends its own tools and runs them itself. The default, as in
  *   `ollama launch`.
- * - `agent`: an Atomic Agent turn through `/v1/messages`, `/v1/responses`
+ * - `agent`: an Eitny Agent turn through `/v1/messages`, `/v1/responses`
  *   and `/v1/chat/completions`; the agent answers with its own tools and
  *   memory, the CLI is a chat window onto it (the first slice, `--agent`).
  */
 export type LaunchMode = "local" | "agent";
 
 export const LAUNCH_HELP = [
-  "Usage: atomic-agent launch [<agent>] [--agent] [--model <id>] [--print-env [--shell <s>]] [-- <agent args>]",
-  "       atomic-agent launch <agent> --config [--agent] [--model <id>]   |   launch <agent> --revert",
+  "Usage: eitny-agent launch [<agent>] [--agent] [--model <id>] [--print-env [--shell <s>]] [-- <agent args>]",
+  "       eitny-agent launch <agent> --config [--agent] [--model <id>]   |   launch <agent> --revert",
   "",
   "Start another coding CLI on this machine's local model, through `atag serve`",
   "(a running one is reused, else one is started for this run and stopped after).",
@@ -28,9 +28,9 @@ export const LAUNCH_HELP = [
   ...LAUNCH_INTEGRATIONS.map((i) => `  ${i.id.padEnd(9)} ${i.displayName} (${i.installHint})`),
   "",
   "Options:",
-  "  --agent        Talk to Atomic Agent instead of the bare model: the agent answers with its",
+  "  --agent        Talk to Eitny Agent instead of the bare model: the agent answers with its",
   "                 own tools and memory, and the CLI's own tool calls are not offered to the model.",
-  "  --model <id>   Model name the CLI sends (default: the loaded local model; atomic-agent with --agent)",
+  "  --model <id>   Model name the CLI sends (default: the loaded local model; eitny-agent with --agent)",
   "  --print-env    Print the environment and command instead of running it (keys masked)",
   "  --shell <s>    Syntax for --print-env: posix, powershell or cmd (default powershell on",
   "                 Windows, posix elsewhere)",

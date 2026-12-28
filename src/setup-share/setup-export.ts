@@ -5,7 +5,7 @@ import { pipeline } from "node:stream/promises";
 import { createGzip } from "node:zlib";
 import { pack as tarPack } from "tar-stream";
 
-import { snapshotSqlite } from "../import/atomic-desktop/sqlite-snapshot.js";
+import { snapshotSqlite } from "../import/eitny-desktop/sqlite-snapshot.js";
 import { collectSetup } from "./collect-setup.js";
 import {
   BUNDLE_FORMAT,

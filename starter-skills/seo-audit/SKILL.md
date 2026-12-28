@@ -27,14 +27,14 @@ not work around them with other tools:
 
 - GET and HEAD requests only. Never submit a form, log in, post a comment,
   add to a cart or follow a link that changes something.
-- robots.txt is read first and obeyed for the `AtomicAgent-SEO-Audit` user
+- robots.txt is read first and obeyed for the `EitnyAgent-SEO-Audit` user
   agent (or `*`). If robots.txt blocks the whole site, stop and say so. If
   robots.txt cannot be reached (server error, timeout), the script stops:
   report that and do not crawl another way.
 - Small page cap (20 pages by default, 50 at most) and a delay between
   every request (1 second by default, never under 0.5 seconds, longer when
   robots.txt sets `Crawl-delay`).
-- Requests identify themselves as `AtomicAgent-SEO-Audit/1.0`.
+- Requests identify themselves as `EitnyAgent-SEO-Audit/1.0`.
 
 Audit only a site the user named. If they point at a site they do not own,
 that is fine for a read-only check, but keep the defaults: no bigger caps,
@@ -112,7 +112,7 @@ quota is shared and is often used up (`error: rate_limited`). Then:
 1. Do not retry in a loop. Write "Speed: not measured" in the report.
 2. Tell the user they can get a free key from Google Cloud (enable the
    "PageSpeed Insights API", create an API key) and put
-   `PAGESPEED_API_KEY=...` in `~/.atomic-agent/.env`. Nothing else to
+   `PAGESPEED_API_KEY=...` in `~/.eitny-agent/.env`. Nothing else to
    set: this skill declares the key in `env_keys`, so its own scripts
    receive it, and other skills and shell commands do not.
 3. Offer the manual check: https://pagespeed.web.dev/ with their URL.

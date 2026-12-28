@@ -51,7 +51,7 @@ describe("captureEnvironmentSnapshot", () => {
         if (url.includes("18991")) {
           return {
             default_generation_settings: { n_ctx: 32768 },
-            model_path: "/Users/me/.atomic-agent/models/qwen3-30b-a3b-q4_k_m.gguf",
+            model_path: "/Users/me/.eitny-agent/models/qwen3-30b-a3b-q4_k_m.gguf",
             build_info: "b5234",
           };
         }

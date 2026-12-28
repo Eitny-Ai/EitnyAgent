@@ -62,7 +62,7 @@ export function createCapabilitiesHandler(): HttpHandler {
     // the agent could never be asked to use.
     const offered = new Set(runtime.toolDescriptors.map((d) => d.name));
     sendJson(res, 200, {
-      runtime: "atomic-agent",
+      runtime: "eitny-agent",
       capabilities: workspace ? { ...runtime.capabilities, workingDir: workspace.workingDir } : runtime.capabilities,
       paths: {
         stateDir: runtime.config.paths.stateDir,
@@ -114,7 +114,7 @@ export function createCapabilitiesHandler(): HttpHandler {
         // ATO-489: `user_question` requests on /api/events are answered
         // with POST /api/question/answer. Absent on an older agent. A
         // client gets `ask_user` in its turns only when its chat request
-        // sends `X-Atomic-Questions: 1` (with `X-Atomic-Extensions`).
+        // sends `X-Eitny-Questions: 1` (with `X-Eitny-Extensions`).
         questions: true,
         // ATO-2486: `shell_secret_input` requests on /api/events (a password an
         // interactive shell job asks for) are answered with

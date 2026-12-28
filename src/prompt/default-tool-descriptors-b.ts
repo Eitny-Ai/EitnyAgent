@@ -371,7 +371,7 @@ export const DEFAULT_TOOL_DESCRIPTORS_B: readonly ToolDescriptor[] = [
     // (`GATED_TOOLS.image`).
     name: "image.generate",
     summary:
-      "Generate pictures from a text prompt (cloud image model on OpenRouter via Atomic Chat Core; paid, so it may ask the user first). Saves image files in the working folder and returns their paths; to show them, pass the paths in reply.attachments. Write the prompt in English with subject, style, lighting and composition.",
+      "Generate pictures from a text prompt (cloud image model on OpenRouter via EitnyChat Core; paid, so it may ask the user first). Saves image files in the working folder and returns their paths; to show them, pass the paths in reply.attachments. Write the prompt in English with subject, style, lighting and composition.",
     argsSchema:
       '{ prompt: string, size?: string /* square|landscape|portrait or 1:1|16:9|9:16|4:3|3:4|3:2|2:3; default square */, count?: number /* 1..4, default 1 */, seed?: number, model?: string /* OpenRouter image model id; omit for the default */ }',
     examples: [
@@ -386,7 +386,7 @@ export const DEFAULT_TOOL_DESCRIPTORS_B: readonly ToolDescriptor[] = [
     // OpenRouter key is configured (`GATED_TOOLS.video`).
     name: "video.generate",
     summary:
-      "Generate a short video clip from a text prompt, optionally starting from an image file (cloud video model on OpenRouter via Atomic Chat Core; paid per second, so it asks the user first and takes one to a few minutes). Saves an .mp4 in the working folder and returns its path; to show it, pass the path in reply.attachments. If it answers that the model is busy, tell the user and ask which listed model to use; pass `model` only when the user names one. Write the prompt in English: subject, action, camera movement, style, sound.",
+      "Generate a short video clip from a text prompt, optionally starting from an image file (cloud video model on OpenRouter via EitnyChat Core; paid per second, so it asks the user first and takes one to a few minutes). Saves an .mp4 in the working folder and returns its path; to show it, pass the path in reply.attachments. If it answers that the model is busy, tell the user and ask which listed model to use; pass `model` only when the user names one. Write the prompt in English: subject, action, camera movement, style, sound.",
     argsSchema:
       '{ prompt: string, image?: string /* path of a png|jpg|webp first frame */, duration?: number /* seconds; default 4; the default model takes 4|6|8 */, aspect?: string /* 16:9|9:16 or landscape|portrait; default 16:9 */, resolution?: string /* 720p|1080p|4K; omit for the model default */, audio?: boolean, seed?: number, model?: string /* OpenRouter video model id; omit for the default */ }',
     examples: [
@@ -404,7 +404,7 @@ export const DEFAULT_TOOL_DESCRIPTORS_B: readonly ToolDescriptor[] = [
       '{ path: string, language?: string /* ISO code like en|ru, default auto */, model?: string /* tiny|base|small|medium|large-v3-turbo; default base */, translate?: boolean /* into English */, make_default?: boolean /* save model as the default for later calls */ }',
     tier: "rare",
     examples: [
-      '{"path":"/Users/me/.atomic-agent/inbox/telegram/2026-11-12/voice-101500.ogg"}',
+      '{"path":"/Users/me/.eitny-agent/inbox/telegram/2026-11-12/voice-101500.ogg"}',
       '{"path":"meeting.m4a","language":"ru","model":"small"}',
     ],
   },

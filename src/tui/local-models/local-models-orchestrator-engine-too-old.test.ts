@@ -24,7 +24,7 @@ vi.mock("../../local-llm/index.js", async () => {
     probeNvidiaVramMiB: vi.fn(),
     maybeAutoUpdateBackend: vi.fn(),
     // The installed engine: the fork's last stable, upstream b10298.
-    readBackendVersion: vi.fn(() => ({ tag: "Atomic Core 0.24.14 · b10298-2.1.0", downloadedAt: "x", asset: "macos-arm64" })),
+    readBackendVersion: vi.fn(() => ({ tag: "Eitny Core 0.24.14 · b10298-2.1.0", downloadedAt: "x", asset: "macos-arm64" })),
   };
 });
 
@@ -48,7 +48,7 @@ describe("LocalModelsOrchestrator: models newer than the engine", () => {
 
   beforeEach(() => {
     stateDir = mkdtempSync(join(tmpdir(), "local-models-too-old-"));
-    process.env.ATOMIC_AGENT_STATE_DIR = stateDir;
+    process.env.EITNY_AGENT_STATE_DIR = stateDir;
     resetConfigCache();
     vi.mocked(localLlm.startChatAndEmbeddingDaemons).mockReset();
     vi.mocked(localLlm.resolveManagedDevice).mockReset().mockResolvedValue(undefined);
@@ -58,7 +58,7 @@ describe("LocalModelsOrchestrator: models newer than the engine", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
-    delete process.env.ATOMIC_AGENT_STATE_DIR;
+    delete process.env.EITNY_AGENT_STATE_DIR;
     resetConfigCache();
     rmSync(stateDir, { recursive: true, force: true });
   });
@@ -68,7 +68,7 @@ describe("LocalModelsOrchestrator: models newer than the engine", () => {
     mkdirSync(dirname(log), { recursive: true });
     writeFileSync(log, text);
   }
-  const QWEN4_RUN = "[atomic-agent] launch: model qwen-3.5-4b (qwen35, 32 layers, trained context 262144)\n"
+  const QWEN4_RUN = "[eitny-agent] launch: model qwen-3.5-4b (qwen35, 32 layers, trained context 262144)\n"
     + "llama_model_load: error loading model: error loading model vocabulary: unknown pre-tokenizer type: 'qwen4'\n";
 
   it("puts the update sentence in front of a failed start whose own log names an unknown pre-tokenizer", async () => {
@@ -138,7 +138,7 @@ describe("LocalModelsOrchestrator: models newer than the engine", () => {
     return { orchestrator, actions };
   }
 
-  /** Managed mode on the Atomic Core engine with a chat model file on disk. */
+  /** Managed mode on the Eitny Core engine with a chat model file on disk. */
   function prepare(weights: Buffer, modelId: "qwen-3.5-4b" | "gemma-4-e4b" = "qwen-3.5-4b"): void {
     const dataDir = getConfig().paths.localModelsDataDir;
     const def = localLlm.getLocalModelDef(modelId);
@@ -146,7 +146,7 @@ describe("LocalModelsOrchestrator: models newer than the engine", () => {
     writeFileSync(resolveModelFilePath(dataDir, def.id, def.filename), weights);
     persistUserLocalModelsConfig({
       mode: "managed",
-      managed: { engine: "atomic-core", modelId },
+      managed: { engine: "eitny-core", modelId },
     });
     resetConfigCache();
   }

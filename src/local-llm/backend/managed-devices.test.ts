@@ -8,7 +8,7 @@ import { CORE_VERSION, coreVersionDir } from "../core/core-state.js";
 import { resolveManagedDevice } from "./gpu-devices.js";
 import { CORE_BACKEND_MISSING, managedDeviceSource, managedDeviceTable, probeManagedDevices } from "./managed-devices.js";
 
-/** Atomic Core with its backend installed: `backend.json` naming a llama-server under Core's data dir. */
+/** Eitny Core with its backend installed: `backend.json` naming a llama-server under Core's data dir. */
 function stageCoreBackend(dataDir: string, script: string[]): { bin: string; runs: string } {
   const binDir = join(coreVersionDir(dataDir, CORE_VERSION), "data", "llamacpp", "backends", "b9001", "macos-arm64", "build", "bin");
   mkdirSync(binDir, { recursive: true });
@@ -35,21 +35,21 @@ describe("managedDeviceSource / managedDeviceTable", () => {
     }
   });
 
-  it("under atomic-core with no backend installed has nothing to ask, and says so", async () => {
+  it("under eitny-core with no backend installed has nothing to ask, and says so", async () => {
     const dataDir = mkdtempSync(join(tmpdir(), "managed-devices-none-"));
     try {
-      expect(managedDeviceSource(dataDir, "atomic-core")).toBeNull();
-      const table = managedDeviceTable(dataDir, "atomic-core");
+      expect(managedDeviceSource(dataDir, "eitny-core")).toBeNull();
+      const table = managedDeviceTable(dataDir, "eitny-core");
       expect(await table()).toEqual([]);
       expect(table.failure()).toBe(CORE_BACKEND_MISSING);
-      expect(await probeManagedDevices(dataDir, "atomic-core")).toEqual({ devices: [], error: CORE_BACKEND_MISSING });
+      expect(await probeManagedDevices(dataDir, "eitny-core")).toEqual({ devices: [], error: CORE_BACKEND_MISSING });
     } finally {
       rmSync(dataDir, { recursive: true, force: true });
     }
   });
 
   it.skipIf(process.platform === "win32")(
-    "under atomic-core asks the llama-server Core recorded, once a launch, with Core's library path",
+    "under eitny-core asks the llama-server Core recorded, once a launch, with Core's library path",
     async () => {
       const dataDir = mkdtempSync(join(tmpdir(), "managed-devices-core-"));
       try {
@@ -57,12 +57,12 @@ describe("managedDeviceSource / managedDeviceTable", () => {
           'echo "Available devices:"',
           'echo "  CUDA0: NVIDIA GeForce RTX 4090 (24564 MiB, 23000 MiB free)"',
         ]);
-        const source = managedDeviceSource(dataDir, "atomic-core");
+        const source = managedDeviceSource(dataDir, "eitny-core");
         expect(source?.binPath).toBe(bin);
         const libVar = process.platform === "darwin" ? "DYLD_LIBRARY_PATH" : "LD_LIBRARY_PATH";
         expect(source?.spawn?.env?.[libVar]?.split(":")[0]).toBe(join(bin, ".."));
 
-        const table = managedDeviceTable(dataDir, "atomic-core");
+        const table = managedDeviceTable(dataDir, "eitny-core");
         expect(await resolveManagedDevice("unused", "auto", { listDevices: table })).toBe("CUDA0");
         expect((await table())[0]).toMatchObject({ id: "CUDA0", freeMemMiB: 23_000 });
         expect(table.failure()).toBeNull();
@@ -79,7 +79,7 @@ describe("managedDeviceSource / managedDeviceTable", () => {
       const dataDir = mkdtempSync(join(tmpdir(), "managed-devices-broken-"));
       try {
         stageCoreBackend(dataDir, ['echo "dyld: Library not loaded: @rpath/libggml.dylib" >&2', "exit 134"]);
-        const probe = await probeManagedDevices(dataDir, "atomic-core");
+        const probe = await probeManagedDevices(dataDir, "eitny-core");
         expect(probe.devices).toEqual([]);
         expect(probe.error).toBe("dyld: Library not loaded: @rpath/libggml.dylib");
       } finally {

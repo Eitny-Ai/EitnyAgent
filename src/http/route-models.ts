@@ -14,10 +14,10 @@ export function createModelsHandler(): HttpHandler {
       object: "list",
       data: [
         {
-          id: "atomic-agent",
+          id: "eitny-agent",
           object: "model",
           created: MODEL_CREATED,
-          owned_by: "atomic-agent",
+          owned_by: "eitny-agent",
         },
       ],
     });

@@ -52,7 +52,7 @@ const CLOUD_STEPS = 0;
 const CLOUD_CFG_SCALE = 0;
 
 /** Until local image models can be installed (ATO-411), `model: "local"` gets this. */
-const NO_LOCAL_YET = "Local image models are not available in Atomic Agent yet; they come in a later update. Without `model`, the picture is made in the cloud with the OpenRouter key.";
+const NO_LOCAL_YET = "Local image models are not available in Eitny Agent yet; they come in a later update. Without `model`, the picture is made in the cloud with the OpenRouter key.";
 const NO_KEY = "Image generation needs an OpenRouter API key for now (local image models come in a later update). Add one in the provider settings and try again.";
 
 export interface ImageGenerateToolOptions extends DangerousToolOptions {
@@ -225,7 +225,7 @@ function plural(count: number): string { return count === 1 ? "1 image" : `${cou
 
 /**
  * `image.generate { prompt, size?, count?, seed?, model? }` — draw
- * pictures through Atomic Chat Core and save them as files in the
+ * pictures through EitnyChat Core and save them as files in the
  * session's working folder. The agent shows them by passing the paths
  * to `reply { attachments }`.
  *
@@ -259,7 +259,7 @@ export function buildImageGenerateTool(options: ImageGenerateToolOptions): ToolD
         tool: IMAGE_GENERATE_TOOL,
         category: "paid_generation",
         reason: `generate ${plural(args.count)} on OpenRouter with ${args.model ?? "the default image model"} (paid by the OpenRouter account) and save ${args.count === 1 ? "it" : "them"} in the working folder` +
-          (installFirst ? "; first downloads the Atomic Chat engine (about 100 MB)" : ""),
+          (installFirst ? "; first downloads the EitnyChat engine (about 100 MB)" : ""),
         preview: args.prompt,
         affectedResources: ["openrouter.ai"],
       }, ctx.signal);

@@ -326,13 +326,13 @@ describe("splitCommandSegments", () => {
 
 describe("dangerous.plugin_code_consent", () => {
   it.each([
-    "atomic-agent plugin allow-code demo",
+    "eitny-agent plugin allow-code demo",
     "atag plugin allow-code demo",
-    "npx atomic-agent plugin allow-code demo",
+    "npx eitny-agent plugin allow-code demo",
     "node dist/index.js plugin allow-code demo",
-    "atomic-agent plugin install ./demo --accept-code --acknowledge-risk --yes",
-    "atomic-agent plugin update demo --accept-code",
-    "cd x && atomic-agent plugin allow-code demo",
+    "eitny-agent plugin install ./demo --accept-code --acknowledge-risk --yes",
+    "eitny-agent plugin update demo --accept-code",
+    "cd x && eitny-agent plugin allow-code demo",
   ])("%s requires approval as dangerous", (line) => {
     expect(guardLine(line)).toMatchObject({
       action: "approval_required",
@@ -341,10 +341,10 @@ describe("dangerous.plugin_code_consent", () => {
   });
 
   it.each([
-    "atomic-agent plugin list",
-    "atomic-agent plugin deny-code demo",
-    "atomic-agent plugin install ./demo",
-    "atomic-agent plugin update demo",
+    "eitny-agent plugin list",
+    "eitny-agent plugin deny-code demo",
+    "eitny-agent plugin install ./demo",
+    "eitny-agent plugin update demo",
   ])("%s stays on the ordinary path", (line) => {
     expectNotDangerous(line);
   });
@@ -352,14 +352,14 @@ describe("dangerous.plugin_code_consent", () => {
 
 describe("dangerous.secrets_value_access", () => {
   it.each([
-    "atomic-agent config secrets get OPENAI_API_KEY",
+    "eitny-agent config secrets get OPENAI_API_KEY",
     "atag config secrets get OPENAI_API_KEY",
-    "npx atomic-agent config secrets get OPENAI_API_KEY",
+    "npx eitny-agent config secrets get OPENAI_API_KEY",
     "node dist/index.js config secrets get OPENAI_API_KEY",
     "atag config secrets get OPENAI_API_KEY | base64",
-    "cd x && atomic-agent config secrets get OPENAI_API_KEY",
-    "echo sk-x | atomic-agent config secrets set OPENAI_API_KEY",
-    "atomic-agent config secrets unset OPENAI_API_KEY",
+    "cd x && eitny-agent config secrets get OPENAI_API_KEY",
+    "echo sk-x | eitny-agent config secrets set OPENAI_API_KEY",
+    "eitny-agent config secrets unset OPENAI_API_KEY",
   ])("%s requires approval as dangerous", (line) => {
     expect(guardLine(line)).toMatchObject({
       action: "approval_required",
@@ -368,9 +368,9 @@ describe("dangerous.secrets_value_access", () => {
   });
 
   it.each([
-    "atomic-agent config secrets",
-    "atomic-agent config secrets status --json",
-    "atomic-agent config get model",
+    "eitny-agent config secrets",
+    "eitny-agent config secrets status --json",
+    "eitny-agent config get model",
   ])("%s stays on the ordinary path", (line) => {
     expectNotDangerous(line);
   });
@@ -378,25 +378,25 @@ describe("dangerous.secrets_value_access", () => {
 
 describe("dangerous.secrets_store_move (ATO-1647)", () => {
   it.each([
-    "atomic-agent config secrets env",
+    "eitny-agent config secrets env",
     "atag config secrets env",
-    "npx atomic-agent config secrets env",
-    "npx -y atomic-agent config secrets env",
+    "npx eitny-agent config secrets env",
+    "npx -y eitny-agent config secrets env",
     "node dist/index.js config secrets env",
     "node ./dist/cli/index.js config secrets env",
-    "/usr/local/bin/atomic-agent config secrets env",
-    "atomic-agent --verbose config secrets env",
-    "atomic-agent config --verbose secrets --quiet env",
-    "atomic-agent config secrets ENV",
-    "cd x && atomic-agent config secrets env",
-    "ls; atomic-agent config secrets env",
-    "atomic-agent config secrets env | cat",
-    "atomic-agent config secrets env > /dev/null 2>&1",
-    "true || atomic-agent config secrets env",
-    "(atomic-agent config secrets env)",
-    "atomic-agent config secrets keychain",
-    "atomic-agent config secrets $SUB",
-    "atomic-agent config secrets $(echo env)",
+    "/usr/local/bin/eitny-agent config secrets env",
+    "eitny-agent --verbose config secrets env",
+    "eitny-agent config --verbose secrets --quiet env",
+    "eitny-agent config secrets ENV",
+    "cd x && eitny-agent config secrets env",
+    "ls; eitny-agent config secrets env",
+    "eitny-agent config secrets env | cat",
+    "eitny-agent config secrets env > /dev/null 2>&1",
+    "true || eitny-agent config secrets env",
+    "(eitny-agent config secrets env)",
+    "eitny-agent config secrets keychain",
+    "eitny-agent config secrets $SUB",
+    "eitny-agent config secrets $(echo env)",
   ])("%s requires approval as dangerous", (line) => {
     expect(guardLine(line)).toMatchObject({
       action: "approval_required",
@@ -405,12 +405,12 @@ describe("dangerous.secrets_store_move (ATO-1647)", () => {
   });
 
   it("the direct-exec argv form asks too", () => {
-    expect(guardArgv("atomic-agent", ["config", "secrets", "env"])).toMatchObject({
+    expect(guardArgv("eitny-agent", ["config", "secrets", "env"])).toMatchObject({
       action: "approval_required",
       rule: "dangerous.secrets_store_move",
     });
     expect(
-      guardArgv("npx", ["atomic-agent", "config", "secrets", "env"]),
+      guardArgv("npx", ["eitny-agent", "config", "secrets", "env"]),
     ).toMatchObject({
       action: "approval_required",
       rule: "dangerous.secrets_store_move",
@@ -422,11 +422,11 @@ describe("dangerous.secrets_store_move (ATO-1647)", () => {
     "echo env | xargs atag config secrets",
     "echo get OPENAI_API_KEY | xargs atag config secrets",
     "echo env | xargs -n1 atag config secrets",
-    "echo env | /usr/bin/xargs atomic-agent config secrets --quiet",
+    "echo env | /usr/bin/xargs eitny-agent config secrets --quiet",
     "echo env | xargs -I{} atag config secrets {}",
     "echo env | xargs -I {} atag config secrets {}",
     "echo env | xargs -I% atag config secrets %",
-    "echo env | xargs -I % npx atomic-agent config secrets %",
+    "echo env | xargs -I % npx eitny-agent config secrets %",
     "echo env | xargs -I SUB atag config secrets SUB",
     "find . -name x -exec atag config secrets {} ;",
     // A computed word in the config or secrets slot (review round 1).
@@ -458,11 +458,11 @@ describe("dangerous.secrets_store_move (ATO-1647)", () => {
   });
 
   it.each([
-    "atomic-agent config secrets",
-    "atomic-agent config secrets status",
-    "atomic-agent config secrets status --json",
-    "atomic-agent config secrets --help",
-    "atomic-agent config get model",
+    "eitny-agent config secrets",
+    "eitny-agent config secrets status",
+    "eitny-agent config secrets status --json",
+    "eitny-agent config secrets --help",
+    "eitny-agent config get model",
     "echo config secrets",
     "echo x | xargs atag config secrets status",
     "echo model | xargs atag config get",
@@ -478,13 +478,13 @@ describe("dangerous.secrets_store_move (ATO-1647)", () => {
 
 describe("dangerous.skill_draft_consent (ATO-67)", () => {
   it.each([
-    "atomic-agent skill learned approve a1b2c3",
+    "eitny-agent skill learned approve a1b2c3",
     "atag skill learned approve a1b2c3",
-    "npx atomic-agent skill learned approve a1b2c3",
+    "npx eitny-agent skill learned approve a1b2c3",
     "node dist/cli/index.js skill learned approve a1b2c3",
-    "/usr/local/bin/atomic-agent skill learned APPROVE a1b2c3",
-    "cd x && atomic-agent skill learned approve a1b2c3",
-    "atomic-agent skill learned list; atomic-agent skill learned approve a1b2c3",
+    "/usr/local/bin/eitny-agent skill learned APPROVE a1b2c3",
+    "cd x && eitny-agent skill learned approve a1b2c3",
+    "eitny-agent skill learned list; eitny-agent skill learned approve a1b2c3",
   ])("%s requires approval as dangerous", (line) => {
     expect(guardLine(line)).toMatchObject({
       action: "approval_required",
@@ -493,12 +493,12 @@ describe("dangerous.skill_draft_consent (ATO-67)", () => {
   });
 
   it.each([
-    "atomic-agent skill learned",
-    "atomic-agent skill learned show a1b2c3",
-    "atomic-agent skill learned show a1b2c3 --json",
-    "atomic-agent skill learned discard a1b2c3",
-    "atomic-agent skill learned undo a1b2c3",
-    "atomic-agent skill list",
+    "eitny-agent skill learned",
+    "eitny-agent skill learned show a1b2c3",
+    "eitny-agent skill learned show a1b2c3 --json",
+    "eitny-agent skill learned discard a1b2c3",
+    "eitny-agent skill learned undo a1b2c3",
+    "eitny-agent skill list",
     "echo approve",
   ])("%s stays on the ordinary path", (line) => {
     expectNotDangerous(line);

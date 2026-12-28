@@ -3,7 +3,7 @@
 //
 // Brings up the managed chat daemon (and detects an embedding daemon
 // if one is already on a well-known port), then spawns vitest. Each
-// scenario boots a fresh subprocess of `atomic-agent run` so the
+// scenario boots a fresh subprocess of `eitny-agent run` so the
 // daemon must stay up for the full duration of the test.
 
 import {
@@ -27,14 +27,14 @@ async function main() {
     return 2;
   }
 
-  if (!process.env.OPENROUTER_API_KEY && !process.env.ATOMIC_AGENT_JUDGE_API_KEY) {
+  if (!process.env.OPENROUTER_API_KEY && !process.env.EITNY_AGENT_JUDGE_API_KEY) {
     log(`note: no judge API key in env; the spec will skip with a clear message`);
   }
 
-  const extraEnv = { ATOMIC_AGENT_EVAL_LLAMA_URL: url };
-  if (embedUrl) extraEnv.ATOMIC_AGENT_EVAL_EMBED_URL = embedUrl;
-  if (process.env.ATOMIC_AGENT_EVAL_EMBED_MODEL) {
-    extraEnv.ATOMIC_AGENT_EVAL_EMBED_MODEL = process.env.ATOMIC_AGENT_EVAL_EMBED_MODEL;
+  const extraEnv = { EITNY_AGENT_EVAL_LLAMA_URL: url };
+  if (embedUrl) extraEnv.EITNY_AGENT_EVAL_EMBED_URL = embedUrl;
+  if (process.env.EITNY_AGENT_EVAL_EMBED_MODEL) {
+    extraEnv.EITNY_AGENT_EVAL_EMBED_MODEL = process.env.EITNY_AGENT_EVAL_EMBED_MODEL;
   }
 
   let exitCode = 1;

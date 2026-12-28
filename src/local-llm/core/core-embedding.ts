@@ -26,7 +26,7 @@ import {
 export { coreEmbeddingRecordPath, readCoreEmbeddingRecord, type CoreEmbeddingRecord } from "./core-state.js";
 
 /**
- * Atomic Core's embedding module (Core 0.13+): one stock llama.cpp
+ * Eitny Core's embedding module (Core 0.13+): one stock llama.cpp
  * `llama-server --embedding` that Core runs outside its model sessions,
  * driven through the control API only (`/atomic/v1/embedding/*`). It is
  * for embedding models the TurboQuant fork that serves chat cannot run
@@ -154,16 +154,16 @@ export function describeCoreEmbeddingError(err: unknown, modelId: string): Error
   const why = err.message.replace(/\.$/, "");
   switch (err.code) {
     case "MODEL_FILE_NOT_FOUND":
-      return new Error(`embedding model ${modelId} not downloaded; run 'atomic-agent models pull-embedding ${modelId}'`, { cause: err });
+      return new Error(`embedding model ${modelId} not downloaded; run 'eitny-agent models pull-embedding ${modelId}'`, { cause: err });
     case "EMBEDDING_ENGINE_UNSUPPORTED":
-      return new Error(`Atomic Core found no llama.cpp build that runs ${modelId} (${why}). Check your connection and retry with: atomic-agent models start-embedding`, { cause: err });
+      return new Error(`Eitny Core found no llama.cpp build that runs ${modelId} (${why}). Check your connection and retry with: eitny-agent models start-embedding`, { cause: err });
     case "EMBEDDING_MODEL_NOT_EMBEDDING":
       return new Error(`The ${modelId} file is not an embedding model (${why}). Remove it and pull it again.`, { cause: err });
     case "EMBEDDING_UNAVAILABLE":
-      return new Error(`Atomic Core has no embedding module; update the engine with: atomic-agent models update (${why}).`, { cause: err });
+      return new Error(`Eitny Core has no embedding module; update the engine with: eitny-agent models update (${why}).`, { cause: err });
     default:
-      if (err.status === 404) return new Error("This Atomic Core has no embedding module; update the engine with: atomic-agent models update.", { cause: err });
-      return new Error(`Atomic Core could not start the embedding model: ${why}.`, { cause: err });
+      if (err.status === 404) return new Error("This Eitny Core has no embedding module; update the engine with: eitny-agent models update.", { cause: err });
+      return new Error(`Eitny Core could not start the embedding model: ${why}.`, { cause: err });
   }
 }
 
@@ -202,12 +202,12 @@ export async function startCoreEmbeddingOn(client: CoreControlClient, opts: Core
     }, opts.minBuild);
     if (!engine.installedNow) {
       // Installing again would change nothing: say so instead of a retry hint that loops.
-      throw new Error(`Atomic Core refused llama.cpp ${engine.build} for ${opts.modelId} (${err.message.replace(/\.$/, "")}). Update the engine with: atomic-agent models update, and report it if this persists.`, { cause: err });
+      throw new Error(`Eitny Core refused llama.cpp ${engine.build} for ${opts.modelId} (${err.message.replace(/\.$/, "")}). Update the engine with: eitny-agent models update, and report it if this persists.`, { cause: err });
     }
     status = await load();
   }
   if (status.state !== "ready" || !Number.isInteger(status.dims) || status.model_id !== opts.modelId) {
-    throw new Error(`Atomic Core reported the embedding model as ${status.state}${status.error ? ` (${status.error.message})` : ""}.`);
+    throw new Error(`Eitny Core reported the embedding model as ${status.state}${status.error ? ` (${status.error.message})` : ""}.`);
   }
   return status;
 }
@@ -234,8 +234,8 @@ async function moduleCoreVersion(dataDir: string): Promise<string> {
   if (await activateCoreVersion(dataDir, CORE_VERSION)) return CORE_VERSION;
   if (!isNewerVersion(CORE_EMBEDDING_FIRST_VERSION, active)) return active;
   throw new Error(isCoreBackendInstalled(dataDir, CORE_VERSION)
-    ? `The embedding model needs Atomic Core ${CORE_VERSION}, which is installed but waits until local models stop. Run: atomic-agent models stop, then start again.`
-    : `The embedding model needs Atomic Core ${CORE_VERSION}. Install it with: atomic-agent models update`);
+    ? `The embedding model needs Eitny Core ${CORE_VERSION}, which is installed but waits until local models stop. Run: eitny-agent models stop, then start again.`
+    : `The embedding model needs Eitny Core ${CORE_VERSION}. Install it with: eitny-agent models update`);
 }
 
 /**
@@ -284,7 +284,7 @@ export async function stopCoreEmbedding(dataDir: string, opts: { waitMs?: number
     if (!client) { markDisablePending(dataDir, record); return false; }
     if (!(await disableOn(client, Math.max(waitMs, 5_000)))) {
       markDisablePending(dataDir, record);
-      throw new Error("Atomic Core did not turn the embedding model off; it is retried at the next engine start.");
+      throw new Error("Eitny Core did not turn the embedding model off; it is retried at the next engine start.");
     }
     dropCoreEmbeddingRecord(dataDir);
     return true;
@@ -356,7 +356,7 @@ export function createCoreEmbeddingClient(opts: CoreEmbeddingClientOptions): Emb
         // The request's signal covers the reconnect too: an aborted backfill
         // (shutdown) must not sit out the 15 s handshake bound.
         connected ??= await connect(req.signal);
-        if (!connected) throw new EmbeddingUnavailableError("Atomic Core is not running");
+        if (!connected) throw new EmbeddingUnavailableError("Eitny Core is not running");
         answer = await connected.call<{ status: number; body: unknown }>("/embedding/embed",
           { model: opts.model, input: promptedEmbeddingText(req, opts.prompts) },
           { ...(req.signal ? { signal: req.signal } : {}), timeoutMs: opts.timeoutMs ?? coreEmbeddingTimeoutMs(req.purpose) });

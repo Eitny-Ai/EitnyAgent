@@ -38,7 +38,7 @@ import {
  *   `incomplete_details.reason: "max_output_tokens"`.
  */
 
-export const DEFAULT_RESPONSES_MODEL = "atomic-agent";
+export const DEFAULT_RESPONSES_MODEL = "eitny-agent";
 
 export interface ResponsesItem {
   type?: unknown;
@@ -413,7 +413,7 @@ export function createResponsesHandler(): HttpHandler {
       instructions: mapped.instructions,
     };
     const withSession = (headers: Record<string, string>): void => {
-      opts.id = makeResponseId(headers["x-atomic-session-id"] ?? "");
+      opts.id = makeResponseId(headers["x-eitny-session-id"] ?? "");
     };
     let sse: SseWriter | null = null;
     const translator = new ResponsesStreamTranslator(opts);

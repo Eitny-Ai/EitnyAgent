@@ -39,7 +39,7 @@ function stubChannel(
   vi.spyOn(channel, "getOwnerUserId").mockImplementation(() => owner);
   vi.spyOn(channel, "getBotIdentity").mockReturnValue({
     id: 1,
-    username: "atomic_test_bot",
+    username: "eitny_test_bot",
   });
   vi.spyOn(channel, "pairingState").mockImplementation(() => ({
     active,
@@ -129,11 +129,11 @@ describe("/api/telegram/pairing", () => {
     const opened = (await res.json()) as Record<string, unknown>;
     expect(opened.status).toBe("waiting");
     expect(opened.code).toBe(CODE);
-    expect(opened.botUsername).toBe("atomic_test_bot");
-    expect(opened.link).toBe(`https://t.me/atomic_test_bot?start=${CODE}`);
+    expect(opened.botUsername).toBe("eitny_test_bot");
+    expect(opened.link).toBe(`https://t.me/eitny_test_bot?start=${CODE}`);
     expect(opened.timeoutMs).toBe(5 * 60_000);
     expect(opened.instruction).toBe(
-      `Send /start ${CODE} to @atomic_test_bot in Telegram within 5 minutes. The code works once; other messages are ignored.`,
+      `Send /start ${CODE} to @eitny_test_bot in Telegram within 5 minutes. The code works once; other messages are ignored.`,
     );
     expect(stub.calls[0]?.replaceOwner).toBe(false);
 
@@ -313,7 +313,7 @@ describe("/api/telegram/pairing", () => {
     expect(idle).toMatchObject({
       status: "idle",
       channelState: "up",
-      botUsername: "atomic_test_bot",
+      botUsername: "eitny_test_bot",
       ownerUserId: null,
       owner: null,
       pairedLine: null,

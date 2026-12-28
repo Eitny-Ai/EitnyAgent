@@ -109,12 +109,12 @@ export const PROCEDURE_DISTILL_CASES: readonly ProcDistillCase[] = [
     episodes: [
       {
         content:
-          "deployed atomic-agent to prod. Ran bin/deploy.sh --env=prod --bake via os.shell.run, then curl https://atomic.app/health via os.http.request, then tailed the journalctl service for 30 lines via os.shell.run.",
+          "deployed eitny-agent to prod. Ran bin/deploy.sh --env=prod --bake via os.shell.run, then curl https://atomic.app/health via os.http.request, then tailed the journalctl service for 30 lines via os.shell.run.",
         tags: ["deploy", "ops"],
       },
       {
         content:
-          "rolled out the v3.4.1 hotfix. os.shell.run 'bin/deploy.sh --env=prod --bake', os.http.request GET https://atomic.app/health for the 200 check, os.shell.run 'journalctl -u atomic-agent -n 50'.",
+          "rolled out the v3.4.1 hotfix. os.shell.run 'bin/deploy.sh --env=prod --bake', os.http.request GET https://atomic.app/health for the 200 check, os.shell.run 'journalctl -u eitny-agent -n 50'.",
         tags: ["deploy", "ops", "hotfix"],
       },
       {
@@ -124,7 +124,7 @@ export const PROCEDURE_DISTILL_CASES: readonly ProcDistillCase[] = [
       },
     ],
     lessonRubric:
-      "Lesson should encode the deploy recipe: bake first, hit /health second, tail journal third. Activation should mention deploying atomic-agent.",
+      "Lesson should encode the deploy recipe: bake first, hit /health second, tail journal third. Activation should mention deploying eitny-agent.",
     procedural: {
       activationKeywords: ["deploy"],
       expectedStepShape: [

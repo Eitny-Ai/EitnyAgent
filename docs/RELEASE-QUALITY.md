@@ -7,7 +7,7 @@ This page says how bad a bug is, how fast it gets fixed, and when a bug stops a 
 
 ## Severity levels
 
-| Level | What it means | Examples in Atomic Agent |
+| Level | What it means | Examples in Eitny Agent |
 | --- | --- | --- |
 | P0 | The app cannot be used, or the user loses data. | The desktop app does not start, or the window opens blank and is never drawn. `atag` crashes on launch. Chats, memory, skills or settings are lost or overwritten after an update. The installer or the update leaves the app broken. |
 | P1 | A main flow is broken, or a main screen looks broken. | Onboarding cannot be finished. A message cannot be sent or the answer never shows. A model cannot be downloaded or picked. Navigation or the sidebar is clipped so items cannot be reached. Text in the dark theme is unreadable. Settings do not open, or a main screen is broken on Windows only. |

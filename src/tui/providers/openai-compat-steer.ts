@@ -1,5 +1,5 @@
 import {
-  looksLikeAtomicChatUrl,
+  looksLikeEitnyChatUrl,
   looksLikeOllamaUrl,
 } from "../../llm/describe-llama-health-failure.js";
 import { presetNeedsKeyScreen } from "./providers-wizard-phases.js";
@@ -15,7 +15,7 @@ import {
  * the `openai-compat` verdict became visible the refusal at least said
  * why, but acting on it still meant retyping the URL into a wizard four
  * screens away. This builds the exact state picking the row by hand
- * would have built — Ollama's (:11434) and Atomic Chat's (:1337) URLs
+ * would have built — Ollama's (:11434) and EitnyChat's (:1337) URLs
  * land on their presets (entry id, env var, no key screen: neither
  * server has a key by default), any other compat server on the manual
  * row — with the probed URL prefilled.
@@ -23,8 +23,8 @@ import {
 export function wizardForOpenAiCompatUrl(url: string): ProvidersWizardState {
   const presetId = looksLikeOllamaUrl(url)
     ? "ollama"
-    : looksLikeAtomicChatUrl(url)
-      ? "atomic-chat"
+    : looksLikeEitnyChatUrl(url)
+      ? "eitny-chat"
       : null;
   if (presetId) {
     // Mirrors Enter on the preset's pick_kind row, except the base URL

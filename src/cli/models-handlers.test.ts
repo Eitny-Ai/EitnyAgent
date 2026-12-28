@@ -81,7 +81,7 @@ describe("runLocalModelsStart CPU-backend fallback", () => {
 
   beforeEach(() => {
     stateDir = mkdtempSync(join(tmpdir(), "atomic-models-cpufb-"));
-    process.env.ATOMIC_AGENT_STATE_DIR = stateDir;
+    process.env.EITNY_AGENT_STATE_DIR = stateDir;
     // The fallback is Windows-only; the real eligibility gate must see
     // win32 or these tests would silently assert nothing.
     vi.spyOn(process, "platform", "get").mockReturnValue("win32");
@@ -109,7 +109,7 @@ describe("runLocalModelsStart CPU-backend fallback", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     setConfiguredBackendVariant("auto");
-    delete process.env.ATOMIC_AGENT_STATE_DIR;
+    delete process.env.EITNY_AGENT_STATE_DIR;
     resetConfigCache();
     rmSync(stateDir, { recursive: true, force: true });
   });
@@ -229,7 +229,7 @@ describe("runLocalModelsStart CPU-backend fallback", () => {
         mode: "managed",
         managed: {
           ...USER_CONFIG_DEFAULTS.localModels.managed,
-          // These tests cover the llama.cpp engine; Atomic Core is the default since config v77.
+          // These tests cover the llama.cpp engine; Eitny Core is the default since config v77.
           engine: "llama-server",
           modelId: "qwen-3.5-4b",
         },
@@ -261,7 +261,7 @@ describe("runLocalModelsPull — projector failure after the weights", () => {
 
   beforeEach(() => {
     stateDir = mkdtempSync(join(tmpdir(), "atomic-models-pull-"));
-    process.env.ATOMIC_AGENT_STATE_DIR = stateDir;
+    process.env.EITNY_AGENT_STATE_DIR = stateDir;
     resetConfigCache();
     stdoutChunks = [];
     stderrChunks = [];
@@ -280,7 +280,7 @@ describe("runLocalModelsPull — projector failure after the weights", () => {
     globalThis.fetch = previousFetch;
     vi.restoreAllMocks();
     rmSync(stateDir, { recursive: true, force: true });
-    delete process.env.ATOMIC_AGENT_STATE_DIR;
+    delete process.env.EITNY_AGENT_STATE_DIR;
     resetConfigCache();
   });
 
@@ -327,7 +327,7 @@ describe("runLocalModelsPull — a GGUF added from disk", () => {
   beforeEach(() => {
     stateDir = mkdtempSync(join(tmpdir(), "atomic-models-pull-local-"));
     userDir = mkdtempSync(join(tmpdir(), "atomic-models-pull-local-user-"));
-    process.env.ATOMIC_AGENT_STATE_DIR = stateDir;
+    process.env.EITNY_AGENT_STATE_DIR = stateDir;
     resetConfigCache();
     stderrChunks = [];
     previousFetch = globalThis.fetch;
@@ -346,7 +346,7 @@ describe("runLocalModelsPull — a GGUF added from disk", () => {
     localLlm.setCustomLocalModels([]);
     rmSync(stateDir, { recursive: true, force: true });
     rmSync(userDir, { recursive: true, force: true });
-    delete process.env.ATOMIC_AGENT_STATE_DIR;
+    delete process.env.EITNY_AGENT_STATE_DIR;
     resetConfigCache();
   });
 
@@ -386,7 +386,7 @@ describe("runLocalModelsStartEmbedding", () => {
 
   beforeEach(() => {
     stateDir = mkdtempSync(join(tmpdir(), "atomic-models-emb-"));
-    process.env.ATOMIC_AGENT_STATE_DIR = stateDir;
+    process.env.EITNY_AGENT_STATE_DIR = stateDir;
     resetConfigCache();
     stdoutChunks = [];
     vi.spyOn(process.stdout, "write").mockImplementation((chunk: unknown) => {
@@ -405,7 +405,7 @@ describe("runLocalModelsStartEmbedding", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
-    delete process.env.ATOMIC_AGENT_STATE_DIR;
+    delete process.env.EITNY_AGENT_STATE_DIR;
     resetConfigCache();
     rmSync(stateDir, { recursive: true, force: true });
   });
@@ -483,7 +483,7 @@ describe("runLocalModelsStartEmbedding", () => {
     const stderr = vi.mocked(process.stderr.write);
     await expect(runLocalModelsStartEmbedding()).resolves.toBe(1);
     expect(localLlm.startEmbeddingDaemon).not.toHaveBeenCalled();
-    expect(stderr.mock.calls.map(([chunk]) => String(chunk)).join("")).toContain("atomic-agent models engine atomic-core");
+    expect(stderr.mock.calls.map(([chunk]) => String(chunk)).join("")).toContain("eitny-agent models engine eitny-core");
   });
 });
 
@@ -498,7 +498,7 @@ describe("runLocalModelsStop --chat-only", () => {
 
   beforeEach(() => {
     stateDir = mkdtempSync(join(tmpdir(), "atomic-models-stop-"));
-    process.env.ATOMIC_AGENT_STATE_DIR = stateDir;
+    process.env.EITNY_AGENT_STATE_DIR = stateDir;
     resetConfigCache();
     stdoutChunks = [];
     vi.spyOn(process.stdout, "write").mockImplementation((chunk: unknown) => {
@@ -513,7 +513,7 @@ describe("runLocalModelsStop --chat-only", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
-    delete process.env.ATOMIC_AGENT_STATE_DIR;
+    delete process.env.EITNY_AGENT_STATE_DIR;
     resetConfigCache();
     rmSync(stateDir, { recursive: true, force: true });
   });
@@ -585,7 +585,7 @@ describe("runLocalModelsUpdate on Windows arm64 with no arm64 release", () => {
 
   beforeEach(() => {
     stateDir = mkdtempSync(join(tmpdir(), "atomic-models-update-arm64-"));
-    process.env.ATOMIC_AGENT_STATE_DIR = stateDir;
+    process.env.EITNY_AGENT_STATE_DIR = stateDir;
     vi.spyOn(process, "platform", "get").mockReturnValue("win32");
     vi.spyOn(process, "arch", "get").mockReturnValue("arm64");
     resetConfigCache();
@@ -635,7 +635,7 @@ describe("runLocalModelsUpdate on Windows arm64 with no arm64 release", () => {
     vi.restoreAllMocks();
     resetLatestReleaseCache();
     rmSync(stateDir, { recursive: true, force: true });
-    delete process.env.ATOMIC_AGENT_STATE_DIR;
+    delete process.env.EITNY_AGENT_STATE_DIR;
     resetConfigCache();
   });
 
@@ -656,17 +656,17 @@ describe("runLocalModelsUpdate on Windows arm64 with no arm64 release", () => {
 });
 
 /**
- * A computer Atomic Core has no build for (Linux arm64 without NVIDIA:
+ * A computer Eitny Core has no build for (Linux arm64 without NVIDIA:
  * `no_backend`) must not be left without a local engine: `models start`
  * reports it, switches to llama.cpp once and starts the model there.
  */
-describe("runLocalModelsStart on a computer without an Atomic Core build", () => {
+describe("runLocalModelsStart on a computer without an Eitny Core build", () => {
   let stateDir: string;
   let stderrChunks: string[];
 
   beforeEach(() => {
     stateDir = mkdtempSync(join(tmpdir(), "atomic-models-core-fallback-"));
-    process.env.ATOMIC_AGENT_STATE_DIR = stateDir;
+    process.env.EITNY_AGENT_STATE_DIR = stateDir;
     resetConfigCache();
     stderrChunks = [];
     vi.spyOn(process.stdout, "write").mockReturnValue(true);
@@ -685,7 +685,7 @@ describe("runLocalModelsStart on a computer without an Atomic Core build", () =>
       localModels: {
         ...USER_CONFIG_DEFAULTS.localModels,
         mode: "managed",
-        managed: { ...USER_CONFIG_DEFAULTS.localModels.managed, engine: "atomic-core", modelId: "qwen-3.5-4b" },
+        managed: { ...USER_CONFIG_DEFAULTS.localModels.managed, engine: "eitny-core", modelId: "qwen-3.5-4b" },
       },
     });
     resetConfigCache();
@@ -697,7 +697,7 @@ describe("runLocalModelsStart on a computer without an Atomic Core build", () =>
 
   afterEach(() => {
     vi.restoreAllMocks();
-    delete process.env.ATOMIC_AGENT_STATE_DIR;
+    delete process.env.EITNY_AGENT_STATE_DIR;
     resetConfigCache();
     rmSync(stateDir, { recursive: true, force: true });
   });
@@ -705,9 +705,9 @@ describe("runLocalModelsStart on a computer without an Atomic Core build", () =>
   it("switches to llama.cpp once, reports the failure and starts the model in the same call", async () => {
     vi.mocked(localLlm.maybeAutoUpdateBackend).mockReset().mockResolvedValue({
       action: "update_failed",
-      error: "Atomic Chat could not install its inference backend.",
+      error: "EitnyChat could not install its inference backend.",
       backendUsable: false,
-      coreFailure: { stage: "backend", reasonCode: "no_backend", retryable: false, reason: "Atomic Chat could not install its inference backend." },
+      coreFailure: { stage: "backend", reasonCode: "no_backend", retryable: false, reason: "EitnyChat could not install its inference backend." },
     });
     await expect(runLocalModelsStart()).resolves.toBe(0);
     expect(reportLocalEngineFailed).toHaveBeenCalledTimes(1);
@@ -717,17 +717,17 @@ describe("runLocalModelsStart on a computer without an Atomic Core build", () =>
     expect(vi.mocked(localLlm.startChatAndEmbeddingDaemons).mock.calls[0]![0].chat.engine).toBe("llama-server");
   });
 
-  it("keeps Atomic Core and its retry hint for a retryable failure", async () => {
+  it("keeps Eitny Core and its retry hint for a retryable failure", async () => {
     vi.mocked(localLlm.maybeAutoUpdateBackend).mockReset().mockResolvedValue({
       action: "update_failed",
-      error: "The Atomic Chat engine could not be downloaded: fetch failed. Retry with: atomic-agent models update (TUI: press R in Models).",
+      error: "The EitnyChat engine could not be downloaded: fetch failed. Retry with: eitny-agent models update (TUI: press R in Models).",
       backendUsable: false,
-      coreFailure: { stage: "download", reasonCode: "network", retryable: true, reason: "The Atomic Chat engine could not be downloaded: fetch failed." },
+      coreFailure: { stage: "download", reasonCode: "network", retryable: true, reason: "The EitnyChat engine could not be downloaded: fetch failed." },
     });
     await expect(runLocalModelsStart()).resolves.toBe(1);
     expect(stderrChunks.join("")).not.toContain(CORE_FALLBACK_LINE);
     resetConfigCache();
-    expect(getConfig().localModels.managed.engine).toBe("atomic-core");
+    expect(getConfig().localModels.managed.engine).toBe("eitny-core");
     expect(localLlm.startChatAndEmbeddingDaemons).not.toHaveBeenCalled();
   });
 });

@@ -1,4 +1,4 @@
-# Atomic Agent as an always-on server (ATO-595).
+# Eitny Agent as an always-on server (ATO-595).
 #
 # Runs `atag serve --no-parent-exit` on your own VPS or second computer, so
 # chats, scheduled tasks and the Telegram / Discord / Slack channels keep
@@ -46,9 +46,9 @@ RUN ln -s /app/dist/cli/index.js /usr/local/bin/atag \
  && chown node:node /data /work
 
 ENV NODE_ENV=production \
-    ATOMIC_AGENT_STATE_DIR=/data \
-    ATOMIC_AGENT_SERVE_NO_PARENT_EXIT=1 \
-    ATOMIC_AGENT_UPDATE_CHECK_ON_STARTUP=false
+    EITNY_AGENT_STATE_DIR=/data \
+    EITNY_AGENT_SERVE_NO_PARENT_EXIT=1 \
+    EITNY_AGENT_UPDATE_CHECK_ON_STARTUP=false
 USER node
 VOLUME ["/data", "/work"]
 EXPOSE 8787
@@ -57,6 +57,6 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:8787/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
 
 ENTRYPOINT ["/usr/bin/tini", "--", "node", "/app/dist/cli/index.js"]
-# A host other than loopback needs ATOMIC_AGENT_API_KEY (16+ characters):
+# A host other than loopback needs EITNY_AGENT_API_KEY (16+ characters):
 # serve refuses to start without one.
 CMD ["serve", "--host", "0.0.0.0", "--port", "8787", "--cwd", "/work", "--no-parent-exit"]

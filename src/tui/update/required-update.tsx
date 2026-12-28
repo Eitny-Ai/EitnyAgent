@@ -18,8 +18,8 @@ import { theme } from "../theme/theme.js";
  */
 export type RequiredUpdate = "broken" | "below-minimum" | null | undefined;
 
-/** The command `atomic-agent update --help` documents. */
-export const UPDATE_COMMAND = "atomic-agent update";
+/** The command `eitny-agent update --help` documents. */
+export const UPDATE_COMMAND = "eitny-agent update";
 
 export const REQUIRED_UPDATE_REFUSAL = `Update required: this version has a known problem and cannot start a new chat. Run \`${UPDATE_COMMAND}\` (message returned to the editor)`;
 

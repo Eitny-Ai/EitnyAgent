@@ -26,15 +26,15 @@ import { hasOtherLiveSessions } from "./session-registry.js";
  *   - our own data dir's llama-server serving anything else → **stop** it:
  *     the config it was launched for is gone, and every session of this
  *     data dir reads the same config;
- *   - another atomic-agent data dir's llama-server that nothing of that
+ *   - another eitny-agent data dir's llama-server that nothing of that
  *     state dir is using (no live session marker, `sessions.sqlite` open
  *     by no process) → **stop** it: it outlived the run that started it;
- *   - a live Atomic Core session of our data dir on the port (Core owns it)
+ *   - a live Eitny Core session of our data dir on the port (Core owns it)
  *     → **adopt** it when it is the same role serving the alias we want,
  *     otherwise unload it **through Core**; never signalled, never moved;
- *   - Atomic Core's llama-server of our data dir with no live session (a
+ *   - Eitny Core's llama-server of our data dir with no live session (a
  *     crashed Core left it) → restart Core, which reaps it;
- *   - anything else — another state dir still in use, Atomic Chat,
+ *   - anything else — another state dir still in use, EitnyChat,
  *     Ollama, a server the operator runs by hand, a holder we cannot
  *     identify → never touched; **move** to the next free port.
  *
@@ -83,7 +83,7 @@ export interface ReclaimDeps {
   portOpen: (port: number) => Promise<boolean>;
   writePidFile: (dataDir: string, role: ReclaimRequest["role"], pid: number) => void;
   samePath: (a: string, b: string) => boolean;
-  /** The live Atomic Core session of `dataDir` listening on `port`, if any. */
+  /** The live Eitny Core session of `dataDir` listening on `port`, if any. */
   coreSessionOnPort?: (dataDir: string, port: number) => CoreSessionOnPort | null;
   /** Unload one role's Core session through Core. */
   stopCoreRole?: (dataDir: string, role: ReclaimRequest["role"]) => Promise<boolean>;
@@ -106,7 +106,7 @@ export async function reclaimManagedPort(
 ): Promise<ReclaimOutcome> {
   if (!(await deps.portOpen(req.port))) return { kind: "free" };
 
-  // Atomic Core's own session: adopted or unloaded through Core, never
+  // Eitny Core's own session: adopted or unloaded through Core, never
   // treated as a foreign holder (which would move the port and save it).
   const core = deps.coreSessionOnPort?.(req.ownDataDir, req.port) ?? null;
   if (core) {
@@ -116,8 +116,8 @@ export async function reclaimManagedPort(
       return { kind: "adopted", pid: core.pid };
     }
     const why = sameModel
-      ? `unloaded Atomic Core's ${core.role} model ${core.modelId} (pid ${core.pid}) through Core: launched with another LoRA adapter`
-      : `unloaded Atomic Core's ${core.role} model ${core.modelId} (pid ${core.pid}) through Core: not ${req.alias}`;
+      ? `unloaded Eitny Core's ${core.role} model ${core.modelId} (pid ${core.pid}) through Core: launched with another LoRA adapter`
+      : `unloaded Eitny Core's ${core.role} model ${core.modelId} (pid ${core.pid}) through Core: not ${req.alias}`;
     await deps.stopCoreRole?.(req.ownDataDir, core.role);
     if (await waitClosed(req.port, deps)) return { kind: "stopped", pid: core.pid, why };
     return move(req, deps, `${why}, but it did not release the port`);
@@ -134,7 +134,7 @@ export async function reclaimManagedPort(
     if (recovered && (await waitClosed(req.port, deps))) {
       return { kind: "stopped", pid: verdict.pid, why: verdict.why };
     }
-    return move(req, deps, `port ${req.port} is held by Atomic Core's llama-server pid ${verdict.pid}, which Core no longer tracks`);
+    return move(req, deps, `port ${req.port} is held by Eitny Core's llama-server pid ${verdict.pid}, which Core no longer tracks`);
   }
   if (verdict.kind === "stop") {
     await deps.stopProcess(verdict.pid);
@@ -161,19 +161,19 @@ async function judgeHolder(
     return { kind: "leave", why: `port ${req.port} is held by a process that could not be identified` };
   }
   // The name, not the path: the line has to fit a feed row, and the
-  // state dir — the part that matters for an atomic-agent holder — is
+  // state dir — the part that matters for an eitny-agent holder — is
   // named separately below.
   const who = `pid ${holder.pid} (${holder.executable ? basename(holder.executable) : "unknown executable"})`;
   if (!holder.atagDataDir) {
-    return { kind: "leave", why: `port ${req.port} is held by ${who}, which is not an atomic-agent server` };
+    return { kind: "leave", why: `port ${req.port} is held by ${who}, which is not an eitny-agent server` };
   }
   if (holder.coreManaged) {
     // Core owns its children: no signal from here. A live session was
     // handled above, so this one outlived a crashed Core.
     if (deps.samePath(holder.atagDataDir, req.ownDataDir)) {
-      return { kind: "recover", pid: holder.pid, why: `restarted Atomic Core to stop ${who}, left running by a Core that exited` };
+      return { kind: "recover", pid: holder.pid, why: `restarted Eitny Core to stop ${who}, left running by a Core that exited` };
     }
-    return { kind: "leave", why: `port ${req.port} is held by ${who}, which Atomic Core of ${holder.atagDataDir} owns` };
+    return { kind: "leave", why: `port ${req.port} is held by ${who}, which Eitny Core of ${holder.atagDataDir} owns` };
   }
   if (deps.samePath(holder.atagDataDir, req.ownDataDir)) {
     const served = await deps.servedModels(req.port);
@@ -194,7 +194,7 @@ async function judgeHolder(
   if (deps.liveSessions(holder.atagDataDir) || (await deps.stateDirInUse(holder.atagDataDir))) {
     return {
       kind: "leave",
-      why: `port ${req.port} is held by ${who}, which another running atomic-agent (${holder.atagDataDir}) is using`,
+      why: `port ${req.port} is held by ${who}, which another running eitny-agent (${holder.atagDataDir}) is using`,
     };
   }
   return {

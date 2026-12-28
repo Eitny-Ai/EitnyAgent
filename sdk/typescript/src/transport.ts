@@ -11,13 +11,13 @@ import type {
 } from "./protocol.js";
 
 /** A request the sidecar answered with `ok: false`. */
-export class AtomicAgentError extends Error {
+export class EitnyAgentError extends Error {
   readonly code: string | undefined;
   readonly requestType: HostRequestType;
 
   constructor(message: string, requestType: HostRequestType, code?: string) {
     super(message);
-    this.name = "AtomicAgentError";
+    this.name = "EitnyAgentError";
     this.code = code;
     this.requestType = requestType;
   }
@@ -63,7 +63,7 @@ interface Pending {
 const STDERR_TAIL_BYTES = 8 * 1024;
 
 /**
- * One `atomic-agent-sidecar` child process and the NDJSON framing over its
+ * One `eitny-agent-sidecar` child process and the NDJSON framing over its
  * stdin/stdout. Requests are matched to responses by `correlationId`;
  * every event is handed to the listeners. Mirrors the agent's own
  * `StdioProtocol` (src/sidecar/stdio-protocol.ts) from the host side.
@@ -118,7 +118,7 @@ export class SidecarConnection {
             : "";
         this.fail(
           new SidecarExitedError(
-            `failed to start atomic-agent sidecar: ${err.message}${hint}`,
+            `failed to start eitny-agent sidecar: ${err.message}${hint}`,
             null,
             null,
             this.stderrTail,
@@ -129,7 +129,7 @@ export class SidecarConnection {
       child.once("exit", (code, signal) => {
         this.fail(
           new SidecarExitedError(
-            `atomic-agent sidecar exited (code ${code ?? "null"}${signal ? `, signal ${signal}` : ""})`,
+            `eitny-agent sidecar exited (code ${code ?? "null"}${signal ? `, signal ${signal}` : ""})`,
             code,
             signal,
             this.stderrTail,
@@ -241,7 +241,7 @@ export class SidecarConnection {
       pending.resolve(response.payload);
     } else {
       pending.reject(
-        new AtomicAgentError(
+        new EitnyAgentError(
           response.error?.message ?? `${pending.type} failed`,
           pending.type,
           response.error?.code,

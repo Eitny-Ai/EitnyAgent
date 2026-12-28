@@ -159,9 +159,9 @@ describe("isTurnOwnerGone", () => {
     // while a turn may be running there; that turn runs on the original.
     expect(
       isTurnOwnerGone(
-        mark({ pid: 200, db: "/home/u/.atomic-agent/sessions.sqlite" }),
+        mark({ pid: 200, db: "/home/u/.eitny-agent/sessions.sqlite" }),
         probe(),
-        "/home/u/.atomic-agent-desktop/sessions.sqlite",
+        "/home/u/.eitny-agent-desktop/sessions.sqlite",
       ),
     ).toBe(true);
     // The same file is the same turn.

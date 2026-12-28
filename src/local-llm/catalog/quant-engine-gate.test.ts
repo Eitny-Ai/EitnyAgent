@@ -8,7 +8,7 @@ import { quantWarning, quantWarningForModelFile } from "./quant-engine-gate.js";
  * runs on the bundled b10298 engine and gets no warning.
  */
 const OLD = "b10298-2.1.0";
-const OLD_CORE = "Atomic Core 0.24.14 · b10298-2.1.0";
+const OLD_CORE = "Eitny Core 0.24.14 · b10298-2.1.0";
 const NEW = "b12969-3.0.0";
 const rotated = (fileType: number | null) => ({ fileType, hadamard: true });
 const plain = (fileType: number | null) => ({ fileType, hadamard: false });
@@ -20,7 +20,7 @@ describe("quantWarning", () => {
       // The desktop parses these first words (desktop/main/quant-warning.ts).
       expect(text).toMatch(/^Ternary Bonsai 27B is quantized as Q2_0, which needs an engine based on llama\.cpp b11556 or newer/);
       expect(text).toContain(`the installed engine is ${tag}`);
-      expect(text).toContain("Update Atomic Agent (atomic-agent update)");
+      expect(text).toContain("Update Eitny Agent (eitny-agent update)");
     }
   });
 

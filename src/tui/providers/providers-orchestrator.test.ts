@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { AgentRuntime } from "../../runtime/bootstrap.js";
-import type { AtomicAgentConfig } from "../../config/index.js";
+import type { EitnyAgentConfig } from "../../config/index.js";
 import type { UserLlmProviderEntry } from "../../config/llm-config.js";
 import { loadConfig } from "../../config/load-config.js";
 import { createProvidersWizardState } from "./providers-wizard-state.js";
@@ -16,13 +16,13 @@ vi.mock("../../config/index.js", async (importOriginal) => {
   };
 });
 
-let currentConfig: AtomicAgentConfig;
+let currentConfig: EitnyAgentConfig;
 
 /**
  * Load a complete config from the test setup's isolated state directory.
  * Pin the probe's parallel-call budget independently of environment defaults.
  */
-function completeConfigBaseline(): AtomicAgentConfig {
+function completeConfigBaseline(): EitnyAgentConfig {
   const config = loadConfig();
   return {
     ...config,
@@ -30,7 +30,7 @@ function completeConfigBaseline(): AtomicAgentConfig {
   };
 }
 
-function configWithGemini(): AtomicAgentConfig {
+function configWithGemini(): EitnyAgentConfig {
   return {
     ...completeConfigBaseline(),
     llm: {
@@ -314,7 +314,7 @@ describe("non-chat ids in a live openai-compatible list", () => {
     vi.unstubAllGlobals();
   });
 
-  function configWithGroq(): AtomicAgentConfig {
+  function configWithGroq(): EitnyAgentConfig {
     return {
       ...completeConfigBaseline(),
       llm: {
@@ -529,7 +529,7 @@ describe("ProvidersOrchestrator.completeWizard", () => {
               index: 0,
               type: "function",
               function: {
-                name: "atomic_contract_probe",
+                name: "eitny_contract_probe",
                 arguments: '{"ok":true}',
               },
             },
@@ -550,7 +550,7 @@ describe("ProvidersOrchestrator.completeWizard", () => {
             {
               index: 0,
               type: "function",
-              function: { name: "atomic_contract_probe", arguments: '{"ok"' },
+              function: { name: "eitny_contract_probe", arguments: '{"ok"' },
             },
           ],
         },
@@ -582,7 +582,7 @@ describe("ProvidersOrchestrator.completeWizard", () => {
     const probeBody = fetches.bodies()[1];
     expect(probeBody?.stream).toBe(true);
     expect(probeBody?.model).toBe("vendor/picked-model");
-    expect(JSON.stringify(probeBody?.tools)).toContain("atomic_contract_probe");
+    expect(JSON.stringify(probeBody?.tools)).toContain("eitny_contract_probe");
 
     const types = bus.emit.mock.calls.map(
       (call) => (call[0] as { type: string }).type,
@@ -652,7 +652,7 @@ describe("ProvidersOrchestrator.completeWizard", () => {
                       index: 0,
                       type: "function",
                       function: {
-                        name: "atomic_contract_probe",
+                        name: "eitny_contract_probe",
                         arguments: '{"ok":true}',
                       },
                     },
@@ -682,7 +682,7 @@ describe("ProvidersOrchestrator.completeWizard", () => {
     // turn contract, not a cheap stand-in.
     expect(bodies[0]).toContain("vendor/configured-model");
     expect(bodies[0]).toContain('"stream":true');
-    expect(bodies[0]).toContain("atomic_contract_probe");
+    expect(bodies[0]).toContain("eitny_contract_probe");
     // Nothing was written and nothing was activated: this is a read-only
     // check an operator can run whenever they like.
     expect(bodies).toHaveLength(1);

@@ -136,9 +136,9 @@ async function handleSet(
   const args = cas.args;
   if (args.length === 0) {
     process.stderr.write(
-      "usage: atomic-agent config set <key> <value>\n" +
-        "   or: atomic-agent config set '<json>'\n" +
-        "   or: atomic-agent config set - [--expect-sha256 <hex>] < config.json\n",
+      "usage: eitny-agent config set <key> <value>\n" +
+        "   or: eitny-agent config set '<json>'\n" +
+        "   or: eitny-agent config set - [--expect-sha256 <hex>] < config.json\n",
     );
     return 1;
   }
@@ -163,7 +163,7 @@ async function handleSet(
     // `get` would silently do something other than what was typed.
     process.stderr.write(
       `config set failed: no value given for ${first}\n` +
-        `usage: atomic-agent config set ${first} <value>\n`,
+        `usage: eitny-agent config set ${first} <value>\n`,
     );
     return 1;
   }
@@ -255,7 +255,7 @@ async function setOneKey(key: string, value: string): Promise<number> {
   if (leaf.isArray) {
     process.stderr.write(
       `config set failed: ${key} is a list; set it with the whole-file JSON form\n` +
-        `  atomic-agent config set '{"version":${USER_CONFIG_VERSION}, ...}'\n`,
+        `  eitny-agent config set '{"version":${USER_CONFIG_VERSION}, ...}'\n`,
     );
     return 1;
   }
@@ -272,7 +272,7 @@ async function setOneKey(key: string, value: string): Promise<number> {
   /* ATO-1239: reading a file, a model id this build does not know is set
      aside (a newer app may have written it); typed here, it is a typo. */
   if (key === "localModels.managed.modelId" && value.trim() !== "" && value !== "null" && readConfigPath(next, key) === null) {
-    process.stderr.write(`config set failed: ${key}: unknown managed local model id: ${JSON.stringify(value)} (see \`atomic-agent models list\`)\n`);
+    process.stderr.write(`config set failed: ${key}: unknown managed local model id: ${JSON.stringify(value)} (see \`eitny-agent models list\`)\n`);
     return 1;
   }
   // ATO-1241: the same for every enum-like key a newer build may hold a value for.
@@ -296,14 +296,14 @@ async function setOneKey(key: string, value: string): Promise<number> {
   );
   // ATO-2503: this only points at a folder, as Ollama's OLLAMA_MODELS does.
   if (key === "localModels.managed.modelsDirOverride") {
-    process.stderr.write("note: no model was moved; atomic-agent models dir <folder> moves them and then sets this\n");
+    process.stderr.write("note: no model was moved; eitny-agent models dir <folder> moves them and then sets this\n");
   }
   return 0;
 }
 
 function handleUnset(args: string[]): number {
   if (args.length === 0) {
-    process.stderr.write("usage: atomic-agent config unset <key>\n");
+    process.stderr.write("usage: eitny-agent config unset <key>\n");
     return 1;
   }
   const key = args[0]!;
@@ -357,7 +357,7 @@ function handleList(): number {
 /**
  * Send `analytics_disabled` (via `config`) when this write turns analytics
  * off, BEFORE the file changes — the last event, under the old consent.
- * Skipped when the desktop app runs this command (`ATOMIC_AGENT_SURFACE=
+ * Skipped when the desktop app runs this command (`EITNY_AGENT_SURFACE=
  * desktop`): its main process sends its own `analytics_disabled`.
  */
 async function reportIfOptingOut(nextEnabled: boolean): Promise<void> {
@@ -382,6 +382,6 @@ function rejectUnknownKey(sub: string, key: string): number {
   const suggestion = suggestConfigKey(key);
   const hint = suggestion ? ` (did you mean ${suggestion}?)` : "";
   process.stderr.write(`config ${sub} failed: unknown key ${key}${hint}\n`);
-  process.stderr.write("run `atomic-agent config list` to see every key\n");
+  process.stderr.write("run `eitny-agent config list` to see every key\n");
   return 1;
 }

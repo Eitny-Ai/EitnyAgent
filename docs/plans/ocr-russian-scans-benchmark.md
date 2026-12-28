@@ -35,8 +35,8 @@ On the second Mac (`mbp`), in a checkout of this branch:
 
 1. `npm ci`
 2. `npm i --no-save tesseract.js@7.0.0`. It does not change `package.json` or the lockfile.
-3. Start a vision model on this computer. Use Atomic Core with the model users get by default for images, or `llama-server -m <model>.gguf --mmproj <mmproj>.gguf --port 19091`. Note the model name and quantisation.
-4. Run `npm run eval:ocr -- --dir <scan folder> --vision-model <id> --download-data`. The first run prints the size of the `rus`+`eng` language data (about 5.6 MB) and fetches it into `~/.atomic-agent/models/tesseract/4.0.0_best_int/`. Without `--download-data`, nothing is fetched and the run stops with that size.
+3. Start a vision model on this computer. Use Eitny Core with the model users get by default for images, or `llama-server -m <model>.gguf --mmproj <mmproj>.gguf --port 19091`. Note the model name and quantisation.
+4. Run `npm run eval:ocr -- --dir <scan folder> --vision-model <id> --download-data`. The first run prints the size of the `rus`+`eng` language data (about 5.6 MB) and fetches it into `~/.eitny-agent/models/tesseract/4.0.0_best_int/`. Without `--download-data`, nothing is fetched and the run stops with that size.
 5. The script reads each file with each engine the way My files does: the same page pictures (the largest image on each page, at most 2000 px), the same prompt for the vision model, and at most 30 pages per file. It prints one line per file and a table, and writes `eval/reports/ocr/ocr-bench-<time>.json` and `.md` (ignored by git).
 6. Run it a second time, so the timing does not include the first wasm compile or the model load. Keep the second run's table.
 
@@ -72,13 +72,13 @@ The release does not carry tesseract.js, so a scan that no local vision model ca
 
 Where the agent looks ([tesseract-package.ts](../../src/tools/os/media-text/tesseract-package.ts)), with Node's usual lookup from that folder:
 
-- the single-file binary: `<folder of the atomic-agent binary>/node_modules/tesseract.js`;
+- the single-file binary: `<folder of the eitny-agent binary>/node_modules/tesseract.js`;
 - an npm or source install: `<agent package>/node_modules/tesseract.js`.
 
 Steps:
 
 1. `npm install --no-save --prefix "<that folder>" tesseract.js@7.0.0` (the skip reason and `atag doctor` print the line with the folder filled in). It is picked up from the next file, without a restart.
-2. Put `rus.traineddata.gz` (2.68 MB) and `eng.traineddata.gz` (2.95 MB) in `<localModelsDataDir>/tesseract/4.0.0_best_int/` (by default `~/.atomic-agent/models/tesseract/4.0.0_best_int/`). They come from `https://cdn.jsdelivr.net/npm/@tesseract.js-data/rus/4.0.0_best_int/rus.traineddata.gz` and the same URL with `eng`. A file counts only at exactly that size. Fetching them yourself is the consent; the agent never downloads them while reading a file.
+2. Put `rus.traineddata.gz` (2.68 MB) and `eng.traineddata.gz` (2.95 MB) in `<localModelsDataDir>/tesseract/4.0.0_best_int/` (by default `~/.eitny-agent/models/tesseract/4.0.0_best_int/`). They come from `https://cdn.jsdelivr.net/npm/@tesseract.js-data/rus/4.0.0_best_int/rus.traineddata.gz` and the same URL with `eng`. A file counts only at exactly that size. Fetching them yourself is the consent; the agent never downloads them while reading a file.
 3. `POST /api/files/retry` puts the skipped scans back in the queue; a restart with `vision.indexFiles` on does the same.
 
 ## Not covered yet

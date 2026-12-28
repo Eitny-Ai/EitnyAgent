@@ -53,7 +53,7 @@ describe("runLocalModelsPullAndRun", () => {
   beforeEach(() => {
     stateDir = mkdtempSync(join(tmpdir(), "atomic-models-pull-run-"));
     userDir = mkdtempSync(join(tmpdir(), "atomic-models-pull-run-user-"));
-    process.env.ATOMIC_AGENT_STATE_DIR = stateDir;
+    process.env.EITNY_AGENT_STATE_DIR = stateDir;
     resetConfigCache();
     getConfig();
     stderrChunks = [];
@@ -79,7 +79,7 @@ describe("runLocalModelsPullAndRun", () => {
     localLlm.setCustomLocalModels([]);
     rmSync(stateDir, { recursive: true, force: true });
     rmSync(userDir, { recursive: true, force: true });
-    delete process.env.ATOMIC_AGENT_STATE_DIR;
+    delete process.env.EITNY_AGENT_STATE_DIR;
     resetConfigCache();
   });
 
@@ -106,7 +106,7 @@ describe("runLocalModelsPullAndRun", () => {
     expect(stop).not.toHaveBeenCalled();
   });
 
-  it("gives the start a cancel signal on Atomic Core", async () => {
+  it("gives the start a cancel signal on Eitny Core", async () => {
     await runLocalModelsPullAndRun([TEXT_ID, "--run"]);
     expect(start.mock.calls[0]![0]?.signal).toBeInstanceOf(AbortSignal);
   });

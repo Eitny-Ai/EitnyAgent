@@ -21,7 +21,7 @@
  *     [--sample=50] [--seed=1] [--concurrency=3] [--out=<dir>]
  *
  * The primary judge model is taken from the env (the same
- * `ATOMIC_AGENT_JUDGE_MODEL` the base run used). The alt model
+ * `EITNY_AGENT_JUDGE_MODEL` the base run used). The alt model
  * temporarily overrides it for the second pass; the env is not
  * mutated, only the per-call config.
  *
@@ -182,7 +182,7 @@ function buildAltJudgeClient(altModel: string): {
   const baseConfig = loadJudgeConfigFromEnv();
   if (!baseConfig) {
     throw new Error(
-      "no judge config in env (set OPENROUTER_API_KEY + ATOMIC_AGENT_JUDGE_MODEL)",
+      "no judge config in env (set OPENROUTER_API_KEY + EITNY_AGENT_JUDGE_MODEL)",
     );
   }
   const altConfig: JudgeConfig = { ...baseConfig, model: altModel };

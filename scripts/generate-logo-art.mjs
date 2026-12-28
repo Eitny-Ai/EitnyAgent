@@ -6,8 +6,7 @@
  * `--check` re-derives the art and exits non-zero if the checked-in file
  * has drifted, which is what `logo-art.generated.test.ts` runs.
  *
- * The mark is rasterised from the actual bezier path — flattened to a
- * polygon, then point-in-polygon with a supersampled area average — so
+ * The mark is rasterised from the actual path — flattened to polygons, then point-in-polygon with a supersampled area average — so
  * the drawing can never drift from the source asset the way a hand copy
  * does. Everything below is geometry; see the header of the generated
  * file for the design rules it encodes.
@@ -24,127 +23,119 @@ const OUT = join(ROOT, "src", "tui", "components", "logo-art.ts");
 const ASPECT = 2.2;
 /** Supersample factor per axis when measuring cell coverage. */
 const SS = 4;
-/** The arms occupy the middle quarter of the bounding box. */
-const LO = 0.375;
-const HI = 0.625;
-
 // ---------------------------------------------------------------- path
 
-function flatten(d, steps = 64) {
-  const toks = d.match(/[MCLZmclz]|-?\d*\.?\d+/g) ?? [];
-  const pts = [];
+/** One elliptical arc (`A`) as points, the end point included (SVG 1.1, F.6.5). */
+function arc([x1, y1], rx, ry, large, sweepFlag, [x2, y2], steps) {
+  const dx = (x1 - x2) / 2;
+  const dy = (y1 - y2) / 2;
+  const grow = Math.max(1, Math.sqrt((dx / rx) ** 2 + (dy / ry) ** 2));
+  const a = rx * grow;
+  const b = ry * grow;
+  const den = (a * dy) ** 2 + (b * dx) ** 2;
+  const k = Math.sqrt(Math.max(0, ((a * b) ** 2 - den) / den)) * (large === sweepFlag ? -1 : 1);
+  const cx = (k * a * dy) / b;
+  const cy = (-k * b * dx) / a;
+  const from = Math.atan2((dy - cy) / b, (dx - cx) / a);
+  let turn = Math.atan2((-dy - cy) / b, (-dx - cx) / a) - from;
+  if (sweepFlag && turn < 0) turn += 2 * Math.PI;
+  if (!sweepFlag && turn > 0) turn -= 2 * Math.PI;
+  const out = [];
+  for (let i = 1; i <= steps; i += 1) {
+    const t = from + (turn * i) / steps;
+    out.push([cx + (x1 + x2) / 2 + a * Math.cos(t), cy + (y1 + y2) / 2 + b * Math.sin(t)]);
+  }
+  return out;
+}
+
+/** The outline as closed polygons, one per `M`. Absolute M, L, H, V, A and Z only. */
+function flatten(d, steps = 96) {
+  const toks = d.match(/[A-Za-z]|-?\d*\.?\d+/g) ?? [];
+  const shapes = [];
   let i = 0;
   let cur = [0, 0];
-  let start = [0, 0];
+  let pts = [];
   const num = () => Number(toks[i++]);
+  const go = (p) => {
+    cur = p;
+    pts.push(p);
+  };
   while (i < toks.length) {
     const c = toks[i++];
     if (c === "M") {
-      cur = [num(), num()];
-      start = cur;
-      pts.push(cur);
+      pts = [];
+      shapes.push(pts);
+      go([num(), num()]);
     } else if (c === "L") {
-      cur = [num(), num()];
-      pts.push(cur);
-    } else if (c === "C") {
-      const p1 = [num(), num()];
-      const p2 = [num(), num()];
-      const p3 = [num(), num()];
-      for (let k = 1; k <= steps; k += 1) {
-        const t = k / steps;
-        const u = 1 - t;
-        pts.push([
-          u * u * u * cur[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0],
-          u * u * u * cur[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1],
-        ]);
-      }
-      cur = p3;
-    } else if (c === "Z" || c === "z") {
-      pts.push(start);
+      go([num(), num()]);
+    } else if (c === "H") {
+      go([num(), cur[1]]);
+    } else if (c === "V") {
+      go([cur[0], num()]);
+    } else if (c === "A") {
+      const [rx, ry, , large, sweepFlag] = [num(), num(), num(), num(), num()];
+      const end = [num(), num()];
+      for (const p of arc(cur, rx, ry, large, sweepFlag, end, steps)) pts.push(p);
+      cur = end;
+    } else if (c !== "Z") {
+      throw new Error(`unsupported path command ${c} in ${SVG}`);
     }
   }
-  return pts;
+  return shapes;
 }
 
 const svg = readFileSync(SVG, "utf8");
-const pathData = /<path d="([^"]+)"/.exec(svg)?.[1];
+const pathData = /<path[^>]* d="([^"]+)"/.exec(svg)?.[1];
 if (!pathData) throw new Error(`no <path d="…"> in ${SVG}`);
-const PTS = flatten(pathData);
-const X0 = Math.min(...PTS.map((p) => p[0]));
-const X1 = Math.max(...PTS.map((p) => p[0]));
-const Y0 = Math.min(...PTS.map((p) => p[1]));
-const Y1 = Math.max(...PTS.map((p) => p[1]));
+const SHAPES = flatten(pathData);
+const ALL = SHAPES.flat();
+const X0 = Math.min(...ALL.map((p) => p[0]));
+const X1 = Math.max(...ALL.map((p) => p[0]));
+const Y0 = Math.min(...ALL.map((p) => p[1]));
+const Y1 = Math.max(...ALL.map((p) => p[1]));
 const BW = X1 - X0;
 const BH = Y1 - Y0;
 
-/** Point-in-polygon over the flattened outline. `ux`/`uy` in [0,1], y down. */
+/** Point-in-shape over the flattened outline. `ux`/`uy` in [0,1], y down. */
 function inside(ux, uy) {
   const x = X0 + ux * BW;
   const y = Y0 + uy * BH;
-  let hit = false;
-  for (let k = 0, j = PTS.length - 1; k < PTS.length; j = k, k += 1) {
-    const [xi, yi] = PTS[k];
-    const [xj, yj] = PTS[j];
-    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit;
-  }
-  return hit;
+  return SHAPES.some((pts) => {
+    let hit = false;
+    for (let k = 0, j = pts.length - 1; k < pts.length; j = k, k += 1) {
+      const [xi, yi] = pts[k];
+      const [xj, yj] = pts[j];
+      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit;
+    }
+    return hit;
+  });
 }
 
-// ------------------------------------------------------------- hinting
-// The arm edges (0.375 / 0.625) land mid-pixel at small sizes and the
-// arms come out ragged, so warp the sampling coordinate piecewise-
-// linearly and pin both edges to exact pixel boundaries — font hinting.
-
-function band(n, thick) {
-  const a = Math.floor((n - thick) / 2);
-  return [a, a + thick];
-}
-
-function warp(t, a, b, n) {
-  const loT = a / n;
-  const hiT = b / n;
-  if (t <= loT) return loT > 0 ? (t * LO) / loT : LO;
-  if (t >= hiT) return hiT < 1 ? HI + ((t - hiT) * (1 - HI)) / (1 - hiT) : HI;
-  return LO + ((t - loT) * (HI - LO)) / (hiT - loT);
-}
-
-function coverage(px, py, W, H, bands) {
-  const [ax, bx, ay, by] = bands;
+function coverage(px, py, W, H) {
   let hits = 0;
   for (let i = 0; i < SS; i += 1) {
     for (let j = 0; j < SS; j += 1) {
-      if (
-        inside(
-          warp((px + (i + 0.5) / SS) / W, ax, bx, W),
-          warp((py + (j + 0.5) / SS) / H, ay, by, H),
-        )
-      ) {
-        hits += 1;
-      }
+      if (inside((px + (i + 0.5) / SS) / W, (py + (j + 0.5) / SS) / H)) hits += 1;
     }
   }
   return hits / (SS * SS);
 }
 
 // --------------------------------------------------------------- grids
-// The box is 4× the arm, and the arm sits centred — so the leftover
-// padding is 3×arm, which is ODD when the arm is odd and lands the mark
-// off-centre by a column. Widen the box by one in that case.
 
 /** One cell = one pixel. A cell is `aspect` times taller than it is wide. */
 function fullGrid(cols, aspect = ASPECT) {
-  const ah = Math.max(1, Math.round(Math.round(cols / 4) / aspect));
-  const av = Math.max(1, Math.round(ah * aspect));
-  const W = 4 * av + (av % 2);
-  const H = 4 * ah + (ah % 2);
-  const bands = [...band(W, av), ...band(H, ah)];
+  const W = cols;
+  // Odd, so the bar of the "e" has a row of its own at every size.
+  const H = Math.round(cols / aspect) | 1;
   const g = [];
   for (let r = 0; r < H; r += 1) {
     const row = [];
-    for (let c = 0; c < W; c += 1) row.push(coverage(c, r, W, H, bands) >= 0.5);
+    for (let c = 0; c < W; c += 1) row.push(coverage(c, r, W, H) >= 0.5);
     g.push(row);
   }
-  return { g, W, H, av, ah };
+  // Depth of the extrusion: a quarter of the box, as wide as a stroke.
+  return { g, W, H, av: Math.floor(cols / 4) };
 }
 
 // ---------------------------------------------------------------- 3-D
@@ -228,122 +219,21 @@ function renderExtrude(cols, ch, wallGlyph, aspect = ASPECT) {
 }
 
 /**
- * SM: three rows, one-cell arms, a sub-cell fillet in each concave
- * corner and a one-column right bevel.
- *
- *      ▗█░
- *    █████░
- *      █▘░
- *
- * **This one is constructed, not rasterised.** Every other size samples
- * the bezier path; this one cannot. The arm is a quarter of the box, so
- * a one-column arm implies a five-row box at a 2.2:1 cell — there is no
- * sampling of the path that yields three rows with arms still on it.
- * `fullGrid(5)` rounds straight back up to a two-column arm. So the
- * geometry is written out here instead: arm 1 cell, bar 4×arm + 1 for
- * centring, which is the same proportion the other sizes obey, quantised
- * to the smallest grid that can still carry it.
- *
- * It is a *sign* at this size rather than a reproduction, and that is
- * the point: it sits inline beside text — the rail lockup, the setup
- * headers — where five rows of logo out-shout the words next to them.
- *
- * **The fillets.** The concave diagonal (top-left, bottom-right) is what
- * distinguishes this mark from a plain cross, and at one cell per arm
- * there is no room to draw it in whole cells. A quadrant block puts the
- * ink in the corner it belongs to at half the size — the only sub-cell
- * tool a terminal offers. The hard 90° corners (top-right, bottom-left)
- * stay empty; filleting all four would make the mark 4-fold symmetric,
- * which is a different logo.
- *
- * ASCII has no quadrant glyphs, so that stroke keeps plain cells. The
- * charset is pinned by `logo-art.generated.test.ts`.
+ * SM and XS are written out, not sampled: three and two rows are too few
+ * for the outline to survive. A block cell holds two pixels, so the "e"
+ * is drawn on a 5x6 and a 3x4 grid with half blocks; ASCII has no half
+ * blocks and keeps whole cells. A one-column shade closes the right edge.
  */
-function renderSmall(ch, stroke) {
-  const arm = 1;
-  const width = 4 * arm + 1;
-  const armCol = Math.floor(width / 2);
-  const face = new Set([`0,${armCol}`, `2,${armCol}`]);
-  for (let c = 0; c < width; c += 1) face.add(`1,${c}`);
-  // Top-left and bottom-right only — the 180°-symmetric pair.
-  const fillets = new Map();
-  if (stroke === "block") {
-    fillets.set(`0,${armCol - 1}`, "▗");
-    fillets.set(`2,${armCol + 1}`, "▘");
-  }
-  const ink = new Set([...face, ...fillets.keys()]);
-  const shade = new Set();
-  for (const k of ink) {
-    const [r, c] = k.split(",").map(Number);
-    const key = `${r},${c + 1}`;
-    if (!ink.has(key)) shade.add(key);
-  }
-  const layers = [[shade, ch.shade], [face, ch.face]];
-  for (const [key, glyph] of fillets) layers.push([new Set([key]), glyph]);
-  return paint(layers);
-}
+const SMALL = {
+  block: { sm: ["▄█▀█▄", "██▀▀▀", "▀█▄▄▀"], xs: ["▄██", "▀▄▄"] },
+  ascii: { sm: [" ####", "#### ", " ####"], xs: ["###", "## "] },
+};
 
-/**
- * XS: two rows, a half-cell cross for terminals where even the SM sign
- * is too tall — the minimal onboarding tier, a splash pane a few rows
- * high.
- *
- *    ▗█▄░
- *    ▀█▘░
- *
- * Constructed like SM — there is no grid this small the sampler can
- * land on. The horizontal bar is drawn in half-cells so it can sit
- * *between* the two rows: `▄` (bottom half) and `▀` (top half) fuse
- * across the row seam into a three-cell bar vertically centred on the
- * full-cell arm running through the middle column.
- *
- * The identity survives in the bar's corners: `▗` pulls the top-left
- * tip in and `▘` the bottom-right — the same concave pair SM fillets —
- * so the sign stays 180°-symmetric rather than 4-fold, which is the
- * one property separating this mark from a generic plus.
- *
- * ASCII has no sub-cell glyphs (charset pinned by the generated test),
- * so that stroke degrades to a one-cell stub over a bar: the same thin
- * plus its SM already draws, one row shorter.
- */
-function renderTiny(ch, stroke) {
-  const width = 3;
-  const armCol = 1;
-  const face = new Set();
-  const partials = new Map();
-  if (stroke === "block") {
-    face.add(`0,${armCol}`).add(`1,${armCol}`);
-    partials.set(`0,${armCol - 1}`, "▗");
-    partials.set(`0,${armCol + 1}`, "▄");
-    partials.set(`1,${armCol - 1}`, "▀");
-    partials.set(`1,${armCol + 1}`, "▘");
-  } else {
-    face.add(`0,${armCol}`);
-    for (let c = 0; c < width; c += 1) face.add(`1,${c}`);
-  }
-  const ink = new Set([...face, ...partials.keys()]);
-  const shade = new Set();
-  for (const k of ink) {
-    const [r, c] = k.split(",").map(Number);
-    const key = `${r},${c + 1}`;
-    if (!ink.has(key)) shade.add(key);
-  }
-  const layers = [[shade, ch.shade], [face, ch.face]];
-  for (const [key, glyph] of partials) layers.push([new Set([key]), glyph]);
-  return paint(layers);
-}
-
-/** Kept for reference: the five-row bevelled mark the SM size replaced. */
-function renderBevel(cols, ch, aspect = ASPECT) {
-  const { g, W, H } = fullGrid(cols, aspect);
-  const face = faceSet(g, W, H);
-  const shade = new Set();
-  for (const k of face) {
-    const [r, c] = k.split(",").map(Number);
-    const key = `${r},${c + 1}`;
-    if (!face.has(key)) shade.add(key);
-  }
-  return paint([[shade, ch.shade], [face, ch.face]]);
+function renderSmall(scale, ch, stroke) {
+  return SMALL[stroke][scale].map((row) => {
+    const face = row.trimEnd();
+    return face + ch.shade;
+  });
 }
 
 function range(a, b) {
@@ -354,14 +244,13 @@ function range(a, b) {
 
 // -------------------------------------------------------------- emit
 
-// `sm` and `xs` take no nominal width: they are constructed, not sampled.
+// `sm` and `xs` take no nominal width: they are written out, not sampled.
 const SCALES = { lg: 45, md: 29 };
 
 function art(scale, stroke) {
   const ch = STROKES[stroke];
   if (scale === "lg") return renderBoth(SCALES.lg, ch);
-  if (scale === "sm") return renderSmall(ch, stroke);
-  if (scale === "xs") return renderTiny(ch, stroke);
+  if (scale === "sm" || scale === "xs") return renderSmall(scale, ch, stroke);
   // MD/block draws its walls in the light `░` so it matches the rail
   // mark's tone; the ASCII ramp is already low-contrast and would lose
   // the depth entirely if it dropped to `.`.
@@ -384,8 +273,7 @@ function block(stroke) {
 }
 
 const out = `/**
- * Brand-mark artwork: the Atomic cross at four scales, in two stroke
- * systems, plus a dedicated rail mark.
+ * Brand-mark artwork: the Eitny "e" at four scales, in two stroke systems.
  *
  * GENERATED FROM \`assets/logo.svg\` by \`scripts/generate-logo-art.mjs\`.
  * Do not hand-edit — redraw the SVG and regenerate.
@@ -399,19 +287,8 @@ const out = `/**
  * into one solid blob with the depth gone. Tone has to be re-decided per
  * size, not resampled.
  *
- * The ladder is quantized rather than continuous anyway: the arm is
- * exactly a quarter of the bounding box and must be a whole number of
- * cells, so the usable sizes are fixed points with nothing to
- * interpolate between.
+ * Depth rule the artwork obeys, should the SVG ever be redrawn:
  *
- * Geometry rules the artwork obeys, should the SVG ever be redrawn:
- *
- * - The concave fillet is in the **top-left** and **bottom-right**
- *   quadrants only. Top-right and bottom-left are straight segments
- *   meeting at a hard 90°. The mark is 180°-symmetric, not 4-fold, so
- *   mirroring or v-flipping it yields a *different* logo.
- * - The fillets leave each arm edge tangentially: the arms stay
- *   parallel-sided near the tips and flare only toward the centre.
  * - Depth sweeps bottom-right (observer there, light from the top-left)
  *   at a true 45° *on screen* — which at a ~2.2:1 cell aspect means
  *   ~2.2 columns per row, not one.
@@ -430,19 +307,15 @@ export type MarkStroke = "block" | "ascii";
 export type MarkArt = Readonly<Record<MarkScale, readonly string[]>>;
 
 /**
- * Glyphs that draw a mark's front plane, sub-cell face ink included —
- * SM's fillets, XS's half-cell bar. Everything else in the art is
- * depth (extruded wall, cast shadow) or blank. Exported from here so
- * every renderer colours the same glyphs as face instead of keeping a
- * private copy that drifts when the art gains a glyph.
+ * Glyphs that draw a mark's front plane, SM's and XS's half cells included.
+ * Everything else in the art is depth (extruded wall, cast shadow) or blank.
+ * Exported from here so every renderer colours the same glyphs as face.
  */
 export const FACE_GLYPHS: ReadonlySet<string> = new Set([
   "#",
   "\\u2588", // █ full block
-  "\\u2597", // ▗ SM/XS concave fillet, top-left
-  "\\u2598", // ▘ SM/XS concave fillet, bottom-right
-  "\\u2584", // ▄ lower half block — XS bar, top row
-  "\\u2580", // ▀ upper half block — XS bar, bottom row
+  "\\u2584", // ▄ lower half block
+  "\\u2580", // ▀ upper half block
 ]);
 
 /** \`█\` face, \`▓\` wall, \`░\` shadow. */
@@ -455,7 +328,7 @@ const ASCII: MarkArt = {
 ${block("ascii")}
 };
 
-export const CROSS_MARKS: Readonly<Record<MarkStroke, MarkArt>> = {
+export const BRAND_MARKS: Readonly<Record<MarkStroke, MarkArt>> = {
   block: BLOCK,
   ascii: ASCII,
 };

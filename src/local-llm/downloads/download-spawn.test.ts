@@ -118,7 +118,7 @@ describe("download-spawn", () => {
       argv: ["/opt/node/bin/node", "/repo/dist/cli/index.js", "models", "pull"],
       execArgv: [],
       sea: false,
-      env: { ATOMIC_AGENT_STATE_DIR: "/state" },
+      env: { EITNY_AGENT_STATE_DIR: "/state" },
     });
 
     expect(result.outcome).toBe("spawned");
@@ -138,7 +138,7 @@ describe("download-spawn", () => {
     ]);
     expect(opts.detached).toBe(true);
     expect(opts.stdio[0]).toBe("ignore");
-    expect(opts.env.ATOMIC_AGENT_STATE_DIR).toBe("/state");
+    expect(opts.env.EITNY_AGENT_STATE_DIR).toBe("/state");
     // The record exists before the worker has written a byte.
     const seeded = readDownloadJob(
       dataDir,

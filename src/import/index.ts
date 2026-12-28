@@ -221,32 +221,32 @@ export type {
   ResolveOhMyPiOptionsInput,
 } from "./oh-my-pi/index.js";
 
-// Atomic Agent desktop state dir (ATO-416: merged once into the shared one).
+// Eitny Agent desktop state dir (ATO-416: merged once into the shared one).
 export {
   ATOMIC_DESKTOP_DB_FILES,
   ATOMIC_DESKTOP_NOT_IMPORTED,
-  checkAtomicDesktopSource,
-  importAtomicDesktop,
-} from "./atomic-desktop/index.js";
+  checkEitnyDesktopSource,
+  importEitnyDesktop,
+} from "./eitny-desktop/index.js";
 export type {
-  AtomicDesktopImportCounts,
-  AtomicDesktopImportResult,
-  AtomicDesktopImportTargets,
-  ImportAtomicDesktopOptions,
-} from "./atomic-desktop/index.js";
+  EitnyDesktopImportCounts,
+  EitnyDesktopImportResult,
+  EitnyDesktopImportTargets,
+  ImportEitnyDesktopOptions,
+} from "./eitny-desktop/index.js";
 
-// Another Atomic Agent data folder ("import from another profile").
+// Another Eitny Agent data folder ("import from another profile").
 export {
-  ATOMIC_AGENT_IMPORT_OPTIONS,
-  AtomicAgentImporter,
-  AtomicAgentOptionError,
-  resolveAtomicAgentOptions,
-} from "./atomic-agent/index.js";
+  EITNY_AGENT_IMPORT_OPTIONS,
+  EitnyAgentImporter,
+  EitnyAgentOptionError,
+  resolveEitnyAgentOptions,
+} from "./eitny-agent/index.js";
 export type {
-  AtomicAgentImporterDeps,
-  AtomicAgentOptionId,
-  AtomicAgentRunOptions,
-} from "./atomic-agent/index.js";
+  EitnyAgentImporterDeps,
+  EitnyAgentOptionId,
+  EitnyAgentRunOptions,
+} from "./eitny-agent/index.js";
 
 // Source detection (shared by the first-run flow and anything that
 // wants to name the sources without hard-coding their layouts).

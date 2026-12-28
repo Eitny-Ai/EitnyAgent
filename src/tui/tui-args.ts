@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { parseModelRingList, type ModelRingEntry } from "./model-ring/model-ring.js";
 
 /**
- * Parsed flags for the `atomic-agent tui` subcommand. Kept separate from
+ * Parsed flags for the `eitny-agent tui` subcommand. Kept separate from
  * the orchestrator so argument handling can be unit-tested without
  * booting the Ink runtime.
  */
@@ -55,10 +55,10 @@ export type TuiArgsResult = TuiArgs | { error: string } | { help: true };
 
 export const TUI_HELP =
   [
-    "atomic-agent tui — the interactive terminal dashboard",
+    "eitny-agent tui — the interactive terminal dashboard",
     "",
     "Usage:",
-    "  atomic-agent tui [options]     (also the default when no command is given)",
+    "  eitny-agent tui [options]     (also the default when no command is given)",
     "",
     "Options:",
     "  --cwd <dir>          Working directory for OS tools (default: current directory;",
@@ -76,7 +76,7 @@ export const TUI_HELP =
     "  --models <list>      Favorite models for this session, comma-separated",
     "                       provider/model entries (ctrl+p walks them; not saved)",
     "",
-    "Needs an interactive terminal; in scripts use `atomic-agent run`.",
+    "Needs an interactive terminal; in scripts use `eitny-agent run`.",
   ].join("\n") + "\n";
 
 /**
@@ -202,10 +202,10 @@ export function parseTuiArgs(args: string[]): TuiArgsResult {
 
 /**
  * The one-sentence refusal for a stdin that is not a terminal, or `null`
- * when the TUI can mount. A pipe (CI, cron, `echo hi | atomic-agent`, a
+ * when the TUI can mount. A pipe (CI, cron, `echo hi | eitny-agent`, a
  * Dockerfile RUN) used to reach Ink's raw-mode requirement and die with a
- * React stack trace of minified bundle offsets — and bare `atomic-agent` /
- * `atomic-agent tui` are exactly the commands new users and scripts run
+ * React stack trace of minified bundle offsets — and bare `eitny-agent` /
+ * `eitny-agent tui` are exactly the commands new users and scripts run
  * first. Lives here rather than in tui-command.ts so it is unit-testable:
  * that module imports the SEA bridge, which vitest cannot load.
  */
@@ -213,12 +213,12 @@ export function nonInteractiveStdinError(
   stdin: { isTTY?: boolean } = process.stdin,
 ): string | null {
   if (stdin.isTTY) return null;
-  return "atomic-agent needs an interactive terminal — use 'atomic-agent run' for scripts.";
+  return "eitny-agent needs an interactive terminal — use 'eitny-agent run' for scripts.";
 }
 
 /**
- * TUI flags that may lead a bare `atomic-agent` launch (ATO-2500):
- * `atomic-agent --models a/b,c/d` opens the TUI as `atomic-agent tui
+ * TUI flags that may lead a bare `eitny-agent` launch (ATO-2500):
+ * `eitny-agent --models a/b,c/d` opens the TUI as `eitny-agent tui
  * --models ...` does, the way pi takes `pi --models`. Any other leading
  * flag is still an unknown command.
  */

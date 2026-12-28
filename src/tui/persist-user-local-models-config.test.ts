@@ -43,14 +43,14 @@ describe("persistUserLocalLlmUrl", () => {
 
   beforeEach(() => {
     stateDir = mkdtempSync(join(tmpdir(), "atomic-local-llm-persist-"));
-    process.env.ATOMIC_AGENT_STATE_DIR = stateDir;
+    process.env.EITNY_AGENT_STATE_DIR = stateDir;
     vi.spyOn(process.stderr, "write").mockImplementation(() => true);
     resetConfigCache();
   });
 
   afterEach(() => {
     rmSync(stateDir, { recursive: true, force: true });
-    delete process.env.ATOMIC_AGENT_STATE_DIR;
+    delete process.env.EITNY_AGENT_STATE_DIR;
     resetConfigCache();
     vi.restoreAllMocks();
   });
@@ -282,13 +282,13 @@ describe("persistUserLocalModelsConfig over a newer build's engine and variant",
 
   beforeEach(() => {
     stateDir = mkdtempSync(join(tmpdir(), "atomic-local-llm-set-aside-"));
-    process.env.ATOMIC_AGENT_STATE_DIR = stateDir;
+    process.env.EITNY_AGENT_STATE_DIR = stateDir;
     vi.spyOn(process.stderr, "write").mockImplementation(() => true);
     setConfigNoticeSink(() => {});
     path = getUserConfigPath(stateDir);
     const tree = structuredClone(USER_CONFIG_DEFAULTS) as Record<string, any>;
     tree.version = USER_CONFIG_VERSION;
-    tree.localModels.managed = { ...tree.localModels.managed, engine: "atomic-core-next", backendVariant: "future-gpu" };
+    tree.localModels.managed = { ...tree.localModels.managed, engine: "eitny-core-next", backendVariant: "future-gpu" };
     writeFileSync(path, JSON.stringify(tree));
     resetConfigCache();
   });
@@ -296,15 +296,15 @@ describe("persistUserLocalModelsConfig over a newer build's engine and variant",
   afterEach(() => {
     setConfigNoticeSink(null);
     rmSync(stateDir, { recursive: true, force: true });
-    delete process.env.ATOMIC_AGENT_STATE_DIR;
+    delete process.env.EITNY_AGENT_STATE_DIR;
     resetConfigCache();
     vi.restoreAllMocks();
   });
 
-  it("writes atomic-core when it is picked here, keeping the variant nobody touched", () => {
-    expect(getConfig().localModels.managed.engine).toBe("atomic-core");
-    persistUserLocalModelsConfig({ managed: { engine: "atomic-core" } });
-    expect(managedOnDisk().engine).toBe("atomic-core");
+  it("writes eitny-core when it is picked here, keeping the variant nobody touched", () => {
+    expect(getConfig().localModels.managed.engine).toBe("eitny-core");
+    persistUserLocalModelsConfig({ managed: { engine: "eitny-core" } });
+    expect(managedOnDisk().engine).toBe("eitny-core");
     expect(managedOnDisk().backendVariant).toBe("future-gpu");
   });
 
@@ -312,13 +312,13 @@ describe("persistUserLocalModelsConfig over a newer build's engine and variant",
     expect(getConfig().localModels.managed.backendVariant).toBe("auto");
     persistUserLocalModelsConfig({ managed: { backendVariant: "auto" } });
     expect(managedOnDisk().backendVariant).toBe("auto");
-    expect(managedOnDisk().engine).toBe("atomic-core-next");
+    expect(managedOnDisk().engine).toBe("eitny-core-next");
   });
 
   it("an unrelated write keeps the newer build's engine and variant", () => {
     persistUserLocalModelsConfig({ managed: { autoUpdate: false } });
     expect(managedOnDisk().autoUpdate).toBe(false);
-    expect(managedOnDisk().engine).toBe("atomic-core-next");
+    expect(managedOnDisk().engine).toBe("eitny-core-next");
     expect(managedOnDisk().backendVariant).toBe("future-gpu");
   });
 });

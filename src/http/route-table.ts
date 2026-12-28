@@ -216,7 +216,7 @@ export interface RouteTableOptions {
 }
 
 /**
- * Build the full atomic-agent HTTP route table. All handlers are
+ * Build the full eitny-agent HTTP route table. All handlers are
  * instantiated here so the serve command only needs to hand the
  * runtime to `createHttpServer`. Unauthenticated routes are the
  * minimum set an OpenAI SDK probes before attempting auth: `/health`

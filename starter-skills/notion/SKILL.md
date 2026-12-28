@@ -14,7 +14,7 @@ Talk to the Notion API (`api.notion.com`) directly over HTTP. No SDK required.
 
 ## Calling convention (critical)
 
-`os.http.request` is **approval-gated** in atomic-agent. Every call MUST be emitted as a **solo step** — a length-1 array, never combined with another tool in the same step:
+`os.http.request` is **approval-gated** in eitny-agent. Every call MUST be emitted as a **solo step** — a length-1 array, never combined with another tool in the same step:
 
 DO — solo step, GET shape (use for `/v1/pages/{id}`, `/v1/blocks/{id}/children`, `/v1/users`):
 
@@ -85,10 +85,10 @@ When a check fails, the agent's job is to OFFER concrete help and EXECUTE the fi
 
 ### NOTION_API_KEY is not set
 
-The agent CAN write the key into `~/.atomic-agent/.env` itself once the user provides it. Offer two paths in a single reply:
+The agent CAN write the key into `~/.eitny-agent/.env` itself once the user provides it. Offer two paths in a single reply:
 
 > "You don't have `NOTION_API_KEY` set. Two options:
-> (a) If you already have a key — send it here, I'll append it to `~/.atomic-agent/.env` and ask you to restart the agent.
+> (a) If you already have a key — send it here, I'll append it to `~/.eitny-agent/.env` and ask you to restart the agent.
 > (b) If you don't have a key — I'll explain how to create an integration in Notion (it takes ~1 minute), and at the end you'll send me the key and I'll append it myself.
 > Which do you choose?"
 
@@ -98,13 +98,13 @@ When the user replies with a string starting with `ntn_` or `secret_`, validate 
 
 ```
 [{ "tool": "os.fs.write", "args": {
-   "path": "~/.atomic-agent/.env",
+   "path": "~/.eitny-agent/.env",
    "mode": "append",
    "content": "\nNOTION_API_KEY=<pasted-key>\n"
 } }]
 ```
 
-Then reply: "The key is saved to `~/.atomic-agent/.env`. Restart the agent (Ctrl+C and start again) so the env variable is picked up — I'll continue from the same place after the restart." Do NOT echo the key back verbatim in subsequent replies; treat it as a secret from this point.
+Then reply: "The key is saved to `~/.eitny-agent/.env`. Restart the agent (Ctrl+C and start again) so the env variable is picked up — I'll continue from the same place after the restart." Do NOT echo the key back verbatim in subsequent replies; treat it as a secret from this point.
 
 #### Path (b) — guided walkthrough
 

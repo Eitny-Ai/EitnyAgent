@@ -13,9 +13,9 @@ export function notificationTypeFor(request: Pick<ApprovalRequest, "category">):
 
 /** The Notification `message`, worded like Claude Code's ("Claude needs your permission to use Bash"). */
 export function notificationMessageFor(request: Pick<ApprovalRequest, "category" | "tool">): string {
-  if (request.category === "user_question") return "Atomic Agent has a question for you";
-  if (request.category === "browser_take_over") return "Atomic Agent needs you to take over the browser";
-  return `Atomic Agent needs your permission to use ${claudeToolName(request.tool) ?? request.tool}`;
+  if (request.category === "user_question") return "Eitny Agent has a question for you";
+  if (request.category === "browser_take_over") return "Eitny Agent needs you to take over the browser";
+  return `Eitny Agent needs your permission to use ${claudeToolName(request.tool) ?? request.tool}`;
 }
 
 /**
@@ -55,12 +55,12 @@ export class PermissionHooks {
       {
         ...sessionHookBase("PermissionRequest", { sessionId: request.sessionId, cwd }),
         tool_name: alias ?? request.tool,
-        atomic_tool_name: request.tool,
+        eitny_tool_name: request.tool,
         claude_tool_name: alias,
         tool_input: toolInputFor(request),
         permission_suggestions: [],
-        atomic_category: request.category,
-        atomic_reason: request.reason,
+        eitny_category: request.category,
+        eitny_reason: request.reason,
       },
       { cwd, target: request.tool, ...(signal ? { signal } : {}) },
     );
@@ -79,8 +79,8 @@ export class PermissionHooks {
           message: notificationMessageFor(request),
           title: type === "permission_prompt" ? "Permission needed" : "Input needed",
           notification_type: type,
-          atomic_tool_name: request.tool,
-          atomic_category: request.category,
+          eitny_tool_name: request.tool,
+          eitny_category: request.category,
         },
         { cwd, target: type },
       )

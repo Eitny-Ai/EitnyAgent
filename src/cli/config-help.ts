@@ -1,7 +1,7 @@
 import { USER_CONFIG_VERSION } from "../config/index.js";
 
 /**
- * Help text for `atomic-agent config`, kept beside the command rather
+ * Help text for `eitny-agent config`, kept beside the command rather
  * than inside it so `config-command.ts` stays within the 300-line limit
  * and holds only command behaviour.
  */
@@ -28,10 +28,10 @@ const CONFIG_SET_KEY_EXAMPLE = "agent.maxSteps 40";
 
 export const HELP =
   [
-    "atomic-agent config — manage the user config file",
+    "eitny-agent config — manage the user config file",
     "",
-    "Location: <stateDir>/config.json (stateDir comes from ATOMIC_AGENT_STATE_DIR",
-    "or defaults to ~/.atomic-agent).",
+    "Location: <stateDir>/config.json (stateDir comes from EITNY_AGENT_STATE_DIR",
+    "or defaults to ~/.eitny-agent).",
     "",
     "Subcommands:",
     "  get                       Print the whole config file as JSON",
@@ -71,7 +71,7 @@ export const HELP =
     "set those with the whole-file JSON form. `unset` works on them.",
     "",
     "Example:",
-    "  atomic-agent config get",
-    `  atomic-agent config set ${CONFIG_SET_KEY_EXAMPLE}`,
-    `  atomic-agent config set '${CONFIG_SET_EXAMPLE}'`,
+    "  eitny-agent config get",
+    `  eitny-agent config set ${CONFIG_SET_KEY_EXAMPLE}`,
+    `  eitny-agent config set '${CONFIG_SET_EXAMPLE}'`,
   ].join("\n") + "\n";

@@ -1,6 +1,6 @@
 # Skills
 
-Skills are locally installed "playbooks": a markdown task description plus optional shell/Node scripts. Atomic Agent ships with a set of starter skills, and can install more by name from the ClawHub registry. The format is inspired by Hermes Agent and OpenCUA Operator: progressive loading (`skill.view`) keeps the prompt KV-cache lean, and scripts execute only with explicit user approval.
+Skills are locally installed "playbooks": a markdown task description plus optional shell/Node scripts. Eitny Agent ships with a set of starter skills, and can install more by name from the ClawHub registry. The format is inspired by Hermes Agent and OpenCUA Operator: progressive loading (`skill.view`) keeps the prompt KV-cache lean, and scripts execute only with explicit user approval.
 
 ## On-disk format
 
@@ -38,28 +38,28 @@ Validation:
 
 | Source     | Path                                     | When it wins              |
 | ---------- | ---------------------------------------- | ------------------------- |
-| `project`  | `./.atomic-agent/skills/<name>/`         | always, if present        |
-| `global`   | `$ATOMIC_AGENT_STATE_DIR/skills/<name>/` | fallback                  |
+| `project`  | `./.eitny-agent/skills/<name>/`         | always, if present        |
+| `global`   | `$EITNY_AGENT_STATE_DIR/skills/<name>/` | fallback                  |
 
 A project-local skill with the same `name` overrides the global one. This lets users commit a skill alongside their repository and override it with a local version.
 
 ## Starter skills
 
-Atomic Agent ships with 17 starter skills that are auto-installed into the global skills directory on first run and refreshed on upgrade (platform-gated where relevant): `docker`, `ffmpeg`, `github`, `notion`, `obsidian`, `pandoc`, `pdf`, `xlsx`, `imagemagick`, `currency`, `wttr-weather`, `audio-transcribe`, `apple-calendar`, `apple-notes`, `apple-reminders`, `gog-workspace`, and `skill-creator`. The format is open, so users and playbook authors can add their own.
+Eitny Agent ships with 17 starter skills that are auto-installed into the global skills directory on first run and refreshed on upgrade (platform-gated where relevant): `docker`, `ffmpeg`, `github`, `notion`, `obsidian`, `pandoc`, `pdf`, `xlsx`, `imagemagick`, `currency`, `wttr-weather`, `audio-transcribe`, `apple-calendar`, `apple-notes`, `apple-reminders`, `gog-workspace`, and `skill-creator`. The format is open, so users and playbook authors can add their own.
 
 ## CLI
 
 ```sh
-atomic-agent skill install <path|owner/repo[/path]|@owner/slug> [--force] [--acknowledge-risk]
+eitny-agent skill install <path|owner/repo[/path]|@owner/slug> [--force] [--acknowledge-risk]
                                         # install from a local folder, a GitHub tap, or ClawHub (@owner/slug)
-atomic-agent skill uninstall <name>     # remove an installed global skill
-atomic-agent skill list                 # list installed skills (project + global) with enabled/disabled state
-atomic-agent skill show <name>          # print SKILL.md for an installed skill
-atomic-agent skill enable <name>        # re-enable a previously disabled skill
-atomic-agent skill disable <name>       # hide a skill without removing its files
-atomic-agent skill browse [--source owner/repo]   # browse installable skills (ClawHub + configured taps)
-atomic-agent skill search <query>       # search ClawHub + configured taps
-atomic-agent skill tap list|add <owner/repo>|remove <owner/repo>   # manage hub taps
+eitny-agent skill uninstall <name>     # remove an installed global skill
+eitny-agent skill list                 # list installed skills (project + global) with enabled/disabled state
+eitny-agent skill show <name>          # print SKILL.md for an installed skill
+eitny-agent skill enable <name>        # re-enable a previously disabled skill
+eitny-agent skill disable <name>       # hide a skill without removing its files
+eitny-agent skill browse [--source owner/repo]   # browse installable skills (ClawHub + configured taps)
+eitny-agent skill search <query>       # search ClawHub + configured taps
+eitny-agent skill tap list|add <owner/repo>|remove <owner/repo>   # manage hub taps
 ```
 
 Local installation is `SKILL.md` validation plus `cp -r`. Skills can also be installed by name from the [ClawHub](https://clawhub.ai) registry (`@owner/slug`) or a configured GitHub tap (`owner/repo[/path]`).

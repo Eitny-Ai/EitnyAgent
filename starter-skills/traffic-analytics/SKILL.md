@@ -50,7 +50,7 @@ user fills in, so they never appear in the chat and never in tool output.
 | `["cannibalization", "<query-page.json>"]` | Finds queries where 2+ pages each get at least 10% of the impressions. `--min-share 0.1`, `--min-impressions 100`. |
 
 **Output is short on purpose.** Every query saves the full response under
-`~/.atomic-agent/traffic-analytics/results/` (mode 600) and prints only
+`~/.eitny-agent/traffic-analytics/results/` (mode 600) and prints only
 `saved: <path>` plus a summary of at most 30 rows. You see only a few
 thousand characters of tool output, so do joins and grouping with
 `compare` and `cannibalization` on the saved files instead of asking for
@@ -69,7 +69,7 @@ the file to mode 600.
 ## Setup (only when `check` says something is missing)
 
 1. Run `init`. It prints the file path, by default
-   `~/.atomic-agent/traffic-analytics.json`.
+   `~/.eitny-agent/traffic-analytics.json`.
 2. Tell the user which fields are missing and how to get them, then ask
    them to open the file and fill them in **themselves**. Do not ask them
    to paste keys into the chat. Do not fill in key values yourself.

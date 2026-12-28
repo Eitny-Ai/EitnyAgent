@@ -189,7 +189,7 @@ describe("starting the module", () => {
       return {};
     });
     const err = (await startCoreEmbedding(dir, opts).catch((e: unknown) => e)) as Error;
-    expect(err.message).toContain("Atomic Core refused llama.cpp b11470/macos-arm64");
+    expect(err.message).toContain("Eitny Core refused llama.cpp b11470/macos-arm64");
     expect(err.message).not.toContain("start-embedding");
     expect(fake.call.mock.calls.some(([path]) => path === "/backends/llamacpp-upstream/install")).toBe(false);
   });
@@ -199,7 +199,7 @@ describe("starting the module", () => {
       if (path === "/embedding/load") throw new CoreRequestError(404, "The embedding model does not exist.", "MODEL_FILE_NOT_FOUND");
       return {};
     });
-    await expect(startCoreEmbedding(dir, opts)).rejects.toThrow("atomic-agent models pull-embedding embeddinggemma-2");
+    await expect(startCoreEmbedding(dir, opts)).rejects.toThrow("eitny-agent models pull-embedding embeddinggemma-2");
     expect(fake.call).toHaveBeenLastCalledWith(...disable);
     expect(existsSync(coreEmbeddingRecordPath(dir))).toBe(false);
   });
@@ -228,7 +228,7 @@ describe("starting the module", () => {
 
   it("refuses to run the module on an older active Core it cannot switch", async () => {
     writeCoreJson(join(coreRoot(dir), "active.json"), { version: "0.11.2" });
-    await expect(startCoreEmbedding(dir, opts)).rejects.toThrow(`needs Atomic Core ${CORE_VERSION}. Install it with: atomic-agent models update`);
+    await expect(startCoreEmbedding(dir, opts)).rejects.toThrow(`needs Eitny Core ${CORE_VERSION}. Install it with: eitny-agent models update`);
     expect(fake.call).not.toHaveBeenCalled();
   });
 

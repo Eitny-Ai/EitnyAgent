@@ -10,7 +10,7 @@ import { sendJson, type HttpHandler } from "./request-context.js";
  *
  *   `{ url, verdict, ok, message, portHint }`
  *
- * `verdict` is one of `ok`, `loading`, `ollama`, `atomic_chat`,
+ * `verdict` is one of `ok`, `loading`, `ollama`, `eitny_chat`,
  * `openai_compat`, `key_rejected`, `not_model_server`, `unreachable`;
  * `message` is the plain sentence to show; `portHint` names 9931 for an
  * address on llama.cpp's old 8080 default (or the other default port
@@ -19,7 +19,7 @@ import { sendJson, type HttpHandler } from "./request-context.js";
  * Takes no body and never a client URL: it checks only the address in
  * the config file. The file is read fresh on every call (`loadConfig`,
  * not the process's cached `getConfig`), so an address the desktop just
- * saved with `atomic-agent config set` is the one checked; the cache is
+ * saved with `eitny-agent config set` is the one checked; the cache is
  * left alone. Writes nothing. Behind the API key like every `/api`
  * route, because it makes the agent send a request.
  */

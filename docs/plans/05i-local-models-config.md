@@ -22,7 +22,7 @@ Runtime shape содержит env/bootstrap values, timeouts, slot/API settings
 
 Types owner:
 
-- RuntimeLocalModelsConfig — ordered literal из AtomicAgentConfig.localModels; UserLocalModelsConfig — отдельный ordered literal из UserConfigFile.localModels.
+- RuntimeLocalModelsConfig — ordered literal из EitnyAgentConfig.localModels; UserLocalModelsConfig — отдельный ordered literal из UserConfigFile.localModels.
 - Existing public LocalLlmMode, LocalTemplateSetting, UserManagedLocalLlmConfig, LocalModelDownloadConfig, UserManagedEmbeddingLlmConfig с прежними names/unions/property types/order/comments.
 - Только type imports существующих LocalModelDef, BackendVariantPreference, SwaFullPreference из concrete catalog/backend/server modules. Эти neutral/concrete modules не переносить. Все paths относительно нового каталога — ../../local-llm/… .
 

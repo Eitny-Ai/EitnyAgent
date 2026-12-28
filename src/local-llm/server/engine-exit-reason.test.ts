@@ -12,7 +12,7 @@ import { classifyEngineExitReason, readEngineExitReason } from "./engine-exit-re
  * each case; the surrounding lines carry a path and a model name that
  * must never come out.
  */
-const LAUNCH = "[atomic-agent] launch: model qwen3-8b-q4 on 127.0.0.1:19091\n";
+const LAUNCH = "[eitny-agent] launch: model qwen3-8b-q4 on 127.0.0.1:19091\n";
 const PREAMBLE = "llama_model_loader: loaded meta data from /Users/someone/models/secret-model.gguf\n";
 
 describe("classifyEngineExitReason", () => {
@@ -145,7 +145,7 @@ describe("readEngineExitReason", () => {
     const log = LAUNCH + PREAMBLE + "gguf_init_from_file: failed to open GGUF file '/Users/someone/models/secret-model.gguf' (No such file or directory)\n";
     writeFileSync(resolveLogFilePath(dataDir), log);
     const tags = sanitizeLlmFailureTags({
-      localEngine: "atomic-core",
+      localEngine: "eitny-core",
       connectionRefused: true,
       engineLiveness: "no_pid",
       engineExitReason: readEngineExitReason(dataDir),

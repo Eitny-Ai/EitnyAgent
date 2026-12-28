@@ -116,12 +116,12 @@ describe("local model configuration domain seams", () => {
     const notices: string[] = [];
     setConfigNoticeSink((line) => notices.push(line));
     try {
-      const parsed = parseLocal({ managed: { modelId: "qwen-9.9-from-the-future", engine: "atomic-core-next", backendVariant: "future-gpu" } });
+      const parsed = parseLocal({ managed: { modelId: "qwen-9.9-from-the-future", engine: "eitny-core-next", backendVariant: "future-gpu" } });
       expect(parsed.managed.modelId).toBeNull();
       expect(parsed.managed.engine).toBe(createLocalModelsDefaults().managed.engine);
       expect(parsed.managed.backendVariant).toBe(createLocalModelsDefaults().managed.backendVariant);
       expect(notices.join("\n")).toMatch(/qwen-9\.9-from-the-future.*does not know/);
-      expect(notices.join("\n")).toMatch(/atomic-core-next/);
+      expect(notices.join("\n")).toMatch(/eitny-core-next/);
       expect(notices.join("\n")).toMatch(/future-gpu/);
     } finally {
       setConfigNoticeSink(null);
@@ -318,13 +318,13 @@ describe("local model configuration domain seams", () => {
     expect(error).toMatchObject({ field });
   });
   it.each([
-    { version: 76, raw: undefined, expected: "atomic-core" },
-    { version: 76, raw: "llama-server", expected: "atomic-core" },
-    { version: 74, raw: "atomic-core", expected: "atomic-core" },
+    { version: 76, raw: undefined, expected: "eitny-core" },
+    { version: 76, raw: "llama-server", expected: "eitny-core" },
+    { version: 74, raw: "eitny-core", expected: "eitny-core" },
     { version: 77, raw: "llama-server", expected: "llama-server" },
-    { version: 77, raw: undefined, expected: "atomic-core" },
+    { version: 77, raw: undefined, expected: "eitny-core" },
     { version: 78, raw: "llama-server", expected: "llama-server" },
-  ])("makes Atomic Core the default engine at v77 (v$version / $raw)", ({ version, raw, expected }) => {
+  ])("makes Eitny Core the default engine at v77 (v$version / $raw)", ({ version, raw, expected }) => {
     const input = { mode: "external", url: "http://127.0.0.1:9999", managed: { engine: raw, port: 19555 } };
     const parsed = schema.parseUserConfigFile({ version, localModels: input }).localModels;
     expect(parsed.managed.engine).toBe(expected);
@@ -396,7 +396,7 @@ describe("local model configuration domain seams", () => {
 
   it("ATO-1239: an engine name this build does not know reads as the default; a wrong type is still rejected", () => {
     for (const version of [76, 77]) {
-      expect(schema.parseUserConfigFile({ version, localModels: { managed: { engine: "ollama" } } }).localModels.managed.engine).toBe("atomic-core");
+      expect(schema.parseUserConfigFile({ version, localModels: { managed: { engine: "ollama" } } }).localModels.managed.engine).toBe("eitny-core");
       expect(thrownError(() => schema.parseUserConfigFile({ version, localModels: { managed: { engine: 7 } } })))
         .toMatchObject({ field: "localModels.managed.engine" });
     }
@@ -409,11 +409,11 @@ describe("local model configuration domain seams", () => {
     expect(schema.parseUserConfigFile(JSON.parse(JSON.stringify(migrated))).localModels.managed.engine).toBe("llama-server");
   });
 
-  it("keeps Atomic Core on its recommended build for a file whose llama-server rescue recorded backendVariant cpu", () => {
+  it("keeps Eitny Core on its recommended build for a file whose llama-server rescue recorded backendVariant cpu", () => {
     // The llama-server engine's rescue wrote "cpu" on any health timeout;
-    // version 77 moved these files to atomic-core. Core reads only its own key.
+    // version 77 moved these files to eitny-core. Core reads only its own key.
     const migrated = schema.parseUserConfigFile({ version: 76, localModels: { managed: { backendVariant: "cpu" } } });
-    expect(migrated.localModels.managed.engine).toBe("atomic-core");
+    expect(migrated.localModels.managed.engine).toBe("eitny-core");
     expect(migrated.localModels.managed.backendVariant).toBe("cpu");
     expect(migrated.localModels.managed.coreBackendVariant).toBe("auto");
   });

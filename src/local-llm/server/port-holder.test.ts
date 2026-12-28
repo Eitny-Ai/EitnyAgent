@@ -48,9 +48,9 @@ describe("atagDataDirOf", () => {
 
   it("is not fooled by another app's llama-server or a missing version file", () => {
     const exists = hasVersionFile(["/tmp/aa-qa/models"]);
-    // Atomic Chat's bundled build
+    // EitnyChat's bundled build
     expect(
-      atagDataDirOf("/Users/x/Library/Application Support/Atomic Chat/data/llamacpp/backends/b1/build/bin/llama-server", exists),
+      atagDataDirOf("/Users/x/Library/Application Support/EitnyChat/data/llamacpp/backends/b1/build/bin/llama-server", exists),
     ).toBeNull();
     // right shape, but no backend-version.json beside it
     expect(atagDataDirOf("/opt/other/backend/llama-server", exists)).toBeNull();
@@ -63,7 +63,7 @@ describe("coreDataDirOf", () => {
   const CORE_BIN = "/tmp/aa-qa/models/core/versions/0.13.6/data/llamacpp/backends/b9001/macos-arm64/build/bin/llama-server";
   const verified = (path: string) => path === "/tmp/aa-qa/models/core/versions/0.13.6/verified.json";
 
-  it("recognises Atomic Core's llama-server under <dataDir>/core/versions/<v>/data as ours", () => {
+  it("recognises Eitny Core's llama-server under <dataDir>/core/versions/<v>/data as ours", () => {
     expect(coreDataDirOf(CORE_BIN, verified)).toBe("/tmp/aa-qa/models");
     // The plain llama-server shape is not Core's.
     expect(coreDataDirOf("/tmp/aa-qa/models/backend/llama-server", verified)).toBeNull();
@@ -72,7 +72,7 @@ describe("coreDataDirOf", () => {
   it("needs the version's verified.json and the core/versions/<v>/data shape", () => {
     expect(coreDataDirOf(CORE_BIN, () => false)).toBeNull();
     expect(
-      coreDataDirOf("/Users/x/Library/Application Support/Atomic Chat/data/llamacpp/backends/b1/build/bin/llama-server", () => true),
+      coreDataDirOf("/Users/x/Library/Application Support/EitnyChat/data/llamacpp/backends/b1/build/bin/llama-server", () => true),
     ).toBeNull();
     expect(coreDataDirOf("/tmp/aa-qa/models/core/versions/0.13.6/data/llamacpp/ollama", verified)).toBeNull();
   });

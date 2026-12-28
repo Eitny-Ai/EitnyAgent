@@ -16,9 +16,9 @@ import { readServeRecords, type ServeRecord } from "./serve-reaper.js";
  * tunnel behind a warning. `--list` and `--revoke` manage the devices.
  */
 export const PAIR_HELP = [
-  "Usage: atomic-agent pair [--remote | --url <address>]",
-  "       atomic-agent pair --list",
-  "       atomic-agent pair --revoke <id|all>",
+  "Usage: eitny-agent pair [--remote | --url <address>]",
+  "       eitny-agent pair --list",
+  "       eitny-agent pair --revoke <id|all>",
   "",
   "Show a QR code that connects a phone to the panel of the running atag serve, without",
   "typing the API key. The link in it works once, for 5 minutes. A paired phone can chat and",

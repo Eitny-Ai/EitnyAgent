@@ -25,7 +25,7 @@ export function resolveDraftLaunch(input: {
   dataDir: string;
   preference: DraftModelPreference | undefined;
   model: { id: string; draftModelId?: string };
-  engine: "llama-server" | "atomic-core";
+  engine: "llama-server" | "eitny-core";
   device: string | undefined;
   binPath: string;
   targetHeader: GgufMetadata | null;

@@ -78,7 +78,7 @@ export function createHealthHandler(): HttpHandler {
     const local = isLocalRequest(req);
     sendJson(res, degraded && strict ? 503 : 200, {
       status: degraded ? "degraded" : "ok",
-      runtime: "atomic-agent",
+      runtime: "eitny-agent",
       ...(local
         ? {
             pid: process.pid,

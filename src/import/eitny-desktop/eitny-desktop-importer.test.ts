@@ -22,13 +22,13 @@ import { TaskStore } from "../../tasks/index.js";
 import { assistantReplyTurn, userTurn } from "../../session/conversation-turn.js";
 import { compactionBoundaryHash } from "../../session/session-compaction.js";
 import {
-  checkAtomicDesktopSource,
-  importAtomicDesktop,
-  type AtomicDesktopImportTargets,
-} from "./atomic-desktop-importer.js";
+  checkEitnyDesktopSource,
+  importEitnyDesktop,
+  type EitnyDesktopImportTargets,
+} from "./eitny-desktop-importer.js";
 
 /** One state dir's four stores, as a runtime opens them. */
-interface StateStores extends AtomicDesktopImportTargets {
+interface StateStores extends EitnyDesktopImportTargets {
   close(): void;
 }
 
@@ -71,7 +71,7 @@ function sourceFingerprint(dir: string): Record<string, string> {
   return out;
 }
 
-describe("importAtomicDesktop", () => {
+describe("importEitnyDesktop", () => {
   let root: string;
   let sourceDir: string;
   let targetDir: string;
@@ -79,7 +79,7 @@ describe("importAtomicDesktop", () => {
   let target: StateStores;
 
   beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), "atomic-desktop-import-test-"));
+    root = mkdtempSync(join(tmpdir(), "eitny-desktop-import-test-"));
     sourceDir = join(root, "desktop");
     targetDir = join(root, "agent");
     mkdirSync(sourceDir);
@@ -105,7 +105,7 @@ describe("importAtomicDesktop", () => {
   }
 
   function run(extra: { batchSize?: number } = {}) {
-    return importAtomicDesktop({
+    return importEitnyDesktop({
       sourceDir,
       targetStateDir: targetDir,
       targets: target,
@@ -509,13 +509,13 @@ describe("importAtomicDesktop", () => {
   });
 
   it("refuses a source that is missing or is the target itself", async () => {
-    expect(checkAtomicDesktopSource(join(root, "nope"), targetDir)).toMatch(
+    expect(checkEitnyDesktopSource(join(root, "nope"), targetDir)).toMatch(
       /does not exist/,
     );
-    expect(checkAtomicDesktopSource(targetDir, targetDir)).toMatch(
+    expect(checkEitnyDesktopSource(targetDir, targetDir)).toMatch(
       /is the target/,
     );
-    const result = await importAtomicDesktop({
+    const result = await importEitnyDesktop({
       sourceDir: targetDir,
       targetStateDir: targetDir,
       targets: target,
@@ -528,7 +528,7 @@ describe("importAtomicDesktop", () => {
     closeSource();
     await run();
     expect(
-      readdirSync(root).filter((n) => n.startsWith("atomic-desktop-import-")),
+      readdirSync(root).filter((n) => n.startsWith("eitny-desktop-import-")),
     ).toEqual([]);
   });
 });

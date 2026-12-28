@@ -2,7 +2,7 @@
  * Integration tests for `multi-turn-driver` against a deterministic
  * fake CLI (`fake-cli-for-driver-test.mjs`). The fake reads stdin
  * line-by-line via the same `readline` machinery the real
- * `atomic-agent run` uses, echoes one reply per line, and exits on
+ * `eitny-agent run` uses, echoes one reply per line, and exits on
  * EOF. This lets us exercise the driver's stdin/stdout
  * synchronisation, listener-leak invariant, and child-exit handling
  * across hundreds of turns in seconds — without standing up

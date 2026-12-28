@@ -16,7 +16,7 @@ import { TelegramSessionPointer, telegramGuestChatKey } from "./telegram-session
 const OWNER = 42;
 const GUEST = 77;
 const GROUP = -1001;
-const BOT = { id: 7, username: "atomic_bot" };
+const BOT = { id: 7, username: "eitny_bot" };
 const GUEST_KEY = telegramGuestChatKey(String(GROUP));
 
 function fakeRuntime(): { runtime: AgentRuntime; calls: string[] } {
@@ -92,12 +92,12 @@ describe("owner /new in a group resets the guest session (ATO-2703)", () => {
     const api = fakeApi();
     const releaseApprovalSession = vi.fn();
     const c = ctx(runtime, api, { releaseApprovalSession });
-    await handleInboundText(group("@atomic_bot deploy", OWNER), c);
-    await handleInboundText(group("@atomic_bot what is in README?", GUEST), c);
+    await handleInboundText(group("@eitny_bot deploy", OWNER), c);
+    await handleInboundText(group("@eitny_bot what is in README?", GUEST), c);
     const [owner, guest] = calls;
     expect(pointer.get(GUEST_KEY).current).toBe(guest);
 
-    await handleInboundText(group("/new@atomic_bot", OWNER), c);
+    await handleInboundText(group("/new@eitny_bot", OWNER), c);
     expect(pointer.get(String(GROUP)).current).toBeNull();
     expect(pointer.get(GUEST_KEY).current).toBeNull();
     expect(pointer.get(GUEST_KEY).history).toContain(guest);
@@ -105,7 +105,7 @@ describe("owner /new in a group resets the guest session (ATO-2703)", () => {
     expect(releaseApprovalSession).toHaveBeenCalledWith(guest);
     expect(api.sent.at(-1)).toContain("The guests' conversation starts over too.");
 
-    await handleInboundText(group("@atomic_bot hi again", GUEST), c);
+    await handleInboundText(group("@eitny_bot hi again", GUEST), c);
     expect(calls[2]).not.toBe(guest);
     expect(calls[2]).not.toBe(owner);
   });
@@ -114,8 +114,8 @@ describe("owner /new in a group resets the guest session (ATO-2703)", () => {
     const { runtime } = fakeRuntime();
     const api = fakeApi();
     const c = ctx(runtime, api);
-    await handleInboundText(group("@atomic_bot deploy", OWNER), c);
-    await handleInboundText(group("/new@atomic_bot", OWNER), c);
+    await handleInboundText(group("@eitny_bot deploy", OWNER), c);
+    await handleInboundText(group("/new@eitny_bot", OWNER), c);
     expect(api.sent.at(-1)).not.toContain("guests");
   });
 });

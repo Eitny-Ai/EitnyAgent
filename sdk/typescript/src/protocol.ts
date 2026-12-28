@@ -1,5 +1,5 @@
 /**
- * Wire types of the atomic-agent NDJSON sidecar protocol.
+ * Wire types of the eitny-agent NDJSON sidecar protocol.
  *
  * MIRRORED, not imported: the source of truth is
  * `src/sidecar/sidecar-events.ts` (and the payloads `src/sidecar/main.ts`

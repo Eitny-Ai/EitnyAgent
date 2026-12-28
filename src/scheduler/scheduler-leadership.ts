@@ -5,7 +5,7 @@ import { join } from "node:path";
  * Which process runs due tasks when several share one state dir (ATO-416).
  *
  * The desktop app (its bundled `atag serve`) and the terminal TUI run on
- * the same `~/.atomic-agent` at once, each with its own `Scheduler`.
+ * the same `~/.eitny-agent` at once, each with its own `Scheduler`.
  * Claiming a task is atomic, so nothing runs twice, but a task could run
  * in whichever process ticked first — including the one without the
  * Telegram bot, where its `notify: "telegram"` report has no channel to

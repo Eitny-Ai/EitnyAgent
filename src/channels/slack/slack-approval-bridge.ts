@@ -26,8 +26,8 @@ import type { SlackApi } from "./slack-api.js";
 import { escapeSlackText } from "./slack-format.js";
 import { scrubSlackError, type SlackBlockActionsPayload, type SlackTarget } from "./slack-types.js";
 
-/** Prefix on every `action_id` this bridge owns: `atomic_approve:<verb>:<approvalId>`. */
-export const ACTION_ID_PREFIX = "atomic_approve:";
+/** Prefix on every `action_id` this bridge owns: `eitny_approve:<verb>:<approvalId>`. */
+export const ACTION_ID_PREFIX = "eitny_approve:";
 
 /** Slack caps a button's text at 75 characters. */
 const BUTTON_TEXT_MAX_CHARS = 75;

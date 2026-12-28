@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Reset the installed Hermes Agent's persistent state so a "fully stock" eval
-// run (ATOMIC_AGENT_HERMES_STATELESS=0) starts from a blank slate instead of
+// run (EITNY_AGENT_HERMES_STATELESS=0) starts from a blank slate instead of
 // inheriting memory written by a previous GAIA case.
 //
 // What it clears (state only — NEVER config / skills / credentials / binary):

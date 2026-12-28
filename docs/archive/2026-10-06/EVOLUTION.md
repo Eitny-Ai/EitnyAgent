@@ -1,6 +1,6 @@
-# atomic-agent — evolution options
+# eitny-agent — evolution options
 
-This document captures high-leverage ways to improve the `atomic-agent` core without changing its product identity as a local operator runtime. It complements:
+This document captures high-leverage ways to improve the `eitny-agent` core without changing its product identity as a local operator runtime. It complements:
 
 - `README.md` for user-facing setup and usage
 - `ARCHITECTURE.md` for the current design and invariants
@@ -69,7 +69,7 @@ Main risk:
 
 ## Option 2: memory fabric (operator-first) [done: 2026-04-23; revised: 2026-04-23]
 
-Reframed from the original "workspace memory and retrieval" framing: `atomic-agent` is a general-purpose local operator, not a coding-scoped assistant, so the first memory milestone targets operator durability (who the user is) rather than workspace / file-index retrieval. Workspace inventories, document summaries, and embedded retrieval are explicitly deferred.
+Reframed from the original "workspace memory and retrieval" framing: `eitny-agent` is a general-purpose local operator, not a coding-scoped assistant, so the first memory milestone targets operator durability (who the user is) rather than workspace / file-index retrieval. Workspace inventories, document summaries, and embedded retrieval are explicitly deferred.
 
 **Retracted:** the original plan bundled an **Action History** layer that searched existing `tool_invocation` events in `<stateDir>/traces/*.ndjson`. In production tracing is off by default, which left the feature dead on arrival. Action History (`memory.history.*` config, `memory.history.search` tool, `action-history-reader`/`action-history-search` modules) has been removed. Memory formation now happens through an **async end-of-turn reflection runner** that distils durable facts out of the last exchange and writes them into the same `ProfileStore`.
 
@@ -229,7 +229,7 @@ What it adds:
 - durable `TaskRecord` with `pending | running | completed | failed | blocked | cancelled` states
 - retries with exponential capped backoff for deferred `runTurn` submissions, classified through the existing `LlmFailureCategory` taxonomy from Option 3
 - explicit `(sessionId, userMessage)` linkage between tasks and sessions, with runtime validation that the session exists (missing session → `blocked` with `session_not_found`)
-- CLI (`atomic-agent task list|show|create|cancel|run`) and HTTP admin surfaces (`POST/GET /api/tasks`, `GET/DELETE /api/tasks/:id`, `POST /api/tasks/:id/run`, `POST /api/tasks/drain`)
+- CLI (`eitny-agent task list|show|create|cancel|run`) and HTTP admin surfaces (`POST/GET /api/tasks`, `GET/DELETE /api/tasks/:id`, `POST /api/tasks/:id/run`, `POST /api/tasks/drain`)
 - `agent.tasks.*` counters and histograms for end-to-end observability of the queue
 
 Why it matters:
@@ -322,7 +322,7 @@ Documentation:
 
 ## Option 7: traceability and replay [done: 2026-04-23]
 
-Shipped as `src/tracing/trace/` (append-only NDJSON per session at `<stateDir>/traces/<sessionId>.ndjson`) + `src/replay/` (prompt-drift replay) + `atomic-agent trace list|show|export|replay`. Secret redaction is intentionally deferred — traces are currently sensitive local artefacts.
+Shipped as `src/tracing/trace/` (append-only NDJSON per session at `<stateDir>/traces/<sessionId>.ndjson`) + `src/replay/` (prompt-drift replay) + `eitny-agent trace list|show|export|replay`. Secret redaction is intentionally deferred — traces are currently sensitive local artefacts.
 
 What it adds:
 
@@ -380,7 +380,7 @@ Implementation notes (2026-04-23): prompt-time compression lives in `packConvers
 
 ## Milestone — parallel tool calls per step [done: 2026-05-04]
 
-Motivation: comparing the agent against Hermes on a "scan four CSVs for PII" task showed `atomic-agent` taking ~11 minutes vs Hermes' ~5. Trace inspection revealed the bottleneck was not the model or the file IO — it was the architectural constraint that one inference produces exactly one tool call. Hermes had been emitting parallel batches all along; we had been doing four sequential reads.
+Motivation: comparing the agent against Hermes on a "scan four CSVs for PII" task showed `eitny-agent` taking ~11 minutes vs Hermes' ~5. Trace inspection revealed the bottleneck was not the model or the file IO — it was the architectural constraint that one inference produces exactly one tool call. Hermes had been emitting parallel batches all along; we had been doing four sequential reads.
 
 What it adds:
 

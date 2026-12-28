@@ -1,14 +1,14 @@
-# Atomic Agent TUI
+# Eitny Agent TUI
 
-Atomic Agent has two front ends. Use the CLI for simple sessions, automation, and debugging. Use the TUI for an interactive control console: approvals, logs, models, skills, tasks, memory, MCP, channels, and traces.
+Eitny Agent has two front ends. Use the CLI for simple sessions, automation, and debugging. Use the TUI for an interactive control console: approvals, logs, models, skills, tasks, memory, MCP, channels, and traces.
 
 ```bash
-atomic-agent run --cwd /path/to/work
-atomic-agent tui --cwd /path/to/work
+eitny-agent run --cwd /path/to/work
+eitny-agent tui --cwd /path/to/work
 
-atomic-agent skill list
-atomic-agent task list
-atomic-agent trace list --limit 10
+eitny-agent skill list
+eitny-agent task list
+eitny-agent trace list --limit 10
 ```
 
 ## Slash Commands
@@ -107,7 +107,7 @@ The TUI defaults to the `classic-dark` palette (`classic-light` when it detects 
 
 Five more palettes ship with it: `classic-light`, `toxic-green`, `khorne-red`, `darky-dark`, and `moon-yellow`. `/theme` lists them, `/theme <name>` switches, and the choice persists.
 
-All six are designed for Atomic Agent rather than transcribed from upstream terminal themes, and every colour pair the UI paints is held to WCAG AA contrast. Configs naming a retired theme are rehomed to the nearest surviving palette rather than silently reset.
+All six are designed for Eitny Agent rather than transcribed from upstream terminal themes, and every colour pair the UI paints is held to WCAG AA contrast. Configs naming a retired theme are rehomed to the nearest surviving palette rather than silently reset.
 
 ## Small Windows
 
@@ -149,7 +149,7 @@ There the selection happens immediately, no pause needed. Where the app sees the
 To hand selection to the terminal permanently:
 
 - `/mouse off` in the app
-- `atomic-agent tui --no-mouse` for one run
+- `eitny-agent tui --no-mouse` for one run
 - `"tui": { "mouse": false }` in `<stateDir>/config.json`
 
 With mouse off, wheel scrolling still works through the terminal's alternate-scroll mode.

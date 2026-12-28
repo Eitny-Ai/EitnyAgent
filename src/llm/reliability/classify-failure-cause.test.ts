@@ -377,12 +377,12 @@ describe("classifyFailureCause", () => {
   });
 });
 
-describe("classifyFailureCause: Atomic Chat's key and a taken managed port (ATO-1274, ATO-1277)", () => {
-  const ATOMIC_CHAT = "http://127.0.0.1:1337/v1/chat/completions";
+describe("classifyFailureCause: EitnyChat's key and a taken managed port (ATO-1274, ATO-1277)", () => {
+  const EITNY_CHAT = "http://127.0.0.1:1337/v1/chat/completions";
 
-  it("Atomic Chat's key protection asks for the key, like any refused key", () => {
-    const refusal = new OpenAiHttpError("openai provider 401: Unauthorized", 401, ATOMIC_CHAT, false, null, "atomic-chat");
-    const verdict = classifyFailureCause(new TransportError("wrapped", 401, ATOMIC_CHAT, { cause: refusal }), "transport");
+  it("EitnyChat's key protection asks for the key, like any refused key", () => {
+    const refusal = new OpenAiHttpError("openai provider 401: Unauthorized", 401, EITNY_CHAT, false, null, "eitny-chat");
+    const verdict = classifyFailureCause(new TransportError("wrapped", 401, EITNY_CHAT, { cause: refusal }), "transport");
     expect(verdict.cause).toBe("auth_rejected");
     expect(verdict.action).toBe("fix-key");
   });

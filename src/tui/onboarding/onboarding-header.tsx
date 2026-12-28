@@ -3,10 +3,10 @@ import type { ReactElement } from "react";
 import { widestLine } from "./centre-onboarding-block.js";
 import type { OnboardingMark } from "./onboarding-fit.js";
 import { theme } from "../theme/theme.js";
-import { CROSS_MARKS, FACE_GLYPHS } from "../components/logo-art.js";
+import { BRAND_MARKS, FACE_GLYPHS } from "../components/logo-art.js";
 
 /** The product name, set beside the mark. */
-const WORDMARK = "atomic";
+const WORDMARK = "eitny";
 /** Blank columns between the mark and the wordmark column. */
 const MARK_GAP_COLUMNS = 2;
 
@@ -19,7 +19,7 @@ export function measureOnboardingHeader(
   mark: OnboardingMark,
 ): number {
   const text = widestLine([WORDMARK, subtitle]);
-  return widestLine(CROSS_MARKS.block[mark]) + MARK_GAP_COLUMNS + text;
+  return widestLine(BRAND_MARKS.block[mark]) + MARK_GAP_COLUMNS + text;
 }
 
 /**
@@ -29,7 +29,7 @@ export function measureOnboardingHeader(
  * the drawing the way a hand-written number would.
  */
 export function countOnboardingHeaderRows(mark: OnboardingMark): number {
-  return Math.max(CROSS_MARKS.block[mark].length, 2);
+  return Math.max(BRAND_MARKS.block[mark].length, 2);
 }
 
 /**
@@ -49,7 +49,7 @@ export function OnboardingHeader(props: {
    */
   mark?: OnboardingMark;
 }): ReactElement {
-  const rows = CROSS_MARKS.block[props.mark ?? "sm"];
+  const rows = BRAND_MARKS.block[props.mark ?? "sm"];
   return (
     <Box flexDirection="row" flexShrink={0}>
       <Box flexDirection="column">

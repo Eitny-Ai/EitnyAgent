@@ -14,7 +14,7 @@ import {
  * whole list of what the snapshot carries.
  *
  * Left out on purpose:
- * - local servers (`atomic-chat`, `lmstudio`, `ollama`): no list price;
+ * - local servers (`eitny-chat`, `lmstudio`, `ollama`): no list price;
  * - `ollama-cloud`: billed by subscription plan, and a per-token price
  *   would show spend nobody is charged;
  * - `hyperbolic`, `nous`: models.dev has no entry for them.

@@ -62,7 +62,7 @@ function printPlan(plan, opts) {
   out.push(`agent: ${opts.agent ?? "<--agent not set>"}`);
   out.push(`arms: ${plan.arms.join(", ")}; window ${plan.window}; thinking ${plan.thinking}; repeats ${plan.repeats}`);
   out.push(`tasks (${plan.tasks.length}): ${plan.tasks.map((t) => `${t.id}[${t.timeoutSec}s]`).join(" ")}`);
-  for (const arm of plan.arms) out.push(``, `${arm} config (fresh state dir per run, never ~/.atomic-agent):`, `  ${JSON.stringify(plan.sample[arm].llm)}`);
+  for (const arm of plan.arms) out.push(``, `${arm} config (fresh state dir per run, never ~/.eitny-agent):`, `  ${JSON.stringify(plan.sample[arm].llm)}`);
   out.push(``, `runs: ${plan.runs}; worst case (every run hits its timeout): ${(plan.worstSec / 3600).toFixed(1)} h`);
   return out.join("\n");
 }

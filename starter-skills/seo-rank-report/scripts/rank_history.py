@@ -31,10 +31,10 @@ STATE_DIR_OVERRIDE = None
 
 
 def state_dir():
-    """The agent's state folder: --state-dir, else $ATOMIC_AGENT_STATE_DIR,
-    else ~/.atomic-agent. "~" is expanded here, because a command started
+    """The agent's state folder: --state-dir, else $EITNY_AGENT_STATE_DIR,
+    else ~/.eitny-agent. "~" is expanded here, because a command started
     without a shell never expands it."""
-    raw = STATE_DIR_OVERRIDE or os.environ.get("ATOMIC_AGENT_STATE_DIR") or "~/.atomic-agent"
+    raw = STATE_DIR_OVERRIDE or os.environ.get("EITNY_AGENT_STATE_DIR") or "~/.eitny-agent"
     return os.path.abspath(os.path.expanduser(raw))
 
 
@@ -276,7 +276,7 @@ def cmd_suggest(args):
 
 def build_parser():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--state-dir", help="agent state folder (default: $ATOMIC_AGENT_STATE_DIR or ~/.atomic-agent)")
+    p.add_argument("--state-dir", help="agent state folder (default: $EITNY_AGENT_STATE_DIR or ~/.eitny-agent)")
     p.add_argument("--db", help="SQLite file (default: <state dir>/seo-rank-report/history.sqlite)")
     sub = p.add_subparsers(dest="cmd", required=True)
 

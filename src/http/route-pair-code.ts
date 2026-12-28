@@ -25,7 +25,7 @@ function codeForm(note: string): string {
   const err = note ? `<p class="err">${note}</p>` : "";
   return page(
     "Connect this app",
-    "<p>On your computer, open Connect phone in Atomic Agent Settings (or run <code>atag pair</code>) and type the code shown under the QR.</p>"
+    "<p>On your computer, open Connect phone in Eitny Agent Settings (or run <code>atag pair</code>) and type the code shown under the QR.</p>"
       + "<p>An app added to the iPhone home screen keeps its own sign-in, apart from Safari, so it needs its own code.</p>"
       + err
       + '<form method="post" action="/panel/pair">'

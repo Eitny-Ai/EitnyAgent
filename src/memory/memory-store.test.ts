@@ -16,7 +16,7 @@ describe("MemoryStore", () => {
   let store: MemoryStore;
 
   beforeEach(() => {
-    tmp = mkdtempSync(join(tmpdir(), "atomic-agent-notes-"));
+    tmp = mkdtempSync(join(tmpdir(), "eitny-agent-notes-"));
     store = new MemoryStore({
       dbFile: join(tmp, "memory.sqlite"),
       maxEntries: 1000,

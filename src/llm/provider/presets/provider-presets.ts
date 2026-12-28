@@ -187,17 +187,6 @@ export const PROVIDER_PRESETS: readonly ProviderPreset[] = [
     note: "Claude models through Anthropic's OpenAI-compatible endpoint",
   },
   {
-    id: "atomic-chat",
-    label: "Atomic Chat (local)",
-    // The desktop app's Local API Server binds 127.0.0.1:1337 under `/v1`
-    // and checks a key only when one is set in its settings (empty by
-    // default). 127.0.0.1, not localhost: that is the address it binds.
-    baseUrl: "http://127.0.0.1:1337",
-    envVar: "ATOMIC_CHAT_API_KEY",
-    local: true,
-    note: "Atomic Chat's Local API Server on this machine; no API key needed",
-  },
-  {
     id: "azure-openai",
     label: "Azure OpenAI",
     // Azure's v1 API: `<resource>/openai/v1/...`, no dated `api-version`
@@ -227,6 +216,17 @@ export const PROVIDER_PRESETS: readonly ProviderPreset[] = [
     baseUrl: "https://api.deepseek.com",
     envVar: "DEEPSEEK_API_KEY",
     note: "DeepSeek models direct from the vendor",
+  },
+  {
+    id: "eitny-chat",
+    label: "EitnyChat (local)",
+    // The desktop app's Local API Server binds 127.0.0.1:1337 under `/v1`
+    // and checks a key only when one is set in its settings (empty by
+    // default). 127.0.0.1, not localhost: that is the address it binds.
+    baseUrl: "http://127.0.0.1:1337",
+    envVar: "EITNY_CHAT_API_KEY",
+    local: true,
+    note: "EitnyChat's Local API Server on this machine; no API key needed",
   },
   {
     id: "fireworks",
@@ -354,7 +354,7 @@ export const PROVIDER_PRESETS: readonly ProviderPreset[] = [
     // Known upstream quirk (issue #283): Ollama's serving layer corrupts
     // literal thinking-tag strings (`<think>`/`</think>` and variants)
     // that appear inside message content, silently dropping or mangling
-    // them (ollama/ollama#17248, #17617). atomic-agent injects no
+    // them (ollama/ollama#17248, #17617). eitny-agent injects no
     // reasoning prefill into chat-transport prompts, and for Ollama cloud
     // models wherever they are reached (this host, or a `:cloud` /
     // `-cloud` model on a local Ollama daemon, ATO-2771) it rewrites
@@ -381,7 +381,7 @@ export const PROVIDER_PRESETS: readonly ProviderPreset[] = [
     // The service asks apps to name themselves for its usage stats, the
     // way OpenRouter's attribution headers work. Not a secret and not
     // required for auth; the operator can drop them in config.json.
-    headers: { "X-Title": "Atomic Agent", "HTTP-Referer": "https://atomicagent.io" },
+    headers: { "X-Title": "Eitny Agent", "HTTP-Referer": "https://github.com/EitnyAi/EitnyAgent" },
     note: "uncensored open-weight models; models listed without a key",
   },
   {

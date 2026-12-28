@@ -70,5 +70,5 @@ jobs:
 
       - name: Real-terminal TUI tests
         env:
-          ATOMIC_AGENT_PTY_TESTS: "1"
+          EITNY_AGENT_PTY_TESTS: "1"
         run: npx vitest run src/tui/pty

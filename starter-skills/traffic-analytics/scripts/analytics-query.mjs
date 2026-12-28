@@ -32,7 +32,7 @@ export const GSC_SCOPE = "https://www.googleapis.com/auth/webmasters.readonly";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 
 export function configPath(env = process.env) {
-  const override = env.ATOMIC_AGENT_ANALYTICS_CONFIG?.trim();
+  const override = env.EITNY_AGENT_ANALYTICS_CONFIG?.trim();
   if (override) return override;
   return join(stateDir(env), "traffic-analytics.json");
 }
@@ -167,7 +167,7 @@ function parseBody(raw, what) {
 class UsageError extends Error {}
 
 export function stateDir(env = process.env) {
-  return env.ATOMIC_AGENT_STATE_DIR?.trim() || join(homedir(), ".atomic-agent");
+  return env.EITNY_AGENT_STATE_DIR?.trim() || join(homedir(), ".eitny-agent");
 }
 
 /** Where full responses go: `<stateDir>/traffic-analytics/results/`. */

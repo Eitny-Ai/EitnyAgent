@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { CROSS_MARKS } from "../components/logo-art.js";
+import { BRAND_MARKS } from "../components/logo-art.js";
 import { buildIntroArt } from "./intro-art.js";
 import { STAR_GLYPHS, starTierOfGlyph, type StarTier } from "./star-tiers.js";
 
-const MARK = CROSS_MARKS.block.md;
+const MARK = BRAND_MARKS.block.md;
 const MARK_GLYPHS = new Set(["█", "▓", "░"]);
 /** The gaps `intro-art` keeps between the mark's ink and the nearest star. */
 const GAP_ROWS = 2;
@@ -44,7 +44,8 @@ function markSpans(
 describe("buildIntroArt", () => {
   it("centres the mark", () => {
     const art = buildIntroArt({ columns: 100, rows: 24, markRows: MARK });
-    const bar = art.find((row) => row.trim().startsWith("█".repeat(20)));
+    // The bar that closes the "e": the one row as wide as the mark.
+    const bar = art.find((row) => row.trim().startsWith(`${"█".repeat(13)}░░█`));
     expect(bar).toBeDefined();
     const left = (bar ?? "").length - (bar ?? "").trimStart().length;
     const right = 100 - (bar ?? "").length;

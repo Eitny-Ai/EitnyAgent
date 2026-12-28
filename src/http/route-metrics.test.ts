@@ -23,7 +23,7 @@ describe("GET /metrics (ATO-646)", () => {
     });
     expect(wrong.status).toBe(401);
     const body = await wrong.text();
-    expect(body).not.toContain("atomic_agent_");
+    expect(body).not.toContain("eitny_agent_");
   });
 
   it("answers the text format to the right bearer", async () => {
@@ -34,9 +34,9 @@ describe("GET /metrics (ATO-646)", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toBe(PROMETHEUS_CONTENT_TYPE);
     const text = await res.text();
-    expect(text).toContain("# TYPE atomic_agent_info gauge");
-    expect(text).toContain("atomic_agent_turns_running 0");
-    expect(text).toContain('atomic_agent_tasks{status="pending"} 0');
+    expect(text).toContain("# TYPE eitny_agent_info gauge");
+    expect(text).toContain("eitny_agent_turns_running 0");
+    expect(text).toContain('eitny_agent_tasks{status="pending"} 0');
   });
 
   it("is never open when serve runs without a key, even on loopback", async () => {
@@ -45,7 +45,7 @@ describe("GET /metrics (ATO-646)", () => {
     expect(res.status).toBe(401);
     const body = await res.text();
     expect(body).toContain("metrics_need_api_key");
-    expect(body).not.toContain("atomic_agent_");
+    expect(body).not.toContain("eitny_agent_");
   });
 
   it("counts a finished turn and never prints the session id", async () => {
@@ -54,15 +54,15 @@ describe("GET /metrics (ATO-646)", () => {
     await harness.runtime.runTurn(session, "hi", { origin: "http" });
 
     const text = await (await fetch(`${harness.baseUrl}/metrics`, AUTH)).text();
-    expect(text).toMatch(/atomic_agent_turn_completed_total\{origin="http",outcome="reply"\} 1\n/);
-    expect(text).toMatch(/atomic_agent_turn_duration_ms_count\{origin="http",outcome="reply"\} 1\n/);
+    expect(text).toMatch(/eitny_agent_turn_completed_total\{origin="http",outcome="reply"\} 1\n/);
+    expect(text).toMatch(/eitny_agent_turn_duration_ms_count\{origin="http",outcome="reply"\} 1\n/);
     expect(text).not.toContain(session.id);
   });
 
   it("still answers the live readings without a registry", async () => {
     harness = await startTestHarness({ apiKey: "secret" });
     const text = await (await fetch(`${harness.baseUrl}/metrics`, AUTH)).text();
-    expect(text).toContain("atomic_agent_turns_running");
-    expect(text).not.toContain("atomic_agent_turn_completed_total");
+    expect(text).toContain("eitny_agent_turns_running");
+    expect(text).not.toContain("eitny_agent_turn_completed_total");
   });
 });

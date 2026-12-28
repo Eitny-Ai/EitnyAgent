@@ -48,10 +48,10 @@ let exitPromise;
 const sockets = new Set();
 const pendingTimers = new Set();
 const cliChildren = new Set();
-const childEnv = (stateDir) => ({ PATH: process.env.PATH, LANG: "en_US.UTF-8", ATOMIC_AGENT_STATE_DIR: stateDir,
-  ATOMIC_AGENT_GRAMMARS_DIR: join(root, "grammars"), ATOMIC_AGENT_BROWSER_ENABLED: "false",
-  ATOMIC_AGENT_LLAMA_COMPLETION_RETRIES: "0", ATOMIC_AGENT_LLAMA_HEALTH_RETRIES: "0",
-  NODE_OPTIONS: tripwire, ATOMIC_AGENT_NET_INTERCEPT_LOG: egressLog, ATOMIC_AGENT_OFFLINE: "1" });
+const childEnv = (stateDir) => ({ PATH: process.env.PATH, LANG: "en_US.UTF-8", EITNY_AGENT_STATE_DIR: stateDir,
+  EITNY_AGENT_GRAMMARS_DIR: join(root, "grammars"), EITNY_AGENT_BROWSER_ENABLED: "false",
+  EITNY_AGENT_LLAMA_COMPLETION_RETRIES: "0", EITNY_AGENT_LLAMA_HEALTH_RETRIES: "0",
+  NODE_OPTIONS: tripwire, EITNY_AGENT_NET_INTERCEPT_LOG: egressLog, EITNY_AGENT_OFFLINE: "1" });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function waitFor(predicate, label, timeout = 15000) {
   const deadline = Date.now() + timeout;
@@ -325,7 +325,7 @@ try {
   await writeFile(join(cliState, "config.json"), JSON.stringify(config), { mode: 0o600 });
   await check("built CLI help and version start without inference", async () => {
     const count = report.requests.length;
-    assert.match((await runCli(["--help"], cliState)).stdout, /atomic-agent|atag/);
+    assert.match((await runCli(["--help"], cliState)).stdout, /eitny-agent|atag/);
     assert((await runCli(["--version"], cliState)).stdout.includes(manifest.version));
     assert.equal(report.requests.length, count);
   });

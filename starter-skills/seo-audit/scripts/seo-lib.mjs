@@ -3,8 +3,8 @@
 // summary. No network and no file access here, so the parts that decide
 // what gets reported can be tested on their own. Node built-ins only.
 
-export const USER_AGENT = "AtomicAgent-SEO-Audit/1.0";
-const UA_TOKEN = "atomicagent-seo-audit";
+export const USER_AGENT = "EitnyAgent-SEO-Audit/1.0";
+const UA_TOKEN = "eitnyagent-seo-audit";
 
 /** Parse robots.txt into the rule group that applies to us. */
 export function parseRobots(text) {

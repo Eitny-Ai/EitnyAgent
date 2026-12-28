@@ -34,11 +34,11 @@ Everything is set in the URL query, so the files never need editing.
 | Template | Params (defaults in brackets) |
 |---|---|
 | all | `w` [1920], `h` [1080] (use `w=1080&h=1920` for vertical, `w=1080&h=1080` for square); `accent`, `ink` (hex, no `#`); `bg` (2 or 3 hex colours, comma separated) |
-| release | `product` [Atomic Agent], `version` [v1.0], `headline`, `items` (points separated by `\|`), `cta` [atomicagent.io] |
-| big-number | `value` (`6.4`, `12000`; decimals are kept), `prefix`, `suffix` [x], `label`, `caption` (where the number comes from), `brand` [Atomic Agent, empty hides it] |
-| logo-reveal | `logo` (image path or URL; without it a drawn atom mark is used), `name` [Atomic Agent], `tagline` |
+| release | `product` [Eitny Agent], `version` [v1.0], `headline`, `items` (points separated by `\|`), `cta` [github.com/EitnyAi/EitnyAgent] |
+| big-number | `value` (`6.4`, `12000`; decimals are kept), `prefix`, `suffix` [x], `label`, `caption` (where the number comes from), `brand` [Eitny Agent, empty hides it] |
+| logo-reveal | `logo` (image path or URL; without it a drawn atom mark is used), `name` [Eitny Agent], `tagline` |
 
-URL-encode values (space as `%20`). Use the product name "Atomic Agent"
+URL-encode values (space as `%20`). Use the product name "Eitny Agent"
 when the video is about it. For `big-number`, use only a number the user
 gave, and put its source in `caption` (for example "Our measurement").
 Never make up a number for the video.

@@ -4,7 +4,7 @@ import { join } from "node:path";
 /**
  * Seed a minimal `<stateDir>/config.json` so the spawned agent talks to
  * the caller's llama-server instead of the hard-coded 127.0.0.1:9931
- * default. Only emits the file when `ATOMIC_AGENT_EVAL_LLAMA_URL` is
+ * default. Only emits the file when `EITNY_AGENT_EVAL_LLAMA_URL` is
  * set — otherwise the agent keeps its existing behaviour (and will
  * still time out loudly if the default port is not reachable, which is
  * the honest signal).
@@ -17,7 +17,7 @@ import { join } from "node:path";
  * explicit if someone later spawns the agent without the flag.
  */
 export function seedStateDirConfig(stateDir: string): void {
-  const llamaUrl = process.env.ATOMIC_AGENT_EVAL_LLAMA_URL;
+  const llamaUrl = process.env.EITNY_AGENT_EVAL_LLAMA_URL;
   if (!llamaUrl || llamaUrl.length === 0) return;
 
   const body = {

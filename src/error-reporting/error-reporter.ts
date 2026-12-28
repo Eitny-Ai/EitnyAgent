@@ -63,7 +63,7 @@ export function captureError(
   // altogether, see loopback-reset.ts). Only a proven loopback peer; a
   // tool's own reset still reports.
   if (opts.source === "unhandledRejection" && isLoopbackPeerGone(err)) return;
-  // Atomic Chat not being open is not a defect: the operator was told in
+  // EitnyChat not being open is not a defect: the operator was told in
   // plain words to open it (ATO-1278). Matched by name, so this module
   // takes no import from the LLM layer.
   if (isExpectedUserActionFailure(err)) return;
@@ -102,7 +102,7 @@ export function captureError(
  * the person's fix, and the chat already says so.
  */
 const EXPECTED_USER_ACTION_ERRORS: ReadonlySet<string> = new Set([
-  "AtomicChatNotRunningError",
+  "EitnyChatNotRunningError",
   "ContextWindowTooSmallError",
 ]);
 

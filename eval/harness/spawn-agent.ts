@@ -39,7 +39,7 @@ export interface SpawnAgentResult {
 }
 
 /**
- * Spawn `atomic-agent run --cwd <workingDir> --no-approval` as a real
+ * Spawn `eitny-agent run --cwd <workingDir> --no-approval` as a real
  * subprocess, write `prompt` + EOF to its stdin, and capture the streams.
  *
  * We talk to the CLI exactly like a human would (one line in, one reply
@@ -83,7 +83,7 @@ export function spawnAgentRun(opts: SpawnAgentOptions): Promise<SpawnAgentResult
       cwd: REPO_ROOT,
       env: {
         ...process.env,
-        ATOMIC_AGENT_STATE_DIR: opts.stateDir,
+        EITNY_AGENT_STATE_DIR: opts.stateDir,
         FORCE_COLOR: "0",
         NO_COLOR: "1",
       },

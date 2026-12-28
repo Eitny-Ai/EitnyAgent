@@ -42,7 +42,7 @@ When a check fails, the agent's job is to OFFER concrete help and EXECUTE the fi
 
 Reply:
 
-> "I couldn't find an Obsidian vault in either `$OBSIDIAN_VAULT_PATH` or `~/Documents/Obsidian Vault`. Send me the absolute path to your vault — I'll verify it and save it to `~/.atomic-agent/.env` so I can find it automatically in the future."
+> "I couldn't find an Obsidian vault in either `$OBSIDIAN_VAULT_PATH` or `~/Documents/Obsidian Vault`. Send me the absolute path to your vault — I'll verify it and save it to `~/.eitny-agent/.env` so I can find it automatically in the future."
 
 When the user replies with a path, verify it exists:
 
@@ -54,7 +54,7 @@ If it lists `.md` files, persist the choice:
 
 ```
 [{ "tool": "os.fs.write", "args": {
-   "path": "~/.atomic-agent/.env",
+   "path": "~/.eitny-agent/.env",
    "mode": "append",
    "content": "\nOBSIDIAN_VAULT_PATH=<user-supplied-path>\n"
 } }]

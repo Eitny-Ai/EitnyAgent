@@ -766,7 +766,7 @@ export class PlaywrightBackend implements BrowserBackend {
     if (!executable) {
       throw new Error(
         "Could not find a Chromium-family browser (Chrome, Edge, Brave, or Chromium). " +
-          "Install one, or set ATOMIC_AGENT_BROWSER_EXECUTABLE_PATH to the binary path.",
+          "Install one, or set EITNY_AGENT_BROWSER_EXECUTABLE_PATH to the binary path.",
       );
     }
     // Drop locks left by a previous hard kill / SIGINT so Chromium can
@@ -948,7 +948,7 @@ function readViewportMetricsInPage(): ViewportMetrics {
   };
 }
 
-const SECRET_MASK_STYLE_ID = "__atomic_agent_secret_mask";
+const SECRET_MASK_STYLE_ID = "__eitny_agent_secret_mask";
 /** The same secret fields the snapshot masks (`redact-secret-fields.ts`). */
 const SECRET_MASK_CSS =
   SECRET_AUTOCOMPLETE_TOKENS.map((token) => `input[autocomplete~="${token}"]`).join(",") +

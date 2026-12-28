@@ -245,7 +245,7 @@ describe("a recorded pid that is not our llama-server any more (ATO-2766)", () =
     onPlatform("win32");
     const dir = dataDir();
     writeFileSync(resolvePidFilePath(dir), "4242", "utf-8");
-    imageMock.mockResolvedValue("C:\\Program Files\\Atomic Agent\\Atomic Agent.exe");
+    imageMock.mockResolvedValue("C:\\Program Files\\Eitny Agent\\Eitny Agent.exe");
     const calls = fakeProcess(Number.POSITIVE_INFINITY);
 
     await stopDaemon(dir, { port: await freePort(), timeoutMs: 300 });
@@ -253,7 +253,7 @@ describe("a recorded pid that is not our llama-server any more (ATO-2766)", () =
     expect(execSyncMock).not.toHaveBeenCalled();
     expect(calls.filter((s) => s !== 0)).toEqual([]);
     expect(existsSync(resolvePidFilePath(dir))).toBe(false);
-    expect(readFileSync(resolveLogFilePath(dir), "utf-8")).toContain("is Atomic Agent.exe, not llama-server");
+    expect(readFileSync(resolveLogFilePath(dir), "utf-8")).toContain("is Eitny Agent.exe, not llama-server");
   });
 
   it("Windows: an image that cannot be read fails closed", async () => {

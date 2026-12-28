@@ -1,4 +1,4 @@
-# Реорганизация atomic-agent
+# Реорганизация eitny-agent
 
 Status: verified
 Owner: repository maintainers

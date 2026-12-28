@@ -78,7 +78,7 @@ describe("startChatgptBrowserLogin", () => {
     expect(url.searchParams.get("code_challenge_method")).toBe("S256");
     expect(url.searchParams.get("codex_cli_simplified_flow")).toBe("true");
     expect(url.searchParams.get("id_token_add_organizations")).toBe("true");
-    expect(url.searchParams.get("originator")).toBe("atomic_agent");
+    expect(url.searchParams.get("originator")).toBe("eitny_agent");
     const redirect = new URL(url.searchParams.get("redirect_uri") ?? "");
     expect(redirect.hostname).toBe("localhost");
     expect(redirect.pathname).toBe("/auth/callback");
@@ -230,7 +230,7 @@ describe("createChatgptTokenRefresher", () => {
     expect(url).toBe(CHATGPT_TOKEN_URL);
     // As Codex: a JSON body with these four fields, and the originator header.
     expect(init.headers["content-type"]).toBe("application/json");
-    expect(init.headers.originator).toBe("atomic_agent");
+    expect(init.headers.originator).toBe("eitny_agent");
     expect(JSON.parse(init.body)).toEqual({
       client_id: CHATGPT_CLIENT_ID,
       grant_type: "refresh_token",

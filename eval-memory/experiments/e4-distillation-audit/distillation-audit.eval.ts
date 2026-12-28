@@ -17,9 +17,9 @@ import { runE4, type E4Report } from "./runner.js";
 /**
  * E4 — distillation-quality audit. Same env-driven gating as E3.
  *
- *  - ATOMIC_AGENT_E4_MIN_USEFUL_RATE (default 0.6)
- *  - ATOMIC_AGENT_E4_MAX_WRONG_RATE  (default 0.15)
- *  - ATOMIC_AGENT_E4_MIN_MEAN_SCORE  (default 3.0)
+ *  - EITNY_AGENT_E4_MIN_USEFUL_RATE (default 0.6)
+ *  - EITNY_AGENT_E4_MAX_WRONG_RATE  (default 0.15)
+ *  - EITNY_AGENT_E4_MIN_MEAN_SCORE  (default 3.0)
  */
 
 function envNumber(name: string, fallback: number): number {
@@ -29,9 +29,9 @@ function envNumber(name: string, fallback: number): number {
   return Number.isFinite(n) ? n : fallback;
 }
 
-const MIN_USEFUL = envNumber("ATOMIC_AGENT_E4_MIN_USEFUL_RATE", 0.6);
-const MAX_WRONG = envNumber("ATOMIC_AGENT_E4_MAX_WRONG_RATE", 0.15);
-const MIN_MEAN = envNumber("ATOMIC_AGENT_E4_MIN_MEAN_SCORE", 3.0);
+const MIN_USEFUL = envNumber("EITNY_AGENT_E4_MIN_USEFUL_RATE", 0.6);
+const MAX_WRONG = envNumber("EITNY_AGENT_E4_MAX_WRONG_RATE", 0.15);
+const MIN_MEAN = envNumber("EITNY_AGENT_E4_MIN_MEAN_SCORE", 3.0);
 
 describe.sequential("E4 — distillation quality audit", () => {
   let report: E4Report | null = null;
@@ -40,9 +40,9 @@ describe.sequential("E4 — distillation quality audit", () => {
 
   beforeAll(async () => {
     loadMemoryEvalEnvFile();
-    const llamaUrl = process.env.ATOMIC_AGENT_EVAL_LLAMA_URL;
+    const llamaUrl = process.env.EITNY_AGENT_EVAL_LLAMA_URL;
     if (!llamaUrl) {
-      skipReason = "ATOMIC_AGENT_EVAL_LLAMA_URL not set; bring up the daemon via scripts/run-e4.mjs";
+      skipReason = "EITNY_AGENT_EVAL_LLAMA_URL not set; bring up the daemon via scripts/run-e4.mjs";
       return;
     }
     const judge = resolveJudge();

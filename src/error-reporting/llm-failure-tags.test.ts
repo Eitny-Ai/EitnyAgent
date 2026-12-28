@@ -22,13 +22,13 @@ describe("sanitizeLlmFailureTags", () => {
   it("passes fixed words and counts through", () => {
     expect(sanitizeLlmFailureTags({
       providerId: "local-llama",
-      localEngine: "atomic-core",
+      localEngine: "eitny-core",
       outageWaitedMs: 62_000,
       outageAttempts: 5,
       daemonState: "dead",
     })).toEqual({
       provider_id: "local-llama",
-      local_engine: "atomic-core",
+      local_engine: "eitny-core",
       outage_waited_ms: "62000",
       outage_attempts: "5",
       daemon_state: "dead",
@@ -93,7 +93,7 @@ describe("request_route and port_class (ATO-872)", () => {
     expect(classifyPortClass("http://127.0.0.1:19091/v1/chat/completions", [19091])).toBe("managed");
     expect(classifyPortClass("http://127.0.0.1:8080/completion")).toBe("legacy_8080");
     expect(classifyPortClass("http://127.0.0.1:9931/completion")).toBe("default_9931");
-    expect(classifyPortClass("http://127.0.0.1:1337/v1/chat/completions")).toBe("atomic_chat_1337");
+    expect(classifyPortClass("http://127.0.0.1:1337/v1/chat/completions")).toBe("eitny_chat_1337");
     expect(classifyPortClass("http://localhost:11434/v1/chat/completions")).toBe("ollama_11434");
     expect(classifyPortClass("http://127.0.0.1:5005/v1/chat/completions")).toBe("other");
     expect(classifyPortClass("https://api.example.com/v1/chat/completions")).toBe("other");
@@ -125,12 +125,12 @@ describe("local refusal tags (ATO-421, ATO-769)", () => {
   it("a refused managed turn on a dead process says the engine was not alive and how long it waited", () => {
     expect(sanitizeLlmFailureTags({
       providerId: "local-llama",
-      localEngine: "atomic-core",
+      localEngine: "eitny-core",
       outageWaitedMs: 8_000,
       connectionRefused: true,
       engineLiveness: "dead",
     })).toMatchObject({
-      local_engine: "atomic-core",
+      local_engine: "eitny-core",
       local_engine_alive: "no",
       refused_wait_ms: "8s_to_30s",
     });
@@ -149,17 +149,17 @@ describe("local refusal tags (ATO-421, ATO-769)", () => {
 
   it("says why the managed engine was judged as it was, in fixed words only (ATO-1275)", () => {
     expect(sanitizeLlmFailureTags({
-      localEngine: "atomic-core",
+      localEngine: "eitny-core",
       connectionRefused: true,
       engineLiveness: "unknown",
       engineLivenessReason: "lock_held",
       engineLock: "held",
     })).toMatchObject({ engine_liveness: "unknown", engine_liveness_reason: "lock_held", engine_lock: "held" });
     const odd = sanitizeLlmFailureTags({
-      localEngine: "atomic-core",
+      localEngine: "eitny-core",
       connectionRefused: true,
       engineLiveness: "pid 4242",
-      engineLivenessReason: "EACCES /Users/someone/.atomic-agent",
+      engineLivenessReason: "EACCES /Users/someone/.eitny-agent",
       engineLock: "/tmp/lock",
     });
     expect(odd).toMatchObject({ engine_liveness: "unknown", engine_liveness_reason: "unknown", engine_lock: "unknown" });
@@ -168,7 +168,7 @@ describe("local refusal tags (ATO-421, ATO-769)", () => {
 
   it("a lock held too long to be a real operation is its own word (ATO-1433)", () => {
     expect(sanitizeLlmFailureTags({
-      localEngine: "atomic-core",
+      localEngine: "eitny-core",
       connectionRefused: true,
       engineLiveness: "no_pid",
       engineLivenessReason: "no_pid_file",
@@ -207,7 +207,7 @@ describe("local refusal tags (ATO-421, ATO-769)", () => {
   });
 
   it("adds no refusal tags when the connection was not refused", () => {
-    const tags = sanitizeLlmFailureTags({ localEngine: "atomic-core", engineLiveness: "dead", outageWaitedMs: 1_000 });
+    const tags = sanitizeLlmFailureTags({ localEngine: "eitny-core", engineLiveness: "dead", outageWaitedMs: 1_000 });
     expect(tags?.local_engine_alive).toBeUndefined();
     expect(tags?.refused_wait_ms).toBeUndefined();
   });
@@ -298,7 +298,7 @@ describe("llm_failure context through scrubber and envelope", () => {
       category: "transport",
       llmFailure: {
         providerId: "local-llama",
-        localEngine: "atomic-core",
+        localEngine: "eitny-core",
         daemonState: "no_pid",
         requestUrl: "http://127.0.0.1:8080/v1/chat/completions",
         connectionRefused: true,
@@ -331,7 +331,7 @@ describe("port_holder (ATO-1277)", () => {
 describe("sanitizeLlmFailureTags: the engine wait verdict (ATO-1432)", () => {
   it("sends the last and first verdict with their reasons", () => {
     expect(sanitizeLlmFailureTags({
-      localEngine: "atomic-core",
+      localEngine: "eitny-core",
       engineWaitVerdict: "unknown",
       engineWaitReason: "lock_held",
       engineWaitFirstVerdict: "dead",
@@ -353,9 +353,9 @@ describe("sanitizeLlmFailureTags: the engine wait verdict (ATO-1432)", () => {
 
   it("turns any other value into unknown", () => {
     const tags = sanitizeLlmFailureTags({
-      localEngine: "atomic-core",
+      localEngine: "eitny-core",
       engineWaitVerdict: "pid 4242",
-      engineWaitReason: "EACCES /Users/someone/.atomic-agent",
+      engineWaitReason: "EACCES /Users/someone/.eitny-agent",
     });
     expect(tags).toMatchObject({ engine_wait_verdict: "unknown", engine_wait_reason: "unknown" });
     expect(JSON.stringify(tags)).not.toContain("someone");
@@ -397,7 +397,7 @@ describe("sanitizeLlmFailureTags: why the engine's process is gone (ATO-1435)", 
 
   it("turns any other word into unknown", () => {
     const tags = sanitizeLlmFailureTags({
-      localEngine: "atomic-core",
+      localEngine: "eitny-core",
       connectionRefused: true,
       engineLiveness: "no_pid",
       engineExitReason: "failed to open /Users/someone/model.gguf",

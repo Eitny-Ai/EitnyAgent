@@ -123,12 +123,12 @@ describe("launch --config for Codex", () => {
   it("adds the provider in marked blocks, disables the old top-level model, and --revert restores the file", () => {
     const { fs, files } = memoryFs({ [CODEX]: original });
     const r = applyLaunchConfig("/state", "codex", spec("codex"), fs);
-    expect(r.ok && r.lines.join("\n")).toContain("export ATOMIC_AGENT_TOKEN=");
+    expect(r.ok && r.lines.join("\n")).toContain("export EITNY_AGENT_TOKEN=");
     const text = files.get(CODEX) ?? "";
     expect(text.indexOf('model_provider = "atomic"')).toBeLessThan(text.indexOf("[mcp_servers.x]"));
     expect(text).toContain(`${TOML_DISABLED}model = "gpt-5"`);
     expect(text).toContain('base_url = "http://127.0.0.1:8787/local/v1"');
-    expect(text).toContain('env_key = "ATOMIC_AGENT_TOKEN"');
+    expect(text).toContain('env_key = "EITNY_AGENT_TOKEN"');
     revertLaunchConfig("/state", "codex", fs);
     expect(files.get(CODEX)).toBe(original);
   });
@@ -159,10 +159,10 @@ describe("launch --config for Qwen Code (ATO-2449)", () => {
     const before = { modelProviders: { openai: [{ id: "gpt", baseUrl: "https://api.openai.com/v1", envKey: "OPENAI_API_KEY" }] }, theme: "x" };
     const { fs, files } = memoryFs({ [QWEN]: JSON.stringify(before) });
     const r = applyLaunchConfig("/state", "qwen", spec("qwen"), fs);
-    expect(r.ok && r.lines.join("\n")).toContain("export ATOMIC_AGENT_TOKEN=");
+    expect(r.ok && r.lines.join("\n")).toContain("export EITNY_AGENT_TOKEN=");
     const written = JSON.parse(files.get(QWEN) ?? "{}");
     expect(written.modelProviders.openai.map((p: { id: string }) => p.id)).toEqual(["qwen-local", "gpt"]);
-    expect(written.modelProviders.openai[0]).toMatchObject({ baseUrl: "http://127.0.0.1:8787/local/v1", envKey: "ATOMIC_AGENT_TOKEN" });
+    expect(written.modelProviders.openai[0]).toMatchObject({ baseUrl: "http://127.0.0.1:8787/local/v1", envKey: "EITNY_AGENT_TOKEN" });
     expect(written.security.auth.selectedType).toBe("openai");
     expect(written.model.name).toBe("qwen-local");
     revertLaunchConfig("/state", "qwen", fs);

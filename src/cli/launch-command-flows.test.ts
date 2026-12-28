@@ -23,7 +23,7 @@ describe("atag launch: local model, key, config, run token, setup step and insta
     expect(calls[0]?.env).toMatchObject({ ANTHROPIC_MODEL: "mine" });
   });
 
-  it("--agent keeps the Atomic Agent turn path: serve root, this folder, approval note (ATO-2447)", async () => {
+  it("--agent keeps the Eitny Agent turn path: serve root, this folder, approval note (ATO-2447)", async () => {
     const { spawn, calls } = fakeSpawn(0);
     const findServe = vi.fn(async () => SERVE);
     const probeLocal = vi.fn();
@@ -127,7 +127,7 @@ describe("atag launch: local model, key, config, run token, setup step and insta
 
   it("--print-env on Windows masks the key in env and args before quoting (ATO-2758, ATO-2451)", async () => {
     const codex = await run(["codex", "--print-env"], { platform: "win32" });
-    expect(codex.out).toContain(`$env:ATOMIC_AGENT_TOKEN = '${MASKED}'`);
+    expect(codex.out).toContain(`$env:EITNY_AGENT_TOKEN = '${MASKED}'`);
     expect(codex.out).not.toContain("the-lasting-token");
     const cline = await run(["cline", "--print-env"], { platform: "win32" });
     expect(cline.out).toContain(`auth -p openai -k '${MASKED}'`);

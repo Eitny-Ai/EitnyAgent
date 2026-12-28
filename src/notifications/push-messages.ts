@@ -29,18 +29,18 @@ export function formatTurnPush(p: {
   const facts = `${p.stepCount} step${p.stepCount === 1 ? "" : "s"} · ${took(p.durationMs)}${where}`;
   if (p.outcome === "failed") {
     return {
-      title: "Atomic Agent: turn failed",
+      title: "Eitny Agent: turn failed",
       body: `${p.reason} · ${facts}`,
       tags: ["x"],
       priority: 4,
     };
   }
   if (p.outcome === "cancelled") {
-    return { title: "Atomic Agent: turn stopped", body: facts, tags: ["stop_sign"] };
+    return { title: "Eitny Agent: turn stopped", body: facts, tags: ["stop_sign"] };
   }
   const reply = (p.reply ?? "").trim();
   return {
-    title: "Atomic Agent: turn done",
+    title: "Eitny Agent: turn done",
     body: reply || facts,
     tags: ["white_check_mark"],
   };
@@ -52,8 +52,8 @@ export function formatTurnPush(p: {
  */
 export function formatApprovalPush(tool: string): PushMessage {
   return {
-    title: "Atomic Agent needs your approval",
-    body: `Waiting on ${tool}. Open Atomic Agent to answer.`,
+    title: "Eitny Agent needs your approval",
+    body: `Waiting on ${tool}. Open Eitny Agent to answer.`,
     tags: ["raised_hand"],
     priority: 4,
   };
@@ -72,13 +72,13 @@ export function formatTaskPush(p: {
   if (p.status === "completed") {
     return {
       title: `Task done${when}: ${job}`,
-      body: (p.replyText ?? "").trim() || "Finished. Open Atomic Agent for the result.",
+      body: (p.replyText ?? "").trim() || "Finished. Open Eitny Agent for the result.",
       tags: ["white_check_mark"],
     };
   }
   return {
     title: `Task ${p.status === "failed" ? "failed" : "stopped"}${when}: ${job}`,
-    body: (p.errorMessage ?? "").trim() || "Open Atomic Agent to see why.",
+    body: (p.errorMessage ?? "").trim() || "Open Eitny Agent to see why.",
     tags: [p.status === "failed" ? "x" : "warning"],
     priority: 4,
   };

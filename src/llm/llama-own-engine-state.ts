@@ -1,4 +1,4 @@
-import type { AtomicAgentConfig } from "../config/index.js";
+import type { EitnyAgentConfig } from "../config/index.js";
 import { readManagedEngineLiveness, type ManagedEngineLiveness } from "../local-llm/server/engine-liveness.js";
 import { isLoopbackUrlOnPort } from "../local-llm/server/managed-api-key.js";
 import { coreRecordClaimsPort } from "../local-llm/core/core-record-read.js";
@@ -13,7 +13,7 @@ import { coreRecordClaimsPort } from "../local-llm/core/core-record-read.js";
  *    ours is there (a recorded pid that is dead, or none recorded) and
  *    nothing is bringing one up (no engine lock held, no start pending).
  *    The server that answered 401 is then another program on that port.
- *  - `core_session`: what `gone` would be, but our Atomic Core has a
+ *  - `core_session`: what `gone` would be, but our Eitny Core has a
  *    session record that names that port, or one there that does not read
  *    (ATO-2460). Core's own model server is then the likely one that
  *    refused: the record could not be read when the key was picked, or its
@@ -33,7 +33,7 @@ export type OwnEngineState = "running" | "gone" | "core_session" | "unknown";
  */
 export const FOREIGN_KEY_REFUSAL_MESSAGE =
   "Another program answers on the local model's address and refuses the agent's key; " +
-  "the agent's own model is not running there (for example Atomic Chat or a second copy of the engine holds the port).";
+  "the agent's own model is not running there (for example EitnyChat or a second copy of the engine holds the port).";
 
 /** What to do, with no commands in it, the same advice as `LocalPortTakenError`. */
 export const FOREIGN_KEY_REFUSAL_ADVICE =
@@ -47,7 +47,7 @@ export const FOREIGN_KEY_REFUSAL_ADVICE =
  */
 export function readOwnEngineState(
   url: string,
-  config: Pick<AtomicAgentConfig, "localModels" | "paths">,
+  config: Pick<EitnyAgentConfig, "localModels" | "paths">,
   liveness: (dataDir: string) => ManagedEngineLiveness = readManagedEngineLiveness,
   coreClaims: (dataDir: string, port: number) => boolean = coreRecordClaimsPort,
 ): OwnEngineState {

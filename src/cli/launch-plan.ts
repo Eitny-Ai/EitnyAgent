@@ -34,7 +34,7 @@ export function formatPrintEnv(binary: string, plan: LaunchPlan, shell: PrintEnv
 /**
  * The CLI's env and args. Local mode points it at `<serve>/local` and
  * names the loaded model (the person's `--model` wins); agent mode at
- * the serve root with the `atomic-agent` label.
+ * the serve root with the `eitny-agent` label.
  */
 export function buildPlan(
   integration: LaunchIntegration,

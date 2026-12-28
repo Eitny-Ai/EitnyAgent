@@ -78,8 +78,8 @@ function makeHarness(): Harness {
     // commands and no trusted project.
     config: {
       paths: {
-        stateDir: "/nonexistent/atomic-agent-steering-test",
-        userConfigFile: "/nonexistent/atomic-agent-steering-test/config.json",
+        stateDir: "/nonexistent/eitny-agent-steering-test",
+        userConfigFile: "/nonexistent/eitny-agent-steering-test/config.json",
       },
       skills: { projectTrust: [] },
     },

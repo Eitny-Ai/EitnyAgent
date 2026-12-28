@@ -8,7 +8,7 @@
  *
  * The final-flush invariant (`reason === "finish"` always fires)
  * is pinned by `src/agent/agent-loop-segmentation.test.ts` and not
- * re-tested here — `atomic-agent run` exits on stdin EOF, not via
+ * re-tested here — `eitny-agent run` exits on stdin EOF, not via
  * the agent emitting `finish`, so the CLI surface cannot exercise
  * that branch end-to-end.
  */

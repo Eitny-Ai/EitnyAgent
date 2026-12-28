@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { CROSS_MARKS } from "../components/logo-art.js";
+import { BRAND_MARKS } from "../components/logo-art.js";
 import { computeMarkClearSpans } from "./mark-clear-space.js";
 
-const MARK = CROSS_MARKS.block.md;
+const MARK = BRAND_MARKS.block.md;
 
 /** A cross narrow at the ends and wide in the middle, like the real one. */
 const TOY = ["  ██  ", "██████", "  ██  "];

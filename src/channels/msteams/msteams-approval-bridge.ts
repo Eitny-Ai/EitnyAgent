@@ -5,7 +5,7 @@
  * always" when offered.
  *
  * A click arrives as a `message` activity whose `value` is the button's
- * `Action.Submit` data (`atomicApproval`, `verdict`). Typing
+ * `Action.Submit` data (`eitnyApproval`, `verdict`). Typing
  * `yes <code>` / `no <code>` / `always <code>` works too, for clients
  * that do not render cards; a bare `yes` counts only when exactly one
  * prompt is open in that conversation. The session grants are typed as
@@ -87,8 +87,8 @@ export class TeamsApprovalBridge {
    */
   async handleSubmit(value: unknown, senderId: string | undefined, conversationId: string): Promise<string | null> {
     if (value === null || typeof value !== "object") return null;
-    const data = value as { atomicApproval?: unknown; verdict?: unknown };
-    if (typeof data.atomicApproval !== "string" || typeof data.verdict !== "string") return null;
+    const data = value as { eitnyApproval?: unknown; verdict?: unknown };
+    if (typeof data.eitnyApproval !== "string" || typeof data.verdict !== "string") return null;
     if (senderId === undefined || !this.deps.ownerIds().includes(senderId)) {
       // Anyone in a team can press a button. Only an owner decides.
       this.deps.logger.warn("msteams: ignoring approval click from non-owner", { senderId });
@@ -96,7 +96,7 @@ export class TeamsApprovalBridge {
     }
     const entry = [...this.pending.entries()].find(
       ([, p]) =>
-        p.approvalId === data.atomicApproval &&
+        p.approvalId === data.eitnyApproval &&
         conversationRoot(p.target.conversationId) === conversationRoot(conversationId),
     );
     if (!entry) return "This request already expired or was answered elsewhere.";
@@ -230,7 +230,7 @@ function text(value: string, extra: Record<string, unknown> = {}): Record<string
 }
 
 function submit(title: string, approvalId: string, verdict: string, style?: string): Record<string, unknown> {
-  return { type: "Action.Submit", title, data: { atomicApproval: approvalId, verdict }, ...(style ? { style } : {}) };
+  return { type: "Action.Submit", title, data: { eitnyApproval: approvalId, verdict }, ...(style ? { style } : {}) };
 }
 
 /**

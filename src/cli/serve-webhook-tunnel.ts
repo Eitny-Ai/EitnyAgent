@@ -134,7 +134,7 @@ export async function startWebhookTunnel(options: StartWebhookTunnelOptions): Pr
         if (stopping) return;
         const error = `cloudflared exited (${signal ?? `code ${code}`})`;
         setWebhookTunnelStatus({ state: "failed", mode: request.mode, publicUrl: null, error });
-        write(`[atomic-agent] tunnel: ${error}; webhooks are no longer reachable from the internet\n`);
+        write(`[eitny-agent] tunnel: ${error}; webhooks are no longer reachable from the internet\n`);
       },
     });
   } catch (err) {
@@ -149,17 +149,17 @@ export async function startWebhookTunnel(options: StartWebhookTunnelOptions): Pr
       const error = "cloudflared did not report a public address";
       setWebhookTunnelStatus({ state: "failed", mode: request.mode, publicUrl: null, error });
       const tail = cloudflared.recentLog().slice(-5).join("\n  ");
-      write(`[atomic-agent] tunnel: ${error}${tail ? `; its last lines:\n  ${tail}` : ""}\n`);
+      write(`[eitny-agent] tunnel: ${error}${tail ? `; its last lines:\n  ${tail}` : ""}\n`);
       return null;
     }
     setWebhookTunnelStatus({ state: "up", mode: request.mode, publicUrl: url, error: null });
-    write(`[atomic-agent] tunnel up at ${url} (only /api/webhooks/* is reachable through it)\n`);
+    write(`[eitny-agent] tunnel up at ${url} (only /api/webhooks/* is reachable through it)\n`);
     for (const name of preflight.reachable) {
-      write(`[atomic-agent] webhook ${name}: ${url}/api/webhooks/${encodeURIComponent(name)}\n`);
+      write(`[eitny-agent] webhook ${name}: ${url}/api/webhooks/${encodeURIComponent(name)}\n`);
     }
     if (preflight.withoutSecret.length > 0) {
       write(
-        `[atomic-agent] tunnel: not reachable without a secret: ${preflight.withoutSecret.join(", ")}\n`,
+        `[eitny-agent] tunnel: not reachable without a secret: ${preflight.withoutSecret.join(", ")}\n`,
       );
     }
     return url;

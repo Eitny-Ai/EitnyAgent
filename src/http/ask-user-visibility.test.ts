@@ -9,7 +9,7 @@ import { startTestHarness, type Harness } from "./test-harness.js";
  * ATO-489: `ask_user` is offered only to a chat client that draws its
  * question card. The desktop app has none until ATO-1502, so an
  * extensions client gets the tool only when it sends
- * `X-Atomic-Questions`; remove the desktop hide when ATO-1502 lands.
+ * `X-Eitny-Questions`; remove the desktop hide when ATO-1502 lands.
  */
 describe("ask_user over POST /v1/chat/completions", () => {
   let harness: Harness;
@@ -42,7 +42,7 @@ describe("ask_user over POST /v1/chat/completions", () => {
     const response = await fetch(`${harness.baseUrl}/v1/chat/completions`, {
       method: "POST",
       headers: { "content-type": "application/json", ...headers },
-      body: JSON.stringify({ model: "atomic-agent", messages: [{ role: "user", content: text }] }),
+      body: JSON.stringify({ model: "eitny-agent", messages: [{ role: "user", content: text }] }),
     });
     expect(response.status).toBe(200);
     await response.json();

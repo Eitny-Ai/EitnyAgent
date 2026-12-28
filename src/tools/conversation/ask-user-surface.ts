@@ -8,7 +8,7 @@ import { ASK_USER_TOOL } from "../../approval/user-question.js";
  *     names no origin), which answer it in the composer / prompt;
  *   - Telegram (`telegram`), one button per option;
  *   - an HTTP client that declares it can show questions
- *     (`X-Atomic-Questions` on an extensions request, `questions: true`).
+ *     (`X-Eitny-Questions` on an extensions request, `questions: true`).
  *
  * Hidden everywhere else: the desktop app (the sidecar, and an HTTP
  * extensions client that does not declare the flag) has no question
@@ -18,7 +18,7 @@ import { ASK_USER_TOOL } from "../../approval/user-question.js";
  *
  * TODO(ATO-1502): once the desktop draws the question card, drop the
  * desktop hide (`answerChannel === "desktop"` / `sidecar` below) or
- * have the desktop send `X-Atomic-Questions: 1`.
+ * have the desktop send `X-Eitny-Questions: 1`.
  *
  * Takes the origin as a plain string so `src/tools` does not import
  * from `src/runtime`.

@@ -8,7 +8,7 @@ import {
 } from "./build-terminal-launch.js";
 
 /**
- * Opens a detached OS terminal window running a fresh `atomic-agent tui`
+ * Opens a detached OS terminal window running a fresh `eitny-agent tui`
  * (Ctrl+N / `/window`). The spawn is injectable so the unit tests never
  * pop a window, and every failure comes back as a value — a broken
  * emulator must not take the render loop down with it.
@@ -133,7 +133,7 @@ export async function openAgentTerminalWindow(
     return {
       ok: false,
       reason:
-        "no terminal emulator found — set $ATOMIC_AGENT_TERMINAL to the one you use",
+        "no terminal emulator found — set $EITNY_AGENT_TERMINAL to the one you use",
     };
   }
   return await openTerminalWindow(launch, { cwd: input.cwd, ...options });

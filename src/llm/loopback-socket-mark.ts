@@ -20,7 +20,7 @@ import { buildConnector } from "undici";
  * takes nothing from the LLM layer, and reads it by the same
  * `Symbol.for` key (`socket-error.ts`).
  */
-export const LOOPBACK_PEER_MARK = Symbol.for("atomic-agent.loopbackPeer");
+export const LOOPBACK_PEER_MARK = Symbol.for("eitny-agent.loopbackPeer");
 
 /** The connector's options and callback, as undici types them. */
 type ConnectOptions = buildConnector.BuildOptions;

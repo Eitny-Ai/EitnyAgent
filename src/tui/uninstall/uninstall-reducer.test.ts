@@ -10,7 +10,7 @@ import type { UninstallPreview } from "./uninstall-state.js";
 const PREVIEW: UninstallPreview = {
   rows: [
     {
-      path: "/Users/op/.atomic-agent",
+      path: "/Users/op/.eitny-agent",
       label: "state",
       size: "1.7 GB",
       group: "data",
@@ -142,7 +142,7 @@ describe("uninstall reducer", () => {
   describe("desktop question", () => {
     const SHARED_PREVIEW: UninstallPreview = {
       ...PREVIEW,
-      desktopSharedDir: "/Users/op/.atomic-agent",
+      desktopSharedDir: "/Users/op/.eitny-agent",
     };
     const typedOut = (preview: UninstallPreview): TuiState =>
       run(

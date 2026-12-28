@@ -7,8 +7,8 @@
 //
 // Knobs (CLI flag wins over env):
 //
-//   --runs=N   / ATOMIC_AGENT_LOCOMO_MULTI_RUNS    number of runs (default 3)
-//   --label=S  / ATOMIC_AGENT_LOCOMO_MULTI_LABEL   aggregate dir slug (default "locomo-multi")
+//   --runs=N   / EITNY_AGENT_LOCOMO_MULTI_RUNS    number of runs (default 3)
+//   --label=S  / EITNY_AGENT_LOCOMO_MULTI_LABEL   aggregate dir slug (default "locomo-multi")
 //
 // Everything else (profiles, max-sessions, max-questions, judge knobs,
 // timeouts) is forwarded unchanged via the inherited environment —
@@ -29,12 +29,12 @@ const AGGREGATE_SCRIPT = resolve(HERE, "aggregate-locomo-runs.ts");
 
 const args = parseArgs(process.argv.slice(2));
 const RUNS = numericEnvOrFlag(
-  "ATOMIC_AGENT_LOCOMO_MULTI_RUNS",
+  "EITNY_AGENT_LOCOMO_MULTI_RUNS",
   args.runs,
   3,
 );
 const LABEL =
-  args.label ?? process.env.ATOMIC_AGENT_LOCOMO_MULTI_LABEL ?? "locomo-multi";
+  args.label ?? process.env.EITNY_AGENT_LOCOMO_MULTI_LABEL ?? "locomo-multi";
 
 async function main() {
   loadEnv();

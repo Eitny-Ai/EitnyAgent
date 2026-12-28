@@ -354,7 +354,7 @@ export const DEFAULT_TOOL_DESCRIPTORS_A: readonly ToolDescriptor[] = [
       "Search the web via the configured provider (Exa by default with a DuckDuckGo fallback; SearXNG/Brave configurable; Exa/Brave can use env API keys). Returns compact title/url/snippet results. Use os.web.fetch to read a chosen result.",
     argsSchema: `{ query: string, maxResults?: number }`,
     examples: [
-      '{"query":"atomic agent local operator runtime","maxResults":5}',
+      '{"query":"eitny agent local operator runtime","maxResults":5}',
       '{"query":"latest llama.cpp server grammar cache_prompt slot_id"}',
     ],
   },

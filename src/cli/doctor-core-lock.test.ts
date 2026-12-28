@@ -7,7 +7,7 @@ import { checkCoreLocks } from "./doctor-core-lock.js";
 import type { DoctorContext } from "./doctor-checks.js";
 
 let state: string;
-const lockDir = () => join(state, "models", "core", "versions", "0.18.6", "data", "atomic-core");
+const lockDir = () => join(state, "models", "core", "versions", "0.18.6", "data", "eitny-core");
 const ctx = (alive: boolean): DoctorContext => ({
   stateDir: state, configPath: join(state, "config.json"), platform: process.platform,
   findOnPath: () => true, chmod: () => {}, pidAlive: () => alive, now: () => new Date("2026-10-27T10:00:00Z"),
@@ -20,7 +20,7 @@ const writeLock = (dataFolder: string, pid = 4242) => {
 beforeEach(() => { state = mkdtempSync(join(tmpdir(), "core-lock-")); });
 afterEach(() => { rmSync(state, { recursive: true, force: true }); });
 
-describe("doctor: leftover Atomic Core lock (ATO-1233)", () => {
+describe("doctor: leftover Eitny Core lock (ATO-1233)", () => {
   it("a lock copied from another folder is named, and the fix moves it aside", () => {
     writeLock("/Users/someone/other/models/core/versions/0.18.6/data");
     const [f] = checkCoreLocks(ctx(true));

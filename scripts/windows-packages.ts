@@ -8,8 +8,8 @@
  *   npx tsx scripts/windows-packages.ts winget --tag desktop-v0.0.9 --assets dl --out winget
  *
  * `--assets` holds what `gh release download` fetched: for a CLI release
- * `atomic-agent-win32-x64.zip.sha256`, for a desktop release its
- * `SHA256SUMS.txt`. `scoop` writes bucket/atomic-agent.json into a checkout
+ * `eitny-agent-win32-x64.zip.sha256`, for a desktop release its
+ * `SHA256SUMS.txt`. `scoop` writes bucket/eitny-agent.json into a checkout
  * of the bucket unless it already has a newer version; `winget` writes the
  * full manifests (the first submission to winget-pkgs is made from them) and
  * `<out>/wingetcreate-args.txt`, one argument per line, for

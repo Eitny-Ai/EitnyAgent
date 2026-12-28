@@ -17,12 +17,12 @@ import { LocalModelsOrchestrator } from "./local-models-orchestrator.js";
 let stateDir: string;
 beforeEach(() => {
   stateDir = mkdtempSync(join(tmpdir(), "local-models-engine-"));
-  process.env.ATOMIC_AGENT_STATE_DIR = stateDir;
+  process.env.EITNY_AGENT_STATE_DIR = stateDir;
   resetConfigCache();
   vi.mocked(persistUserLocalModelsConfig).mockReset();
 });
 afterEach(() => {
-  delete process.env.ATOMIC_AGENT_STATE_DIR;
+  delete process.env.EITNY_AGENT_STATE_DIR;
   resetConfigCache();
   rmSync(stateDir, { recursive: true, force: true });
 });
@@ -66,12 +66,12 @@ it("Stop cancels an engine choice still queued behind the load it stops", async 
   expect(persistUserLocalModelsConfig).not.toHaveBeenCalled();
 });
 
-it("offers Atomic Chat as the default and llama.cpp as the way back, with no opt-in", async () => {
+it("offers EitnyChat as the default and llama.cpp as the way back, with no opt-in", async () => {
   const emitted: Array<{ type: string; text?: string }> = [];
   const orchestrator = new LocalModelsOrchestrator({ emit: (a: unknown) => { emitted.push(a as { type: string; text?: string }); }, subscribe: () => () => {} });
   vi.spyOn(orchestrator as unknown as { refresh: () => Promise<void> }, "refresh").mockResolvedValue();
-  await expect(orchestrator.chooseEngine("atomic-core")).resolves.toBe(true);
-  expect(emitted.some(a => a.type === "composer_notice" && a.text === "Atomic Chat is already selected.")).toBe(true);
+  await expect(orchestrator.chooseEngine("eitny-core")).resolves.toBe(true);
+  expect(emitted.some(a => a.type === "composer_notice" && a.text === "EitnyChat is already selected.")).toBe(true);
   expect(persistUserLocalModelsConfig).not.toHaveBeenCalled();
   await expect(orchestrator.chooseEngine("llama-server")).resolves.toBe(true);
   expect(persistUserLocalModelsConfig).toHaveBeenCalledWith({ managed: { engine: "llama-server" } });
@@ -81,7 +81,7 @@ it("picking the composer's local row with the engine already selected names no e
   const emitted: Array<{ type: string; text?: string }> = [];
   const orchestrator = new LocalModelsOrchestrator({ emit: (a: unknown) => { emitted.push(a as { type: string; text?: string }); }, subscribe: () => () => {} });
   vi.spyOn(orchestrator as unknown as { refresh: () => Promise<void> }, "refresh").mockResolvedValue();
-  await expect(orchestrator.chooseEngine("atomic-core", { quietIfSelected: true })).resolves.toBe(true);
+  await expect(orchestrator.chooseEngine("eitny-core", { quietIfSelected: true })).resolves.toBe(true);
   expect(emitted.some(a => a.type === "composer_notice")).toBe(false);
   expect(persistUserLocalModelsConfig).not.toHaveBeenCalled();
 });

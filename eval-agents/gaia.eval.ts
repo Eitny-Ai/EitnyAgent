@@ -20,28 +20,28 @@ const CSV_PATH = resolve(REPORT_DIR, "matrix.csv");
 const JSONL_PATH = resolve(REPORT_DIR, "matrix.jsonl");
 const TRACES_DIR = resolve(REPORT_DIR, "traces");
 
-const chatUrl = process.env.ATOMIC_AGENT_EVAL_LLAMA_URL ?? "";
-const embedUrl = process.env.ATOMIC_AGENT_EVAL_EMBED_URL ?? null;
+const chatUrl = process.env.EITNY_AGENT_EVAL_LLAMA_URL ?? "";
+const embedUrl = process.env.EITNY_AGENT_EVAL_EMBED_URL ?? null;
 
 function parseAgentFilter(): string[] | undefined {
-  const raw = process.env.ATOMIC_AGENT_EVAL_AGENTS;
+  const raw = process.env.EITNY_AGENT_EVAL_AGENTS;
   if (!raw) return undefined;
   return raw.split(",").map((s) => s.trim()).filter(Boolean);
 }
 
 function loadRows() {
-  const source = (process.env.ATOMIC_AGENT_GAIA_SOURCE ?? "auto") as
+  const source = (process.env.EITNY_AGENT_GAIA_SOURCE ?? "auto") as
     | "fixtures"
     | "hf"
     | "auto";
-  const level = process.env.ATOMIC_AGENT_GAIA_LEVEL
-    ? Number(process.env.ATOMIC_AGENT_GAIA_LEVEL)
+  const level = process.env.EITNY_AGENT_GAIA_LEVEL
+    ? Number(process.env.EITNY_AGENT_GAIA_LEVEL)
     : null;
-  const limit = process.env.ATOMIC_AGENT_GAIA_LIMIT
-    ? Number(process.env.ATOMIC_AGENT_GAIA_LIMIT)
+  const limit = process.env.EITNY_AGENT_GAIA_LIMIT
+    ? Number(process.env.EITNY_AGENT_GAIA_LIMIT)
     : null;
-  const taskIds = process.env.ATOMIC_AGENT_GAIA_TASK_IDS
-    ? process.env.ATOMIC_AGENT_GAIA_TASK_IDS.split(",").map((s) => s.trim()).filter(Boolean)
+  const taskIds = process.env.EITNY_AGENT_GAIA_TASK_IDS
+    ? process.env.EITNY_AGENT_GAIA_TASK_IDS.split(",").map((s) => s.trim()).filter(Boolean)
     : null;
   return loadGaiaRows({ source, level, limit, taskIds });
 }
@@ -85,7 +85,7 @@ describe("GAIA multi-agent matrix", () => {
         const title = `[L${row.Level}] ${row.task_id}`;
         test(title, async () => {
           if (!chatUrl) {
-            expect.fail("ATOMIC_AGENT_EVAL_LLAMA_URL is required for agent runs");
+            expect.fail("EITNY_AGENT_EVAL_LLAMA_URL is required for agent runs");
           }
 
           const result = await runGaiaCase({
@@ -93,8 +93,8 @@ describe("GAIA multi-agent matrix", () => {
             row,
             chatUrl,
             embedUrl,
-            maxSteps: Number(process.env.ATOMIC_AGENT_GAIA_MAX_STEPS ?? "30"),
-            timeoutMs: Number(process.env.ATOMIC_AGENT_GAIA_TIMEOUT_MS ?? "600000"),
+            maxSteps: Number(process.env.EITNY_AGENT_GAIA_MAX_STEPS ?? "30"),
+            timeoutMs: Number(process.env.EITNY_AGENT_GAIA_TIMEOUT_MS ?? "600000"),
             tracesOutDir: TRACES_DIR,
           });
 

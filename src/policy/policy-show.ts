@@ -5,7 +5,7 @@ export function formatPolicy(policy: EffectivePolicy): string {
   const lines: string[] = ["Sources (each can only tighten; the strictest answer across them wins):"];
   for (const s of policy.sources) {
     let line = `  ${s.kind.padEnd(6)} ${s.state.padEnd(11)} ${s.location}`;
-    if (s.namedBy) line += s.namedBy === "system" ? " [named by the machine-wide file]" : ` [from ATOMIC_POLICY_URL]`;
+    if (s.namedBy) line += s.namedBy === "system" ? " [named by the machine-wide file]" : ` [from EITNY_POLICY_URL]`;
     if (s.fetchedAt) line += ` (fetched ${s.fetchedAt})`;
     if (s.error) line += `: ${s.error}`;
     lines.push(line);

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { AtomicAgentConfig } from "../../config/index.js";
+import type { EitnyAgentConfig } from "../../config/index.js";
 import { LlamaServerError, LocalPortTakenError, TransportError } from "../../llm/index.js";
 import { describeLlmFailure } from "./llm-failure-context.js";
 
@@ -10,15 +10,15 @@ import { describeLlmFailure } from "./llm-failure-context.js";
  * why its process is gone, and whether the managed port is the shipped one.
  */
 
-function config(opts: { mode?: "managed" | "external"; port?: number } = {}): AtomicAgentConfig {
+function config(opts: { mode?: "managed" | "external"; port?: number } = {}): EitnyAgentConfig {
   return {
     localModels: {
       mode: opts.mode ?? "managed",
       url: "http://127.0.0.1:19091",
-      managed: { engine: "atomic-core", ...(opts.port !== undefined ? { port: opts.port } : {}) },
+      managed: { engine: "eitny-core", ...(opts.port !== undefined ? { port: opts.port } : {}) },
     },
     paths: { localModelsDataDir: "/state/models" },
-  } as unknown as AtomicAgentConfig;
+  } as unknown as EitnyAgentConfig;
 }
 
 const URL_401 = "http://127.0.0.1:19091/v1/chat/completions";
@@ -32,7 +32,7 @@ function refused(): Error {
   return new TransportError("fetch failed", null, URL_401, { cause: errno });
 }
 
-function deps(cfg: AtomicAgentConfig) {
+function deps(cfg: EitnyAgentConfig) {
   return {
     readConfig: () => cfg,
     readDaemonPidState: vi.fn(() => "no_pid" as const),

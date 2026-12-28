@@ -13,17 +13,17 @@ const SESSION: TuiSessionInfo = fakeSession({ workingDir: "/tmp" });
 const FAILURE: LocalModelsCoreFailure = {
   stage: "download",
   reasonCode: "network",
-  reason: "The Atomic Chat engine could not be downloaded: fetch failed.",
+  reason: "The EitnyChat engine could not be downloaded: fetch failed.",
   retryable: true,
 };
 const KEY = { upArrow: false, downArrow: false, leftArrow: false, rightArrow: false, pageDown: false, pageUp: false, return: false, escape: false, ctrl: false, shift: false, tab: false, backspace: false, delete: false, meta: false } as Key;
 
-function modelsTab(engine: "atomic-core" | "llama-server" = "atomic-core"): TuiState {
+function modelsTab(engine: "eitny-core" | "llama-server" = "eitny-core"): TuiState {
   const initial = createInitialTuiState(SESSION);
   const state: TuiState = { ...initial, uiMode: "debug", activeTab: "models" };
   return { ...state, localModelsPanel: { ...state.localModelsPanel, backend: { ...state.localModelsPanel.backend, engine } } };
 }
-function snapshot(state: TuiState, engine: "atomic-core" | "llama-server"): TuiState {
+function snapshot(state: TuiState, engine: "eitny-core" | "llama-server"): TuiState {
   const p = state.localModelsPanel;
   return reduceTuiState(state, {
     type: "local_models_snapshot_loaded", rows: p.rows, backend: { ...p.backend, engine }, daemon: p.daemon,
@@ -32,12 +32,12 @@ function snapshot(state: TuiState, engine: "atomic-core" | "llama-server"): TuiS
   } as unknown as TuiAction);
 }
 
-describe("Atomic Core failure notice", () => {
+describe("Eitny Core failure notice", () => {
   it("is set by a failure, kept across Core snapshots and cleared by switching to llama.cpp", () => {
     let state = reduceTuiState(modelsTab(), { type: "local_models_core_failure_set", failure: FAILURE });
     expect(state.localModelsPanel.coreFailure).toEqual(FAILURE);
     expect(showsCoreFailureNotice(state.localModelsPanel)).toBe(true);
-    state = snapshot(state, "atomic-core");
+    state = snapshot(state, "eitny-core");
     expect(state.localModelsPanel.coreFailure).toEqual(FAILURE);
     state = snapshot(state, "llama-server");
     expect(state.localModelsPanel.coreFailure).toBeNull();

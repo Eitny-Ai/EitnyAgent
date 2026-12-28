@@ -20,7 +20,7 @@ describe("prometheus text format (ATO-646)", () => {
   });
 
   it("turns any name into a legal metric and label name", () => {
-    expect(sanitizeMetricName("atomic_agent.turn.duration-ms")).toBe("atomic_agent_turn_duration_ms");
+    expect(sanitizeMetricName("eitny_agent.turn.duration-ms")).toBe("eitny_agent_turn_duration_ms");
     expect(sanitizeMetricName("9lives")).toBe("_9lives");
     expect(sanitizeLabelName("cacheReused")).toBe("cache_reused");
     expect(sanitizeLabelName("gate-mode")).toBe("gate_mode");
@@ -38,7 +38,7 @@ describe("prometheus text format (ATO-646)", () => {
   it("renders counters, gauges and summaries with HELP and TYPE lines", () => {
     const text = formatPrometheus([
       {
-        name: "atomic_agent_turn_completed_total",
+        name: "eitny_agent_turn_completed_total",
         help: "Turns.",
         type: "counter",
         series: [
@@ -46,9 +46,9 @@ describe("prometheus text format (ATO-646)", () => {
           { labels: { outcome: "failed", origin: "http" }, value: 1 },
         ],
       },
-      { name: "atomic_agent_turns_running", help: "Now.", type: "gauge", series: [{ labels: {}, value: 0 }] },
+      { name: "eitny_agent_turns_running", help: "Now.", type: "gauge", series: [{ labels: {}, value: 0 }] },
       {
-        name: "atomic_agent_turn_duration_ms",
+        name: "eitny_agent_turn_duration_ms",
         help: "Time.",
         type: "summary",
         series: [{ labels: { outcome: "reply" }, count: 2, sum: 350 }],
@@ -56,17 +56,17 @@ describe("prometheus text format (ATO-646)", () => {
     ]);
     expect(text).toBe(
       [
-        "# HELP atomic_agent_turn_completed_total Turns.",
-        "# TYPE atomic_agent_turn_completed_total counter",
-        'atomic_agent_turn_completed_total{origin="http",outcome="failed"} 1',
-        'atomic_agent_turn_completed_total{origin="http",outcome="reply"} 3',
-        "# HELP atomic_agent_turns_running Now.",
-        "# TYPE atomic_agent_turns_running gauge",
-        "atomic_agent_turns_running 0",
-        "# HELP atomic_agent_turn_duration_ms Time.",
-        "# TYPE atomic_agent_turn_duration_ms summary",
-        'atomic_agent_turn_duration_ms_sum{outcome="reply"} 350',
-        'atomic_agent_turn_duration_ms_count{outcome="reply"} 2',
+        "# HELP eitny_agent_turn_completed_total Turns.",
+        "# TYPE eitny_agent_turn_completed_total counter",
+        'eitny_agent_turn_completed_total{origin="http",outcome="failed"} 1',
+        'eitny_agent_turn_completed_total{origin="http",outcome="reply"} 3',
+        "# HELP eitny_agent_turns_running Now.",
+        "# TYPE eitny_agent_turns_running gauge",
+        "eitny_agent_turns_running 0",
+        "# HELP eitny_agent_turn_duration_ms Time.",
+        "# TYPE eitny_agent_turn_duration_ms summary",
+        'eitny_agent_turn_duration_ms_sum{outcome="reply"} 350',
+        'eitny_agent_turn_duration_ms_count{outcome="reply"} 2',
         "",
       ].join("\n"),
     );
@@ -75,7 +75,7 @@ describe("prometheus text format (ATO-646)", () => {
   it("keeps a hostile label value on one line inside its quotes", () => {
     const text = formatPrometheus([
       {
-        name: "atomic_agent_tool_call_total",
+        name: "eitny_agent_tool_call_total",
         help: "Tools.",
         type: "counter",
         series: [{ labels: { tool: 'x"} 1\nfake_metric 9' }, value: 1 }],
@@ -83,7 +83,7 @@ describe("prometheus text format (ATO-646)", () => {
     ]);
     const lines = text.trimEnd().split("\n");
     expect(lines).toHaveLength(3);
-    expect(lines[2]).toBe('atomic_agent_tool_call_total{tool="x\\"} 1\\nfake_metric 9"} 1');
+    expect(lines[2]).toBe('eitny_agent_tool_call_total{tool="x\\"} 1\\nfake_metric 9"} 1');
   });
 
   it("prints nothing for no families", () => {

@@ -11,7 +11,7 @@ describe("sanitizeLlmFailureTags: a taken managed port (ATO-2418)", () => {
   it("sends the engine liveness, its lock, the exit reason and the port source", () => {
     expect(sanitizeLlmFailureTags({
       providerId: "local-llama",
-      localEngine: "atomic-core",
+      localEngine: "eitny-core",
       daemonState: "no_pid",
       portHeldByOther: true,
       engineLiveness: "no_pid",
@@ -21,7 +21,7 @@ describe("sanitizeLlmFailureTags: a taken managed port (ATO-2418)", () => {
       managedPortCustom: false,
     })).toEqual({
       provider_id: "local-llama",
-      local_engine: "atomic-core",
+      local_engine: "eitny-core",
       daemon_state: "no_pid",
       port_holder: "other_process",
       engine_liveness: "no_pid",
@@ -33,7 +33,7 @@ describe("sanitizeLlmFailureTags: a taken managed port (ATO-2418)", () => {
   });
 
   it("adds no refusal-only tags", () => {
-    const tags = sanitizeLlmFailureTags({ localEngine: "atomic-core", portHeldByOther: true, engineLiveness: "dead" });
+    const tags = sanitizeLlmFailureTags({ localEngine: "eitny-core", portHeldByOther: true, engineLiveness: "dead" });
     expect(tags?.local_engine_alive).toBeUndefined();
     expect(tags?.refused_wait_ms).toBeUndefined();
   });
@@ -44,7 +44,7 @@ describe("sanitizeLlmFailureTags: a taken managed port (ATO-2418)", () => {
 
   it("keeps the vocabulary: any other word is unknown", () => {
     const tags = sanitizeLlmFailureTags({
-      localEngine: "atomic-core",
+      localEngine: "eitny-core",
       portHeldByOther: true,
       engineLiveness: "pid 4242",
       engineExitReason: "bind /Users/someone/x",
@@ -54,7 +54,7 @@ describe("sanitizeLlmFailureTags: a taken managed port (ATO-2418)", () => {
   });
 
   it("sends nothing of the engine without a refusal or a taken port, or for an external engine", () => {
-    const plain = sanitizeLlmFailureTags({ localEngine: "atomic-core", engineLiveness: "dead", managedPortCustom: true });
+    const plain = sanitizeLlmFailureTags({ localEngine: "eitny-core", engineLiveness: "dead", managedPortCustom: true });
     expect(plain?.engine_liveness).toBeUndefined();
     expect(plain?.managed_port).toBeUndefined();
     const external = sanitizeLlmFailureTags({ localEngine: "external", portHeldByOther: true, engineLiveness: "dead", managedPortCustom: true });

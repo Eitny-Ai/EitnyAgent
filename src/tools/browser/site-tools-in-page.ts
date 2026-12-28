@@ -24,7 +24,7 @@
  */
 
 /** Hidden global the init script keeps the recorded tools in. */
-export const SITE_TOOLS_REGISTRY_KEY = "__atomicAgentSiteTools";
+export const SITE_TOOLS_REGISTRY_KEY = "__eitnyAgentSiteTools";
 
 export const SITE_TOOLS_INIT_SCRIPT = String.raw`(() => {
   const g = globalThis;

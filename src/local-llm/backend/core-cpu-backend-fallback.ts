@@ -17,11 +17,11 @@ import {
 
 /** The one line both start paths print when they move this machine to the CPU build. */
 export const CORE_CPU_FALLBACK_LINE =
-  "Atomic Chat's GPU build crashed while loading the model on this computer, so local models are falling back to the CPU build (slower).";
+  "EitnyChat's GPU build crashed while loading the model on this computer, so local models are falling back to the CPU build (slower).";
 
 /** The line both start paths print once the CPU build served the model and the choice is saved. */
 export const CORE_CPU_RECORDED_LINE =
-  'recorded coreBackendVariant "cpu" in config.json — to try the GPU build again (e.g. after a driver update), set it to "auto" and run: atomic-agent models update';
+  'recorded coreBackendVariant "cpu" in config.json — to try the GPU build again (e.g. after a driver update), set it to "auto" and run: eitny-agent models update';
 
 /**
  * llama.cpp's own words for a model it cannot read: an architecture, a
@@ -73,7 +73,7 @@ function isCoreLoadFailure(error: unknown): error is CoreRequestError {
 }
 
 /**
- * Whether a failed Atomic Core model start means the installed GPU build
+ * Whether a failed Eitny Core model start means the installed GPU build
  * (Vulkan, CUDA) crashes on this computer, so the CPU build should be
  * tried once. Conservative on purpose, since a wrong switch leaves the
  * machine on a much slower build: Windows x64 only (Windows on ARM has
@@ -117,7 +117,7 @@ function readCurrentRunLog(dataDir: string): string {
 
 /**
  * `shouldFallBackToCoreCpuBuild` for a start that just failed on the
- * Atomic Core engine, reading the installed backend, the configured
+ * Eitny Core engine, reading the installed backend, the configured
  * `coreBackendVariant` and the log itself.
  */
 export function coreCpuFallbackApplies(dataDir: string, error: unknown): boolean {
@@ -159,7 +159,7 @@ export async function fallBackToCoreCpuBuild(
   setConfiguredCoreBackendVariant("cpu");
   try {
     // One line in the server log, where a support reader looks for why the build changed.
-    appendFileSync(resolveLogFilePath(dataDir), `[atomic-agent] ${CORE_CPU_FALLBACK_LINE}\n`);
+    appendFileSync(resolveLogFilePath(dataDir), `[eitny-agent] ${CORE_CPU_FALLBACK_LINE}\n`);
   } catch {
     /* a log that cannot be written must not block the switch */
   }

@@ -71,7 +71,7 @@ describe("session-registry", () => {
   });
 
   // ATO-416: the desktop shares the state dir and spawns `atag` with
-  // ATOMIC_AGENT_SESSION_PARENT_PID; its own marker is "self" for them.
+  // EITNY_AGENT_SESSION_PARENT_PID; its own marker is "self" for them.
   describe("session parent pid", () => {
     function writeMarker(pid: number): string {
       const dir = join(dataDir, "sessions");

@@ -12,7 +12,7 @@ import {
 import {
   classifyFailure,
   classifyFailureCause,
-  isAtomicChatNotRunning,
+  isEitnyChatNotRunning,
   isLocalEngineDown,
   type FailureVerdict,
 } from "../llm/reliability/index.js";
@@ -69,14 +69,14 @@ import {
   buildUsagePayload,
 } from "./openai-chunks.js";
 
-export const SESSION_ID_HEADER = "X-Atomic-Session-Id";
-export const COMPLETION_ID_HEADER = "X-Atomic-Completion-Id";
+export const SESSION_ID_HEADER = "X-Eitny-Session-Id";
+export const COMPLETION_ID_HEADER = "X-Eitny-Completion-Id";
 /**
  * ATO-1148: set when the turn runs on the request's `provider_id` +
  * `provider_model` (`<provider id>/<model>`), so a client can tell this
  * agent from an older one that ignored the fields and ran the active model.
  */
-export const TURN_MODEL_HEADER = "X-Atomic-Turn-Model";
+export const TURN_MODEL_HEADER = "X-Eitny-Turn-Model";
 
 function turnModelHeader(request: ParsedRequest): Record<string, string> {
   return request.turnModel
@@ -84,28 +84,28 @@ function turnModelHeader(request: ParsedRequest): Record<string, string> {
     : {};
 }
 /**
- * Opt-in toggle for atomic-agent-specific SSE extensions on the streaming
+ * Opt-in toggle for eitny-agent-specific SSE extensions on the streaming
  * chat-completions endpoint. When absent, the stream is a strict subset of
  * OpenAI's `chat.completion.chunk` protocol so off-the-shelf clients (e.g.
  * Vercel AI SDK) can validate every `data:` frame against their zod schemas
  * without tripping on our named events (`session_id`, `tool_progress`,
  * `usage`). Atomic-native consumers opt in to keep the richer stream.
  */
-export const EXTENSIONS_HEADER = "X-Atomic-Extensions";
+export const EXTENSIONS_HEADER = "X-Eitny-Extensions";
 /**
  * ATO-1018: the extensions client draws `os.screen.point` marks on THIS
  * computer's screen (the desktop app on its own local agent). Without
  * it the tool answers that marks need the desktop app.
  */
-export const SCREEN_OVERLAY_HEADER = "X-Atomic-Screen-Overlay";
+export const SCREEN_OVERLAY_HEADER = "X-Eitny-Screen-Overlay";
 /**
  * ATO-489: the extensions client draws `ask_user` question cards and
  * answers them with POST /api/question/answer, so its turns are offered
  * the tool. Without it an extensions client (today's desktop app) does
  * not get `ask_user`. The desktop sends it once ATO-1502 ships.
  */
-export const QUESTIONS_HEADER = "X-Atomic-Questions";
-const MODEL_DEFAULT = "atomic-agent";
+export const QUESTIONS_HEADER = "X-Eitny-Questions";
+const MODEL_DEFAULT = "eitny-agent";
 
 /**
  * Body of a `POST /v1/chat/completions` request. Only the OpenAI
@@ -168,11 +168,11 @@ interface ParsedRequest {
   /** ATO-1148: `provider_id` + `provider_model`, checked; null for the active model. */
   turnModel: { providerId: string; model: string } | null;
   extensionsEnabled: boolean;
-  /** `X-Atomic-Screen-Overlay` on an extensions request (ATO-1018). */
+  /** `X-Eitny-Screen-Overlay` on an extensions request (ATO-1018). */
   screenOverlay: boolean;
   /** ATO-490: the turn's reasoning level, when the request picked one. */
   reasoningOverride?: ReasoningEffort;
-  /** `X-Atomic-Questions` on an extensions request (ATO-489). */
+  /** `X-Eitny-Questions` on an extensions request (ATO-489). */
   questions: boolean;
 }
 
@@ -952,7 +952,7 @@ export function buildStreamEventHook(
       return;
     }
     /* ATO-2523: the Claude Code / Codex CLI that answered is older than
-       Atomic Agent supports. Once per session, with the update commands
+       Eitny Agent supports. Once per session, with the update commands
        for this platform and the chat sentence. Extensions-only, like
        tool_disabled. */
     if (event.type === "cli_outdated") {
@@ -1122,7 +1122,7 @@ export function buildStreamEventHook(
              the first link's, unless the turn ended on a local model
              that is not running, which is what the host can act on. */
           failure: failureFrame(
-            isLocalEngineDown(event.error) || isAtomicChatNotRunning(event.error)
+            isLocalEngineDown(event.error) || isEitnyChatNotRunning(event.error)
               ? classifyFailureCause(event.error, event.category)
               : classifyFailureCause(primary),
           ),

@@ -4,8 +4,8 @@ name: windows-packages
 # scripts/windows-packages.ts, scripts/windows-packaging.ts; setup and usage:
 # scripts/docs/windows-packages.md.
 #
-#   Scoop  bucket AtomicBot-ai/scoop-bucket, bucket/atomic-agent.json: the CLI (vX.Y.Z).
-#   winget AtomicBot.AtomicAgent.CLI (vX.Y.Z) and AtomicBot.AtomicAgent (desktop-vX.Y.Z),
+#   Scoop  bucket EitnyAi/scoop-bucket, bucket/eitny-agent.json: the CLI (vX.Y.Z).
+#   winget Eitny.EitnyAgent.CLI (vX.Y.Z) and Eitny.EitnyAgent (desktop-vX.Y.Z),
 #          a pull request to microsoft/winget-pkgs through wingetcreate (MIT).
 #
 # Publishing a release on GitHub fires `release: published`, which runs this; drafts,
@@ -19,11 +19,11 @@ name: windows-packages
 # winget-pkgs takes a new package only after Microsoft's manual review, and
 # `wingetcreate update` needs the package to be there already. So a package is updated
 # only once its id is listed in the repository variable WINGET_PACKAGES (comma
-# separated, e.g. "AtomicBot.AtomicAgent,AtomicBot.AtomicAgent.CLI"); before that, the
+# separated, e.g. "Eitny.EitnyAgent,Eitny.EitnyAgent.CLI"); before that, the
 # first submission is a run by hand with winget_first_submission=true.
 #
 # Secrets: SCOOP_BUCKET_TOKEN (fine-grained, Contents read and write on
-# AtomicBot-ai/scoop-bucket only); WINGET_TOKEN (classic token with public_repo of the
+# EitnyAi/scoop-bucket only); WINGET_TOKEN (classic token with public_repo of the
 # account whose fork of microsoft/winget-pkgs opens the pull requests). A missing secret
 # skips its job with a notice.
 # Paused on published releases since 18.11.2026: Homebrew and npm are the only
@@ -102,7 +102,7 @@ jobs:
         if: steps.token.outputs.go == 'true'
         uses: actions/checkout@v4
         with:
-          repository: AtomicBot-ai/scoop-bucket
+          repository: EitnyAi/scoop-bucket
           token: ${{ secrets.SCOOP_BUCKET_TOKEN }}
           path: bucket-checkout
 
@@ -116,12 +116,12 @@ jobs:
         if: steps.token.outputs.go == 'true'
         run: npm ci --ignore-scripts
 
-      - name: Render bucket/atomic-agent.json
+      - name: Render bucket/eitny-agent.json
         id: render
         if: steps.token.outputs.go == 'true'
         run: |
           set -euo pipefail
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir dl -p 'atomic-agent-win32-x64.zip.sha256'
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir dl -p 'eitny-agent-win32-x64.zip.sha256'
           npx tsx scripts/windows-packages.ts scoop --tag "$TAG" --assets dl --bucket bucket-checkout | tee -a "$GITHUB_OUTPUT"
 
       - name: Commit and push to the bucket
@@ -135,7 +135,7 @@ jobs:
           if git diff --cached --quiet; then echo "$FILE already matches $TAG"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "atomic-agent: update to ${TAG#v}"
+          git commit -m "eitny-agent: update to ${TAG#v}"
           git push origin HEAD
 
   winget:
@@ -173,7 +173,7 @@ jobs:
           if ($env:TAG -like "desktop-v*") {
             gh release download $env:TAG --repo $env:GITHUB_REPOSITORY --dir dl -p SHA256SUMS.txt
           } else {
-            gh release download $env:TAG --repo $env:GITHUB_REPOSITORY --dir dl -p 'atomic-agent-win32-x64.zip.sha256'
+            gh release download $env:TAG --repo $env:GITHUB_REPOSITORY --dir dl -p 'eitny-agent-win32-x64.zip.sha256'
           }
           if ($LASTEXITCODE -ne 0) { exit 1 }
           npx tsx scripts/windows-packages.ts winget --tag $env:TAG --assets dl --out winget | Tee-Object -FilePath render.txt

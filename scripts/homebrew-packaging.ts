@@ -1,17 +1,17 @@
 /**
- * The Homebrew tap (`AtomicBot-ai/homebrew-tap`), the pure part: the formula
- * `atag` for the CLI and the cask `atomic-agent` for the desktop app, rendered
+ * The Homebrew tap (`EitnyAi/homebrew-tap`), the pure part: the formula
+ * `atag` for the CLI and the cask `eitny-agent` for the desktop app, rendered
  * from a release's checksums. `homebrew.ts` reads the files and writes the
  * Ruby; `.github/workflows/homebrew.yml` commits it to the tap when a release
  * is published. No I/O here, so `homebrew-packaging.test.ts` can cover it.
  *
- *   brew install atomicbot-ai/tap/atag                 # CLI, commands atag and atomic-agent
- *   brew install --cask atomicbot-ai/tap/atomic-agent  # desktop app
+ *   brew install eitnyai/tap/atag                 # CLI, commands atag and eitny-agent
+ *   brew install --cask eitnyai/tap/eitny-agent  # desktop app
  *
- * The formula installs the release bundle (`atomic-agent-darwin-<arch>.tar.gz`,
+ * The formula installs the release bundle (`eitny-agent-darwin-<arch>.tar.gz`,
  * the very archive install.sh fetches) whole under `libexec`, because the
  * runtime resolves grammars/, vendor/, starter-skills/ and node_modules/ next
- * to `process.execPath`, and links `bin/atag` and `bin/atomic-agent` to it
+ * to `process.execPath`, and links `bin/atag` and `bin/eitny-agent` to it
  * (Node resolves the symlink on macOS, as with install.sh's `atag`). It is
  * macOS only: Linux has the deb, rpm and AUR packages, and Homebrew on Linux
  * would run a prebuilt ELF against its own glibc.
@@ -21,13 +21,13 @@
  * carries one url per architecture and the Intel builds may come and go.
  */
 
-export const GITHUB_REPO = "AtomicBot-ai/atomic-agent";
-export const TAP_REPO = "AtomicBot-ai/homebrew-tap";
+export const GITHUB_REPO = "EitnyAi/EitnyAgent";
+export const TAP_REPO = "EitnyAi/homebrew-tap";
 export const FORMULA_NAME = "atag";
-export const CASK_NAME = "atomic-agent";
+export const CASK_NAME = "eitny-agent";
 export const FORMULA_PATH = `Formula/${FORMULA_NAME}.rb`;
 export const CASK_PATH = `Casks/${CASK_NAME}.rb`;
-const HOMEPAGE = "https://atomicagent.io";
+const HOMEPAGE = "https://github.com/EitnyAi/EitnyAgent";
 
 export type MacArch = "arm64" | "x64";
 /** Homebrew's names for the two Mac architectures, in the order the files list them. */
@@ -55,12 +55,12 @@ export function parseReleaseTag(tag: string): { product: Product; version: strin
 
 /** The CLI release bundle of a Mac architecture (scripts/package-bundle.ts). */
 export function cliArchive(arch: MacArch): string {
-  return `atomic-agent-darwin-${arch}.tar.gz`;
+  return `eitny-agent-darwin-${arch}.tar.gz`;
 }
 
 /** The desktop DMG of a Mac architecture (desktop/electron-builder.cjs, `dmg.artifactName`). */
 export function desktopDmg(version: string, arch: MacArch): string {
-  return `Atomic-Agent-${version}-${arch}.dmg`;
+  return `Eitny-Agent-${version}-${arch}.dmg`;
 }
 
 /** The hash of one `shasum -a 256` line (`<hash>  <name>`). */
@@ -104,7 +104,7 @@ export function renderFormula(version: string, digests: ArchDigests): string {
     `# Generated from the ${tag} release of ${GITHUB_REPO} by scripts/homebrew.ts.`,
     "# Do not edit here: the next release overwrites it.",
     "class Atag < Formula",
-    '  desc "Local-first AI agent for the terminal (Atomic Agent CLI)"',
+    '  desc "Local-first AI agent for the terminal (Eitny Agent CLI)"',
     `  homepage "${HOMEPAGE}"`,
     `  version "${version}"`,
     '  license "MIT"',
@@ -136,8 +136,8 @@ export function renderFormula(version: string, digests: ArchDigests): string {
     "    # The binary finds grammars/, vendor/, starter-skills/ and node_modules/",
     "    # next to itself, so the bundle stays together under libexec.",
     '    libexec.install Dir["*"]',
-    '    bin.install_symlink libexec/"atomic-agent"',
-    '    bin.install_symlink libexec/"atomic-agent" => "atag"',
+    '    bin.install_symlink libexec/"eitny-agent"',
+    '    bin.install_symlink libexec/"eitny-agent" => "atag"',
     "  end",
     "",
     "  test do",
@@ -149,7 +149,7 @@ export function renderFormula(version: string, digests: ArchDigests): string {
   return lines.join("\n");
 }
 
-/** The cask `atomic-agent` for desktop release `version`. */
+/** The cask `eitny-agent` for desktop release `version`. */
 export function renderCask(version: string, digests: ArchDigests): string {
   if (!SEMVER.test(version)) throw new Error(`not a release version: ${version}`);
   const arches = requireDigests(digests, "DMG");
@@ -168,19 +168,19 @@ export function renderCask(version: string, digests: ArchDigests): string {
       `  sha256 arm:   "${digests.arm64}",`,
       `         intel: "${digests.x64}"`,
       "",
-      `  url "https://github.com/${GITHUB_REPO}/releases/download/desktop-v#{version}/Atomic-Agent-#{version}-#{arch}.dmg",`,
+      `  url "https://github.com/${GITHUB_REPO}/releases/download/desktop-v#{version}/Eitny-Agent-#{version}-#{arch}.dmg",`,
     );
   } else {
     lines.push(
       `  version "${version}"`,
       `  sha256 "${digests[only]}"`,
       "",
-      `  url "https://github.com/${GITHUB_REPO}/releases/download/desktop-v#{version}/Atomic-Agent-#{version}-${only}.dmg",`,
+      `  url "https://github.com/${GITHUB_REPO}/releases/download/desktop-v#{version}/Eitny-Agent-#{version}-${only}.dmg",`,
     );
   }
   lines.push(
     `      verified: "github.com/${GITHUB_REPO}/"`,
-    '  name "Atomic Agent"',
+    '  name "Eitny Agent"',
     '  desc "Local-first AI agent desktop app"',
     `  homepage "${HOMEPAGE}"`,
     "",
@@ -195,18 +195,18 @@ export function renderCask(version: string, digests: ArchDigests): string {
     "  auto_updates true",
     ...(both ? [] : [`  depends_on arch: ${only === "arm64" ? ":arm64" : ":x86_64"}`]),
     "",
-    '  app "Atomic Agent.app"',
+    '  app "Eitny Agent.app"',
     "",
-    "  # ~/.atomic-agent is shared with the CLI (atag), so zap leaves it alone.",
+    "  # ~/.eitny-agent is shared with the CLI (atag), so zap leaves it alone.",
     "  zap trash: [",
-    '    "~/Library/Application Support/Atomic Agent",',
-    '    "~/Library/Caches/atomic-agent-desktop-updater",',
-    '    "~/Library/Caches/io.atomicagent.desktop",',
-    '    "~/Library/Caches/io.atomicagent.desktop.ShipIt",',
-    '    "~/Library/HTTPStorages/io.atomicagent.desktop",',
-    '    "~/Library/Logs/Atomic Agent",',
-    '    "~/Library/Preferences/io.atomicagent.desktop.plist",',
-    '    "~/Library/Saved Application State/io.atomicagent.desktop.savedState",',
+    '    "~/Library/Application Support/Eitny Agent",',
+    '    "~/Library/Caches/eitny-agent-desktop-updater",',
+    '    "~/Library/Caches/io.eitnyagent.desktop",',
+    '    "~/Library/Caches/io.eitnyagent.desktop.ShipIt",',
+    '    "~/Library/HTTPStorages/io.eitnyagent.desktop",',
+    '    "~/Library/Logs/Eitny Agent",',
+    '    "~/Library/Preferences/io.eitnyagent.desktop.plist",',
+    '    "~/Library/Saved Application State/io.eitnyagent.desktop.savedState",',
     "  ]",
     "end",
     "",

@@ -7,7 +7,7 @@ Write your own rules in plain words. Before the agent runs a shell command, writ
 
 ## Turn it on
 
-Create `~/.atomic-agent/guard.md` (your state folder). The feature is on while the file exists and holds a rule; delete the file to turn it off. A project can add its own rules in `<project>/.atomic-agent/guard.md`.
+Create `~/.eitny-agent/guard.md` (your state folder). The feature is on while the file exists and holds a rule; delete the file to turn it off. A project can add its own rules in `<project>/.eitny-agent/guard.md`.
 
 ```markdown
 ---
@@ -44,7 +44,7 @@ A call the rules refused is recorded with the call: the turn summary and the ses
 
 ## Measuring false blocks
 
-`npm run eval:guard-false-blocks -- --traces <stateDir>/traces --rules ~/.atomic-agent/guard.md --limit 100` replays the tool calls of ordinary sessions through the reviewer and reports how many it would block. The target is at most 2%. It needs `ATOMIC_AGENT_EVAL_LLAMA_URL` (a llama-server) and runs no tool.
+`npm run eval:guard-false-blocks -- --traces <stateDir>/traces --rules ~/.eitny-agent/guard.md --limit 100` replays the tool calls of ordinary sessions through the reviewer and reports how many it would block. The target is at most 2%. It needs `EITNY_AGENT_EVAL_LLAMA_URL` (a llama-server) and runs no tool.
 
 ## What ALLOW means
 

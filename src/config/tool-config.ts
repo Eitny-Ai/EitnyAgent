@@ -242,7 +242,7 @@ export interface RuntimeVisionConfig {
   /** Hard upper bound on one `audio.listen` file, in bytes. */
   maxAudioBytes?: number;
   /**
-   * Read scanned PDF pages and photos in My files with a vision model on this computer or the local network (Atomic Core, llama-server, LM Studio), and audio with whisper.cpp (ATO-2501). Unset reads as off. A cloud model is never used for it.
+   * Read scanned PDF pages and photos in My files with a vision model on this computer or the local network (Eitny Core, llama-server, LM Studio), and audio with whisper.cpp (ATO-2501). Unset reads as off. A cloud model is never used for it.
    */
   indexFiles?: boolean;
 }
@@ -256,7 +256,7 @@ export interface UserVisionConfig {
   audioInput?: boolean;
   maxAudioBytes?: number;
   /**
-   * Read scanned PDF pages and photos in My files with a vision model on this computer or the local network (Atomic Core, llama-server, LM Studio), and audio with whisper.cpp (ATO-2501). Off by default: each scanned page or photo costs one model call. A cloud model is never used for it.
+   * Read scanned PDF pages and photos in My files with a vision model on this computer or the local network (Eitny Core, llama-server, LM Studio), and audio with whisper.cpp (ATO-2501). Off by default: each scanned page or photo costs one model call. A cloud model is never used for it.
    */
   indexFiles: boolean;
 }

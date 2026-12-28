@@ -4,9 +4,9 @@ import { keepDesktopData, plansToDeleteDesktopData } from "./desktop-data-policy
 import { noDesktopSharing, type DesktopSharing } from "./detect-desktop-sharing.js";
 import type { ResolvedUninstallPlan } from "./resolve-uninstall-plan.js";
 
-const STATE_DIR = "/Users/op/.atomic-agent";
-const DEBUG_DIR = "/Users/op/Documents/atomic-agent-debug";
-const BINARY = "/Users/op/.local/bin/atomic-agent";
+const STATE_DIR = "/Users/op/.eitny-agent";
+const DEBUG_DIR = "/Users/op/Documents/eitny-agent-debug";
+const BINARY = "/Users/op/.local/bin/eitny-agent";
 
 const SHARED: DesktopSharing = {
   stateDir: STATE_DIR,

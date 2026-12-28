@@ -81,19 +81,19 @@ export async function waitForHealth(url, timeoutMs) {
  * Returns: { url, startedByUs, embedUrl }.
  */
 export async function bringUpDaemon(log, { skipManaged = false } = {}) {
-  if (process.env.ATOMIC_AGENT_EVAL_LLAMA_URL) {
-    log(`ATOMIC_AGENT_EVAL_LLAMA_URL=${process.env.ATOMIC_AGENT_EVAL_LLAMA_URL} (skipping managed daemon control)`);
+  if (process.env.EITNY_AGENT_EVAL_LLAMA_URL) {
+    log(`EITNY_AGENT_EVAL_LLAMA_URL=${process.env.EITNY_AGENT_EVAL_LLAMA_URL} (skipping managed daemon control)`);
     return {
-      url: process.env.ATOMIC_AGENT_EVAL_LLAMA_URL,
+      url: process.env.EITNY_AGENT_EVAL_LLAMA_URL,
       startedByUs: false,
-      embedUrl: process.env.ATOMIC_AGENT_EVAL_EMBED_URL ?? null,
+      embedUrl: process.env.EITNY_AGENT_EVAL_EMBED_URL ?? null,
     };
   }
   if (skipManaged) return { url: null, startedByUs: false, embedUrl: null };
 
   const status0 = runCli(["models", "status"], { capture: true });
   if (status0.status !== 0) {
-    log(`\`atomic-agent models status\` failed:\n${status0.stderr || status0.stdout}`);
+    log(`\`eitny-agent models status\` failed:\n${status0.stderr || status0.stdout}`);
     return { url: null, startedByUs: false, embedUrl: null };
   }
   const info = parseStatus(status0.stdout);
@@ -107,7 +107,7 @@ export async function bringUpDaemon(log, { skipManaged = false } = {}) {
     log(`chat daemon down — starting (this can take 30-90s on cold start)...`);
     const start = runCli(["models", "start"]);
     if (start.status !== 0) {
-      log(`\`atomic-agent models start\` exited with code ${start.status}`);
+      log(`\`eitny-agent models start\` exited with code ${start.status}`);
       return { url: null, startedByUs: false, embedUrl: null };
     }
   } else {
@@ -122,7 +122,7 @@ export async function bringUpDaemon(log, { skipManaged = false } = {}) {
 
   let embedUrl = null;
   for (const url of [
-    process.env.ATOMIC_AGENT_EVAL_EMBED_URL,
+    process.env.EITNY_AGENT_EVAL_EMBED_URL,
     "http://127.0.0.1:18992",
     "http://127.0.0.1:19092",
   ].filter(Boolean)) {
@@ -141,8 +141,8 @@ export function teardownDaemon(log, startedByUs) {
     log(`daemon was already up when we started — leaving it running`);
     return;
   }
-  if (process.env.ATOMIC_AGENT_EVAL_KEEP_DAEMON === "1") {
-    log(`ATOMIC_AGENT_EVAL_KEEP_DAEMON=1 — leaving daemon up`);
+  if (process.env.EITNY_AGENT_EVAL_KEEP_DAEMON === "1") {
+    log(`EITNY_AGENT_EVAL_KEEP_DAEMON=1 — leaving daemon up`);
     return;
   }
   log(`stopping managed daemon`);

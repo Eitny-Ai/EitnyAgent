@@ -32,7 +32,7 @@ interface StatusBarProps {
    */
   width?: number;
   /**
-   * Draw the `atomic-agent vX.Y.Z` lockup. False when the rail is on
+   * Draw the `eitny-agent vX.Y.Z` lockup. False when the rail is on
    * screen: the rail already carries the brand and the version, and two
    * copies of them read as a rendering bug rather than as chrome.
    */
@@ -129,7 +129,7 @@ export function StatusBar({
       {brand ? (
         <>
           <Text color={theme.colors.accentSoft} bold>
-            atomic-agent
+            eitny-agent
           </Text>
           <Text color={theme.colors.muted}> v{getAppVersion()}</Text>
           <Sep />

@@ -15,7 +15,7 @@
 import { render } from "ink-testing-library";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { AtomicAgentConfig } from "../../config/index.js";
+import type { EitnyAgentConfig } from "../../config/index.js";
 import type { WizardVerifyGate } from "./verify-wizard-before-save.js";
 import { CloudProviderOnboarding } from "./cloud-provider-onboarding.js";
 import { KIND_ROW_ORDER } from "./providers-wizard-phases.js";
@@ -71,7 +71,7 @@ const currentConfig = {
     toolTransport: "auto",
     providers: [],
   },
-} as unknown as AtomicAgentConfig;
+} as unknown as EitnyAgentConfig;
 
 const saveMock = vi.mocked(saveProviderWizardToConfig);
 
@@ -165,7 +165,7 @@ const PROBE_TOOL_CALL_SSE = `data: ${JSON.stringify({
             index: 0,
             type: "function",
             function: {
-              name: "atomic_contract_probe",
+              name: "eitny_contract_probe",
               arguments: '{"ok":true}',
             },
           },
@@ -186,7 +186,7 @@ const PROBE_EARLY_EOF_SSE = `data: ${JSON.stringify({
           {
             index: 0,
             type: "function",
-            function: { name: "atomic_contract_probe", arguments: '{"ok"' },
+            function: { name: "eitny_contract_probe", arguments: '{"ok"' },
           },
         ],
       },
@@ -414,7 +414,7 @@ describe("CloudProviderOnboarding contract probe", () => {
     // First-run is where a route that cannot run a turn costs the most:
     // the operator's very first message would otherwise be the test.
     expect(probe.probeBodies()).toHaveLength(1);
-    expect(probe.probeBodies()[0]).toContain("atomic_contract_probe");
+    expect(probe.probeBodies()[0]).toContain("eitny_contract_probe");
     expect(saveMock).toHaveBeenCalledTimes(1);
     expect(onFinished).toHaveBeenCalledWith("saved_cloud", undefined);
     unmount();

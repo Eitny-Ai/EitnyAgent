@@ -1,7 +1,7 @@
 name: homebrew
 
-# Keeps the Homebrew tap (AtomicBot-ai/homebrew-tap) on the newest stable releases:
-# the formula `atag` follows the CLI (vX.Y.Z), the cask `atomic-agent` follows the
+# Keeps the Homebrew tap (EitnyAi/homebrew-tap) on the newest stable releases:
+# the formula `atag` follows the CLI (vX.Y.Z), the cask `eitny-agent` follows the
 # desktop app (desktop-vX.Y.Z). Publishing either release on GitHub fires
 # `release: published`, the same event the desktop's update feed goes out on, so
 # brew and the in-app updater move together. Drafts, pre-releases and tags of
@@ -13,10 +13,8 @@ name: homebrew
 #   gh workflow run homebrew.yml -f tag=desktop-v0.0.9
 #
 # Secret: HOMEBREW_TAP_TOKEN, a fine-grained token with Contents read and write on
-# AtomicBot-ai/homebrew-tap only. Without it the run logs a notice and stops.
+# EitnyAi/homebrew-tap only. Without it the run logs a notice and stops.
 on:
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       tag:
@@ -67,7 +65,7 @@ jobs:
         if: steps.release.outputs.go == 'true'
         uses: actions/checkout@v4
         with:
-          repository: AtomicBot-ai/homebrew-tap
+          repository: EitnyAi/homebrew-tap
           token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
           path: tap
 
@@ -88,7 +86,7 @@ jobs:
           if [[ "$TAG" == desktop-v* ]]; then
             gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir dl -p SHA256SUMS.txt
           else
-            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir dl -p 'atomic-agent-darwin-*.tar.gz.sha256'
+            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir dl -p 'eitny-agent-darwin-*.tar.gz.sha256'
           fi
           ls -la dl
 

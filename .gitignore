@@ -12,7 +12,7 @@ assets/ripgrep/
 .env.local
 .env.sentry-build-plugin
 coverage/
-.atomic-agent/
+.eitny-agent/
 .history/
 /ARCHITECTURE.md
 CLAW-LOOT.md

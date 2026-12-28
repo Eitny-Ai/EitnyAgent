@@ -8,10 +8,10 @@
  * those lines, and touches nothing else in the file.
  */
 
-export const TOML_BLOCK_START = "# >>> atomic-agent launch (atag launch codex --revert removes this) >>>";
-export const TOML_BLOCK_END = "# <<< atomic-agent launch <<<";
+export const TOML_BLOCK_START = "# >>> eitny-agent launch (atag launch codex --revert removes this) >>>";
+export const TOML_BLOCK_END = "# <<< eitny-agent launch <<<";
 /** Prefix of a line this edit commented out. */
-export const TOML_DISABLED = "# atomic-agent launch disabled: ";
+export const TOML_DISABLED = "# eitny-agent launch disabled: ";
 
 const KEYS_WE_SET = /^\s*(model_provider|model)\s*=/;
 const TABLE_HEADER = /^\s*\[/;

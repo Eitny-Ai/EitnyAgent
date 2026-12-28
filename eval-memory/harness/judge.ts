@@ -35,7 +35,7 @@ export type {
 
 /**
  * Resolve the judge from env. Returns `null` when the judge is
- * disabled (no API key, `ATOMIC_AGENT_JUDGE_DISABLED=1`, etc.). The
+ * disabled (no API key, `EITNY_AGENT_JUDGE_DISABLED=1`, etc.). The
  * caller decides whether to fail loudly or skip the experiment when
  * the judge is unavailable — different experiments have different
  * fallback behaviour.

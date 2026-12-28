@@ -10,7 +10,7 @@ describe("ChatSessionMap", () => {
   let path: string;
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), "atomic-chat-session-map-"));
+    dir = mkdtempSync(join(tmpdir(), "eitny-chat-session-map-"));
     path = join(dir, "telegram-session.json");
   });
 
@@ -194,7 +194,7 @@ describe("ChatSessionMap", () => {
 
 describe("ChatSessionMap — history cap on /switch", () => {
   it("frees the target's own slot before capping, so nothing is evicted needlessly", () => {
-    const dir = mkdtempSync(join(tmpdir(), "atomic-chat-session-cap-"));
+    const dir = mkdtempSync(join(tmpdir(), "eitny-chat-session-cap-"));
     const map = new ChatSessionMap(join(dir, "m.json"));
     for (let i = 1; i <= 16; i += 1) {
       map.setCurrent("c", `s-${i}`);
@@ -221,7 +221,7 @@ describe("ChatSessionMap — prune policy (ATO-1509)", () => {
   let path: string;
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), "atomic-chat-session-prune-"));
+    dir = mkdtempSync(join(tmpdir(), "eitny-chat-session-prune-"));
     path = join(dir, "slack-session.json");
   });
 

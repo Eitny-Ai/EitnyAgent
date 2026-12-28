@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { AtomicAgentConfig } from "../../config/index.js";
+import type { EitnyAgentConfig } from "../../config/index.js";
 import { attachFailingLink } from "../../llm/fallback/index.js";
 import { LlamaServerError, LocalEngineDownError, LocalPortTakenError, TransportError } from "../../llm/index.js";
 import { describeLlmFailure, type LlmFailureContextDeps } from "./llm-failure-context.js";
@@ -8,17 +8,17 @@ import { describeLlmFailure, type LlmFailureContextDeps } from "./llm-failure-co
 /** Only the fields the description reads: the provider list and local-model mode. */
 function config(opts: {
   mode?: "managed" | "external";
-  engine?: "atomic-core" | "llama-server";
+  engine?: "eitny-core" | "llama-server";
   llm?: { activeTextProvider: string; providers: Array<{ id: string; kind: string }> };
-}): AtomicAgentConfig {
+}): EitnyAgentConfig {
   return {
     llm: opts.llm ? { ...opts.llm, activeEmbeddingProvider: "local-llama-embed", toolTransport: "auto" } : undefined,
-    localModels: { mode: opts.mode ?? "managed", url: "http://127.0.0.1:8080", managed: { engine: opts.engine ?? "atomic-core" } },
+    localModels: { mode: opts.mode ?? "managed", url: "http://127.0.0.1:8080", managed: { engine: opts.engine ?? "eitny-core" } },
     paths: { localModelsDataDir: "/state/models" },
-  } as unknown as AtomicAgentConfig;
+  } as unknown as EitnyAgentConfig;
 }
 
-function deps(cfg: AtomicAgentConfig, state: ReturnType<LlmFailureContextDeps["readDaemonPidState"]> = "dead") {
+function deps(cfg: EitnyAgentConfig, state: ReturnType<LlmFailureContextDeps["readDaemonPidState"]> = "dead") {
   return { readConfig: () => cfg, readDaemonPidState: vi.fn(() => state) };
 }
 
@@ -29,7 +29,7 @@ describe("describeLlmFailure", () => {
     const d = deps(config({}), "dead");
     expect(describeLlmFailure({ error: new Error("fetch failed"), outage }, d)).toEqual({
       providerId: "local-llama",
-      localEngine: "atomic-core",
+      localEngine: "eitny-core",
       outageWaitedMs: 30_000,
       outageAttempts: 4,
       daemonState: "dead",
@@ -71,7 +71,7 @@ describe("describeLlmFailure", () => {
     attachFailingLink(error, "local-llama");
     expect(describeLlmFailure({ error }, deps(cfg, "alive"))).toMatchObject({
       providerId: "local-llama",
-      localEngine: "atomic-core",
+      localEngine: "eitny-core",
       daemonState: "alive",
     });
   });
@@ -111,7 +111,7 @@ describe("describeLlmFailure", () => {
       const readEngineLiveness = vi.fn(() => "no_pid" as const);
       const d = { ...deps(config({}), "no_pid"), readEngineLiveness };
       expect(describeLlmFailure({ error: refusedError(), outage: { waitedMs: 8_000, attempts: 3 } }, d)).toMatchObject({
-        localEngine: "atomic-core",
+        localEngine: "eitny-core",
         connectionRefused: true,
         engineLiveness: "no_pid",
         outageWaitedMs: 8_000,

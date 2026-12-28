@@ -1,18 +1,18 @@
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { AtomicAgent, AtomicAgentError, SidecarExitedError } from "./index.js";
+import { EitnyAgent, EitnyAgentError, SidecarExitedError } from "./index.js";
 import type { AgentEvent, ApprovalRequestPayload } from "./index.js";
 
 const FAKE_SIDECAR = fileURLToPath(
   new URL("../test/fake-sidecar.mjs", import.meta.url),
 );
 
-const agents: AtomicAgent[] = [];
+const agents: EitnyAgent[] = [];
 function makeAgent(
-  options: ConstructorParameters<typeof AtomicAgent>[0] = {},
-): AtomicAgent {
-  const agent = new AtomicAgent({ binary: FAKE_SIDECAR, ...options });
+  options: ConstructorParameters<typeof EitnyAgent>[0] = {},
+): EitnyAgent {
+  const agent = new EitnyAgent({ binary: FAKE_SIDECAR, ...options });
   agents.push(agent);
   return agent;
 }
@@ -21,7 +21,7 @@ afterEach(async () => {
   await Promise.all(agents.splice(0).map((a) => a.close(2000)));
 });
 
-describe("AtomicAgent over the NDJSON sidecar", () => {
+describe("EitnyAgent over the NDJSON sidecar", () => {
   it("pings the sidecar and passes env through", async () => {
     const agent = makeAgent({ env: { FAKE_STATE_DIR: "/tmp/sdk-state" } });
     const pong = await agent.ping();
@@ -99,13 +99,13 @@ describe("AtomicAgent over the NDJSON sidecar", () => {
     expect(result.reason).toBe("cancelled");
   });
 
-  it("a failed request rejects with AtomicAgentError", async () => {
+  it("a failed request rejects with EitnyAgentError", async () => {
     const agent = makeAgent();
     const thread = await agent.startThread();
     const error = await thread.run("fail").catch((e: unknown) => e);
-    expect(error).toBeInstanceOf(AtomicAgentError);
-    expect((error as AtomicAgentError).code).toBe("handler_failed");
-    expect((error as AtomicAgentError).message).toBe("model exploded");
+    expect(error).toBeInstanceOf(EitnyAgentError);
+    expect((error as EitnyAgentError).code).toBe("handler_failed");
+    expect((error as EitnyAgentError).message).toBe("model exploded");
   });
 
   it("a crashed sidecar rejects the stream with its stderr", async () => {
@@ -122,7 +122,7 @@ describe("AtomicAgent over the NDJSON sidecar", () => {
   });
 
   it("a missing binary fails with a hint", async () => {
-    const agent = makeAgent({ binary: "atomic-agent-sidecar-does-not-exist" });
+    const agent = makeAgent({ binary: "eitny-agent-sidecar-does-not-exist" });
     const error = await agent.ping().catch((e: unknown) => e);
     expect(error).toBeInstanceOf(SidecarExitedError);
     expect((error as Error).message).toContain("on PATH");

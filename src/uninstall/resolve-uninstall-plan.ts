@@ -101,7 +101,7 @@ export async function resolveUninstallPlan(
   const exeSuffix = platform === "win32" ? ".exe" : "";
   const binaryPresent =
     isInstalledBinary(execPath) &&
-    (await exists(resolve(installDir, `atomic-agent${exeSuffix}`)));
+    (await exists(resolve(installDir, `eitny-agent${exeSuffix}`)));
   const installSource =
     options.installSource ?? detectInstallSource(platform, execPath);
 

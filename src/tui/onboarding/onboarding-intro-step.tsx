@@ -6,7 +6,7 @@ import type { OnboardingFit } from "./onboarding-fit.js";
 import { starTierOfGlyph, type StarTier } from "./star-tiers.js";
 import { theme } from "../theme/theme.js";
 import { t } from "../../i18n/index.js";
-import { CROSS_MARKS, FACE_GLYPHS } from "../components/logo-art.js";
+import { BRAND_MARKS, FACE_GLYPHS } from "../components/logo-art.js";
 import { WORDMARK_ROWS, TAGLINE } from "../components/logo.js";
 
 /** Milliseconds per revealed character. ~0.9s for the whole tagline. */
@@ -30,8 +30,8 @@ export const TAGLINE_MS_PER_CHAR = 45;
  * and quietly absorbed miscounts like this one — a star field does not.)
  */
 export const INTRO_CHROME_ROWS = 7;
-/** `ATOMIC` is the first 23 columns of the shipped `ATOMIC AGENT` wordmark. */
-const WORDMARK_ATOMIC_COLUMNS = 23;
+/** `EITNY` is the first 18 columns of the shipped `EITNY AGENT` wordmark. */
+const WORDMARK_EITNY_COLUMNS = 18;
 
 interface SkyTier {
   /** Multiplier on the field's designed star density. */
@@ -81,12 +81,12 @@ export function OnboardingIntroStep(props: {
   // screen and paints over whatever was there.
   const budget = props.rows - INTRO_CHROME_ROWS;
   const markRows =
-    fit.tier !== "minimal" && budget >= CROSS_MARKS.block.md.length
-      ? CROSS_MARKS.block.md
-      : budget >= CROSS_MARKS.block.sm.length
-        ? CROSS_MARKS.block.sm
-        : budget >= CROSS_MARKS.block.xs.length
-          ? CROSS_MARKS.block.xs
+    fit.tier !== "minimal" && budget >= BRAND_MARKS.block.md.length
+      ? BRAND_MARKS.block.md
+      : budget >= BRAND_MARKS.block.sm.length
+        ? BRAND_MARKS.block.sm
+        : budget >= BRAND_MARKS.block.xs.length
+          ? BRAND_MARKS.block.xs
           : NO_MARK;
   const sky = SKY_BY_TIER[fit.tier];
   const columns = Math.max(20, props.columns);
@@ -112,7 +112,7 @@ export function OnboardingIntroStep(props: {
     skip: props.skipAnimation,
   });
   const wordmark = WORDMARK_ROWS.map((row) =>
-    row.slice(0, WORDMARK_ATOMIC_COLUMNS),
+    row.slice(0, WORDMARK_EITNY_COLUMNS),
   );
 
   // The art rows already carry their own centring, so the block is laid

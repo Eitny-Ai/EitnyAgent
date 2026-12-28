@@ -69,10 +69,10 @@ export function formatTurnNotification(params: {
   const where = params.workingDirName ? ` · ${params.workingDirName}` : "";
   const head =
     params.outcome === "failed"
-      ? "atomic-agent: turn failed"
+      ? "eitny-agent: turn failed"
       : params.outcome === "cancelled"
-        ? "atomic-agent: turn cancelled"
-        : "atomic-agent: turn done";
+        ? "eitny-agent: turn cancelled"
+        : "eitny-agent: turn done";
   const steps = `${params.stepCount} step${params.stepCount === 1 ? "" : "s"}`;
   return {
     title: head,

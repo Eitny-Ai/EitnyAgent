@@ -84,7 +84,7 @@ export async function findLinearUserByEmail(
   email: string,
 ): Promise<{ id: string; name: string } | null> {
   const data = (await api.query(
-    "query AtomicAgentUserByEmail($email: String!) { users(filter: { email: { eq: $email } }) { nodes { id name } } }",
+    "query EitnyAgentUserByEmail($email: String!) { users(filter: { email: { eq: $email } }) { nodes { id name } } }",
     { email: email.trim() },
   )) as { users?: { nodes?: Array<{ id?: unknown; name?: unknown }> } };
   const user = data.users?.nodes?.[0];

@@ -5,7 +5,7 @@ import { release } from "node:os";
  * ATO-116: a llama-server built on a newer macOS than the one it runs on.
  *
  * The TurboQuant macOS builds (both the agent's own nightly and the build
- * Atomic Core installs from its catalog) are compiled on GitHub's
+ * Eitny Core installs from its catalog) are compiled on GitHub's
  * `macos-latest` image without a deployment target, so the linker stamps
  * the build machine's macOS as the minimum (`LC_BUILD_VERSION minos 26.0`
  * on the current image). dyld then refuses to load the binary on any older

@@ -304,12 +304,12 @@ describe("browser tools on a fake backend", () => {
   it("search builds a search URL via the backend", async () => {
     const tool = buildBrowserSearchTool(backend, autoApprove());
     const result = await tool.run(
-      { query: "atomic agent", engine: "bing" },
+      { query: "eitny agent", engine: "bing" },
       CTX,
     );
     expect(result.status).toBe("ok");
     expect(backend.lastSearch?.engine).toBe("bing");
-    expect(result.details.url).toContain("atomic%20agent");
+    expect(result.details.url).toContain("eitny%20agent");
   });
 
   it("search attaches a worldSnapshot for the results page", async () => {

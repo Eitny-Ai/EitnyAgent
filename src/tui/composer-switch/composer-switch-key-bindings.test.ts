@@ -12,10 +12,10 @@ import {
 import { handleComposerSwitchKey } from "./composer-switch-key-bindings.js";
 import type { ComposerSwitchRow } from "./composer-switch-rows.js";
 
-/** The state with an engine control drawn (`atomicCoreChoice`), which snapshots no longer set. */
+/** The state with an engine control drawn (`eitnyCoreChoice`), which snapshots no longer set. */
 function withEngineChoice(state: TuiState): TuiState {
   const panel = state.localModelsPanel;
-  return { ...state, localModelsPanel: { ...panel, backend: { ...panel.backend, atomicCoreChoice: true } } };
+  return { ...state, localModelsPanel: { ...panel, backend: { ...panel.backend, eitnyCoreChoice: true } } };
 }
 
 function key(overrides: Partial<Key> = {}): Key {

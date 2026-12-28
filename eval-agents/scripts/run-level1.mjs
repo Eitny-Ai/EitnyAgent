@@ -22,13 +22,13 @@ async function main() {
   }
 
   const extraEnv = {
-    ATOMIC_AGENT_EVAL_LLAMA_URL: chatUrl,
-    ATOMIC_AGENT_GAIA_SOURCE: "hf",
-    ATOMIC_AGENT_GAIA_LEVEL: "1",
-    ATOMIC_AGENT_GAIA_MAX_STEPS: process.env.ATOMIC_AGENT_GAIA_MAX_STEPS ?? "40",
-    ATOMIC_AGENT_GAIA_TIMEOUT_MS: process.env.ATOMIC_AGENT_GAIA_TIMEOUT_MS ?? "900000",
+    EITNY_AGENT_EVAL_LLAMA_URL: chatUrl,
+    EITNY_AGENT_GAIA_SOURCE: "hf",
+    EITNY_AGENT_GAIA_LEVEL: "1",
+    EITNY_AGENT_GAIA_MAX_STEPS: process.env.EITNY_AGENT_GAIA_MAX_STEPS ?? "40",
+    EITNY_AGENT_GAIA_TIMEOUT_MS: process.env.EITNY_AGENT_GAIA_TIMEOUT_MS ?? "900000",
   };
-  if (embedUrl) extraEnv.ATOMIC_AGENT_EVAL_EMBED_URL = embedUrl;
+  if (embedUrl) extraEnv.EITNY_AGENT_EVAL_EMBED_URL = embedUrl;
 
   let code = 1;
   try {

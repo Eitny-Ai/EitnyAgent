@@ -19,12 +19,12 @@ type Emitted = { type: string; failure?: unknown; line?: string };
 let stateDir: string;
 beforeEach(() => {
   stateDir = mkdtempSync(join(tmpdir(), "local-models-core-failure-"));
-  process.env.ATOMIC_AGENT_STATE_DIR = stateDir;
+  process.env.EITNY_AGENT_STATE_DIR = stateDir;
   resetConfigCache();
   vi.mocked(downloadBackend).mockReset();
 });
 afterEach(() => {
-  delete process.env.ATOMIC_AGENT_STATE_DIR;
+  delete process.env.EITNY_AGENT_STATE_DIR;
   resetConfigCache();
   rmSync(stateDir, { recursive: true, force: true });
 });
@@ -37,7 +37,7 @@ function orchestrator() {
   return { o, emitted, onLocalEngineFailed };
 }
 
-it("turns a failed Atomic Core install into the panel notice, a feed line and a report", async () => {
+it("turns a failed Eitny Core install into the panel notice, a feed line and a report", async () => {
   vi.mocked(downloadBackend).mockRejectedValue(new CoreUnavailableError({ stage: "download", reasonCode: "network", detail: "fetch failed" }));
   const { o, emitted, onLocalEngineFailed } = orchestrator();
   await o.pullBackend();
@@ -57,9 +57,9 @@ it("does not raise the notice for an ordinary failure or a cancellation", async 
 });
 
 it("switches a computer without a Core build to llama.cpp once, instead of offering download again", async () => {
-  vi.mocked(downloadBackend).mockRejectedValue(new CoreUnavailableError({ stage: "backend", reasonCode: "no_backend", detail: "Atomic Core found no compatible inference backend for this computer" }));
+  vi.mocked(downloadBackend).mockRejectedValue(new CoreUnavailableError({ stage: "backend", reasonCode: "no_backend", detail: "Eitny Core found no compatible inference backend for this computer" }));
   const { o, emitted, onLocalEngineFailed } = orchestrator();
-  expect(getConfig().localModels.managed.engine).toBe("atomic-core");
+  expect(getConfig().localModels.managed.engine).toBe("eitny-core");
   await o.pullBackend();
   // Reported once, as local_engine_failed, before the switch.
   expect(onLocalEngineFailed).toHaveBeenCalledTimes(1);

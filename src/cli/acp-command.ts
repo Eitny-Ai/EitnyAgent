@@ -1,5 +1,5 @@
 /**
- * `atomic-agent acp` (ATO-543): the agent as an Agent Client Protocol
+ * `eitny-agent acp` (ATO-543): the agent as an Agent Client Protocol
  * server over stdio, so Zed, JetBrains IDEs, Neovim (CodeCompanion,
  * avante) and other ACP clients can use it as their coding agent.
  * The client starts this command and speaks newline-delimited JSON-RPC
@@ -41,12 +41,12 @@ export interface AcpCommandDeps {
 
 export const ACP_HELP =
   [
-    "atomic-agent acp — use Atomic Agent as the agent in Zed, JetBrains and other ACP clients",
+    "eitny-agent acp — use Eitny Agent as the agent in Zed, JetBrains and other ACP clients",
     "",
     "Usage:",
-    "  atomic-agent acp",
+    "  eitny-agent acp",
     "  atag acp",
-    "  atomic-agent acp --setup",
+    "  eitny-agent acp --setup",
     "",
     "The editor starts this command and talks Agent Client Protocol (JSON-RPC 2.0,",
     "one message per line) over stdin/stdout. Tools, memory, skills and your",
@@ -57,7 +57,7 @@ export const ACP_HELP =
     "  -h, --help   Show this help",
     "",
     "Example (Zed settings.json):",
-    '  "agent_servers": { "Atomic Agent": { "type": "custom", "command": "atag", "args": ["acp"] } }',
+    '  "agent_servers": { "Eitny Agent": { "type": "custom", "command": "atag", "args": ["acp"] } }',
   ].join("\n") + "\n";
 
 export async function acpCommand(args: string[], deps: AcpCommandDeps = {}): Promise<number> {
@@ -70,7 +70,7 @@ export async function acpCommand(args: string[], deps: AcpCommandDeps = {}): Pro
   }
   if (args.includes("--setup")) {
     if (!deps.openTui) {
-      stderr.write("atomic-agent acp: setup needs the terminal UI; run: atomic-agent tui --onboarding\n");
+      stderr.write("eitny-agent acp: setup needs the terminal UI; run: eitny-agent tui --onboarding\n");
       return 1;
     }
     return deps.openTui(["--onboarding"]);
@@ -82,7 +82,7 @@ export async function acpCommand(args: string[], deps: AcpCommandDeps = {}): Pro
   }
 
   const log = (message: string): void => {
-    stderr.write(`atomic-agent acp: ${message}\n`);
+    stderr.write(`eitny-agent acp: ${message}\n`);
   };
   // Before anything that could print: the runtime factory, config
   // loading and every dependency they pull in.

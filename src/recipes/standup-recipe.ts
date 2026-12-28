@@ -5,8 +5,8 @@ import type { Recipe } from "./recipe-format.js";
  * logbook through `logbook.query` and writes a short Done / Next /
  * Blockers standup. Like every recipe it only fills the chat box: the
  * person reads it and sends it, and it chooses no model or tool
- * permission. `atomic-agent logbook standup` prints its text and its
- * `atomicagent://recipe/open` link.
+ * permission. `eitny-agent logbook standup` prints its text and its
+ * `eitnyagent://recipe/open` link.
  */
 export const STANDUP_RECIPE: Recipe = {
   version: 1,

@@ -100,11 +100,11 @@ describe("resolveDraftLaunch (ATO-2424)", () => {
     expect(full?.reason).toMatch(/left after the context window/);
   });
 
-  it("never runs the engine under Atomic Core, and logs why the draft is off", () => {
+  it("never runs the engine under Eitny Core, and logs why the draft is off", () => {
     const readHelp = vi.fn(() => HELP);
-    const d = resolveDraftLaunch({ ...base(), engine: "atomic-core", preference: draftPath, readHelp });
+    const d = resolveDraftLaunch({ ...base(), engine: "eitny-core", preference: draftPath, readHelp });
     expect(d?.args).toEqual([]);
-    expect(d?.reason).toMatch(/Atomic Core/);
+    expect(d?.reason).toMatch(/Eitny Core/);
     expect(readHelp).not.toHaveBeenCalled();
   });
 
@@ -118,6 +118,6 @@ describe("resolveDraftLaunch (ATO-2424)", () => {
 
   it("auto with the paired draft not on disk says how to fetch it", () => {
     const d = resolveDraftLaunch({ ...base(), preference: "auto", readHelp: () => HELP });
-    expect(d).toEqual({ args: [], reason: "draft: off (draft model gemma-4-e4b is not downloaded; run 'atomic-agent models pull gemma-4-e4b')" });
+    expect(d).toEqual({ args: [], reason: "draft: off (draft model gemma-4-e4b is not downloaded; run 'eitny-agent models pull gemma-4-e4b')" });
   });
 });

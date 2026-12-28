@@ -12,10 +12,10 @@ import { setDotenvKey } from "../../config/dotenv-writer.js";
 import { readLlmBlockOrDefault } from "../../config/llm-provider-commands.js";
 import type { McpServerConfig } from "../../mcp/mcp-types.js";
 import {
-  checkAtomicDesktopSource,
-  importAtomicDesktop,
-  type AtomicDesktopImportTargets,
-} from "../atomic-desktop/atomic-desktop-importer.js";
+  checkEitnyDesktopSource,
+  importEitnyDesktop,
+  type EitnyDesktopImportTargets,
+} from "../eitny-desktop/eitny-desktop-importer.js";
 import { readDotenvValue, stripDotenvQuotes } from "../dotenv-read.js";
 import {
   coerceFoldersFile,
@@ -41,11 +41,11 @@ import { disarmImportedMcpServer, IMPORTED_MCP_OFF_REASON } from "./disarm-mcp-s
 import { providerImportReason } from "./provider-import-reason.js";
 
 /**
- * "Atomic Agent" as an import source: another Atomic Agent data folder
- * (default `~/.atomic-agent`, when this app runs on a different
- * ATOMIC_AGENT_STATE_DIR, or any folder the person picks), the way a
+ * "Eitny Agent" as an import source: another Eitny Agent data folder
+ * (default `~/.eitny-agent`, when this app runs on a different
+ * EITNY_AGENT_STATE_DIR, or any folder the person picks), the way a
  * browser imports from another profile. The source is only read: its
- * databases through private snapshots (atomic-desktop-importer.ts), its
+ * databases through private snapshots (eitny-desktop-importer.ts), its
  * files with plain reads.
  *
  *  - sessions   chats by id (an id already here stays as it is), with the
@@ -62,16 +62,16 @@ import { providerImportReason } from "./provider-import-reason.js";
  *  - cron       `tasks.sqlite`, scheduled jobs included. Off by default.
  *  - secrets    `<source>/.env` keys missing here. Off by default.
  */
-export type AtomicAgentOptionId =
+export type EitnyAgentOptionId =
   "sessions" | "memory" | "skills" | "mcp" | "providers" | "cron" | "secrets";
 
-export interface AtomicAgentOptionMeta {
-  id: AtomicAgentOptionId;
+export interface EitnyAgentOptionMeta {
+  id: EitnyAgentOptionId;
   label: string;
   description: string;
 }
 
-export const ATOMIC_AGENT_IMPORT_OPTIONS: readonly AtomicAgentOptionMeta[] = [
+export const EITNY_AGENT_IMPORT_OPTIONS: readonly EitnyAgentOptionMeta[] = [
   { id: "sessions", label: "Chats", description: "Your chats, in the projects and folders they were in" },
   { id: "memory", label: "Memory", description: "Notes and facts the agent remembers" },
   { id: "skills", label: "Skills", description: "Your skills" },
@@ -81,42 +81,42 @@ export const ATOMIC_AGENT_IMPORT_OPTIONS: readonly AtomicAgentOptionMeta[] = [
   { id: "secrets", label: "API keys", description: "API keys, stored only on this computer" },
 ];
 
-const DEFAULT_OPTIONS: readonly AtomicAgentOptionId[] = ["sessions", "memory", "skills", "mcp", "providers"];
+const DEFAULT_OPTIONS: readonly EitnyAgentOptionId[] = ["sessions", "memory", "skills", "mcp", "providers"];
 
-export class AtomicAgentOptionError extends Error {
+export class EitnyAgentOptionError extends Error {
   constructor(message: string) {
     super(message);
-    this.name = "AtomicAgentOptionError";
+    this.name = "EitnyAgentOptionError";
   }
 }
 
 /** Default set, `include` / `exclude` applied; `secrets` only through `migrateSecrets`. */
-export function resolveAtomicAgentOptions(
+export function resolveEitnyAgentOptions(
   input: { include?: readonly string[]; exclude?: readonly string[]; migrateSecrets?: boolean } = {},
-): AtomicAgentOptionId[] {
-  const known = new Set<string>(ATOMIC_AGENT_IMPORT_OPTIONS.map((o) => o.id));
+): EitnyAgentOptionId[] {
+  const known = new Set<string>(EITNY_AGENT_IMPORT_OPTIONS.map((o) => o.id));
   const selected = new Set<string>(DEFAULT_OPTIONS);
   for (const raw of input.include ?? []) {
     const id = raw.trim();
     if (!id) continue;
-    if (!known.has(id)) throw new AtomicAgentOptionError(`unknown option in --include: ${id}`);
+    if (!known.has(id)) throw new EitnyAgentOptionError(`unknown option in --include: ${id}`);
     if (id === "secrets") {
-      throw new AtomicAgentOptionError("secrets cannot be selected via --include; use --migrate-secrets");
+      throw new EitnyAgentOptionError("secrets cannot be selected via --include; use --migrate-secrets");
     }
     selected.add(id);
   }
   for (const raw of input.exclude ?? []) {
     const id = raw.trim();
     if (!id) continue;
-    if (!known.has(id)) throw new AtomicAgentOptionError(`unknown option in --exclude: ${id}`);
+    if (!known.has(id)) throw new EitnyAgentOptionError(`unknown option in --exclude: ${id}`);
     selected.delete(id);
   }
   if (input.migrateSecrets) selected.add("secrets");
   else selected.delete("secrets");
-  return ATOMIC_AGENT_IMPORT_OPTIONS.map((o) => o.id).filter((id) => selected.has(id));
+  return EITNY_AGENT_IMPORT_OPTIONS.map((o) => o.id).filter((id) => selected.has(id));
 }
 
-export interface AtomicAgentImporterDeps {
+export interface EitnyAgentImporterDeps {
   sourceDir: string;
   /** This app's state dir; refused as a source. */
   stateDir: string;
@@ -127,22 +127,22 @@ export interface AtomicAgentImporterDeps {
    * that only imports skills, MCP servers and providers (a shared setup
    * bundle, src/setup-share/), which then opens no database.
    */
-  targets?: AtomicDesktopImportTargets;
+  targets?: EitnyDesktopImportTargets;
 }
 
-export interface AtomicAgentRunOptions {
-  options: readonly AtomicAgentOptionId[];
+export interface EitnyAgentRunOptions {
+  options: readonly EitnyAgentOptionId[];
   execute: boolean;
   overwrite: boolean;
 }
 
-export class AtomicAgentImporter {
-  constructor(private readonly deps: AtomicAgentImporterDeps) {}
+export class EitnyAgentImporter {
+  constructor(private readonly deps: EitnyAgentImporterDeps) {}
 
-  async run(options: AtomicAgentRunOptions): Promise<ImportReport<string>> {
+  async run(options: EitnyAgentRunOptions): Promise<ImportReport<string>> {
     const items: ImportItemResult<string>[] = [];
     const selected = new Set(options.options);
-    const problem = checkAtomicDesktopSource(this.deps.sourceDir, this.deps.stateDir);
+    const problem = checkEitnyDesktopSource(this.deps.sourceDir, this.deps.stateDir);
     if (problem !== null) {
       items.push({ kind: "sessions", status: "error", reason: problem });
       return buildReport(items, options.execute);
@@ -171,8 +171,8 @@ export class AtomicAgentImporter {
 
   private async importDatabases(
     items: ImportItemResult<string>[],
-    selected: ReadonlySet<AtomicAgentOptionId>,
-    options: AtomicAgentRunOptions,
+    selected: ReadonlySet<EitnyAgentOptionId>,
+    options: EitnyAgentRunOptions,
   ): Promise<void> {
     const targets = this.deps.targets;
     if (!targets) {
@@ -180,7 +180,7 @@ export class AtomicAgentImporter {
       return;
     }
     const sessionIds = new Set<string>();
-    const result = await importAtomicDesktop({
+    const result = await importEitnyDesktop({
       sourceDir: this.deps.sourceDir,
       targetStateDir: this.deps.stateDir,
       targets,
@@ -221,7 +221,7 @@ export class AtomicAgentImporter {
   private importGrouping(
     items: ImportItemResult<string>[],
     sessionIds: ReadonlySet<string>,
-    options: AtomicAgentRunOptions,
+    options: EitnyAgentRunOptions,
   ): void {
     try {
       const plan = mergeGroupingFrom({
@@ -252,8 +252,8 @@ export class AtomicAgentImporter {
 
   private importConfig(
     items: ImportItemResult<string>[],
-    selected: ReadonlySet<AtomicAgentOptionId>,
-    options: AtomicAgentRunOptions,
+    selected: ReadonlySet<EitnyAgentOptionId>,
+    options: EitnyAgentRunOptions,
   ): void {
     const sourcePath = join(this.deps.sourceDir, "config.json");
     let raw: Record<string, unknown> = {};
@@ -368,7 +368,7 @@ export class AtomicAgentImporter {
     }
   }
 
-  private importSecrets(items: ImportItemResult<string>[], options: AtomicAgentRunOptions): void {
+  private importSecrets(items: ImportItemResult<string>[], options: EitnyAgentRunOptions): void {
     const sourceEnv = join(this.deps.sourceDir, ".env");
     const keys = listDotenvKeys(sourceEnv);
     if (keys.length === 0) {

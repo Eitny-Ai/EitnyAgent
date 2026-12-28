@@ -37,7 +37,7 @@ describe("atag id (ATO-1466)", () => {
       return ID;
     });
     expect(r.code).toBe(0);
-    expect(r.out).toContain("Usage: atomic-agent id");
+    expect(r.out).toContain("Usage: eitny-agent id");
     expect(read).toBe(false);
   });
 

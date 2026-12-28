@@ -109,7 +109,7 @@ describe("raw model route in local mode (ATO-2483)", () => {
     expect(first.status()).toBe(404);
     const error = (JSON.parse(first.body()) as { error: { code: string; message: string } }).error;
     expect(error.code).toBe("model_share_local_only");
-    expect(error.message).toContain("atomic-agent models share --network");
+    expect(error.message).toContain("eitny-agent models share --network");
     expect(lines).toHaveLength(1);
     expect(lines[0]).toContain("models share --network");
     expect(lines[0]).not.toContain(SHARE_KEY);
@@ -196,11 +196,11 @@ describe("raw model route, production wiring (ATO-2483)", () => {
   let stateDir: string;
   beforeEach(() => {
     stateDir = mkdtempSync(join(tmpdir(), "raw-model-wiring-"));
-    process.env.ATOMIC_AGENT_STATE_DIR = stateDir;
+    process.env.EITNY_AGENT_STATE_DIR = stateDir;
     resetConfigCache();
   });
   afterEach(() => {
-    delete process.env.ATOMIC_AGENT_STATE_DIR;
+    delete process.env.EITNY_AGENT_STATE_DIR;
     resetConfigCache();
     rmSync(stateDir, { recursive: true, force: true });
   });

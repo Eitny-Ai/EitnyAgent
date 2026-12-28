@@ -16,7 +16,7 @@ import { getAppVersion } from "../version.js";
  * src/setup-share/; this file only parses flags and prints.
  */
 const HELP = [
-  "Usage: atomic-agent setup <command>",
+  "Usage: eitny-agent setup <command>",
   "",
   "Share your agent setup with someone else. API keys, tokens and passwords are",
   "always taken out; chats, logs and caches never go in.",
@@ -73,7 +73,7 @@ async function runExport(rest: string[], write: (t: string) => void): Promise<nu
     return 1;
   }
   const includeMemory = rest.includes("--include-memory");
-  const out = readFlag(rest, "-o", "--out") ?? "atomic-agent-setup.tar.gz";
+  const out = readFlag(rest, "-o", "--out") ?? "eitny-agent-setup.tar.gz";
   const r = await exportSetup({
     stateDir: realpathSync(stateDir),
     outFile: out,
@@ -91,7 +91,7 @@ async function runExport(rest: string[], write: (t: string) => void): Promise<nu
 }
 
 function printImport(r: ImportSetupResult, write: (t: string) => void): void {
-  write(`bundle from Atomic Agent ${r.manifest.appVersion ?? "(unknown version)"}, made ${r.manifest.createdAt}\n`);
+  write(`bundle from Eitny Agent ${r.manifest.appVersion ?? "(unknown version)"}, made ${r.manifest.createdAt}\n`);
   write(`${describeContents(r.manifest).join("\n")}\n`);
   for (const s of r.scan.findings) {
     write(`scan ${s.verdict}: ${s.item}\n`);

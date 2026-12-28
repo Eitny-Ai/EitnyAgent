@@ -7,7 +7,7 @@
  * stop saves every idle slot; the next start loads the newest saves into
  * the low slots, and a resumed session's first request (`id_slot: -1`,
  * `cache_prompt: true`, `slot-manager.ts`) lands on its prompt by
- * llama.cpp's prefix-similarity pick. Atomic Core has no slot route of
+ * llama.cpp's prefix-similarity pick. Eitny Core has no slot route of
  * its own: the flag reaches its llama-server through the launch's extra
  * arguments (`coreLoadOverrides`), and the agent talks to that server.
  *

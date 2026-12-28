@@ -3,6 +3,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cachedFeatureFlag, fetchFeatureFlag, resetFeatureFlagCache } from "./fetch-feature-flag.js";
 import { POSTHOG_HOST, POSTHOG_PROJECT_KEY } from "./posthog-config.js";
 
+// This build ships without a PostHog project, and the check then answers without a request.
+// These tests are about the request itself, so they run with a key.
+vi.mock("./posthog-config.js", async (original) => ({
+  ...(await original<typeof import("./posthog-config.js")>()),
+  POSTHOG_PROJECT_KEY: "phc_test",
+}));
+
 const ID = "0f8fad5b-d9cb-469f-a165-70867728950e";
 
 function reply(body: unknown, ok = true): typeof fetch {

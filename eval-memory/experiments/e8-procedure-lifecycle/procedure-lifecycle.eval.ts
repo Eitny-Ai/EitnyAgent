@@ -17,9 +17,9 @@ import { runE8, type E8Report } from "./runner.js";
  * deprecation, lesson→procedure cascade, vote-aware recall rerank).
  *
  * Decision boundaries (env-overridable):
- *  - statusPrecision      >= ATOMIC_AGENT_E8_MIN_STATUS_PRECISION       (default 1.0)
- *  - reasonTallyPrecision >= ATOMIC_AGENT_E8_MIN_REASON_TALLY_PRECISION (default 1.0)
- *  - rerankPrecision      >= ATOMIC_AGENT_E8_MIN_RERANK_PRECISION       (default 1.0)
+ *  - statusPrecision      >= EITNY_AGENT_E8_MIN_STATUS_PRECISION       (default 1.0)
+ *  - reasonTallyPrecision >= EITNY_AGENT_E8_MIN_REASON_TALLY_PRECISION (default 1.0)
+ *  - rerankPrecision      >= EITNY_AGENT_E8_MIN_RERANK_PRECISION       (default 1.0)
  */
 
 function envNumber(name: string, fallback: number): number {
@@ -29,9 +29,9 @@ function envNumber(name: string, fallback: number): number {
   return Number.isFinite(n) ? n : fallback;
 }
 
-const MIN_STATUS = envNumber("ATOMIC_AGENT_E8_MIN_STATUS_PRECISION", 1.0);
-const MIN_REASON = envNumber("ATOMIC_AGENT_E8_MIN_REASON_TALLY_PRECISION", 1.0);
-const MIN_RERANK = envNumber("ATOMIC_AGENT_E8_MIN_RERANK_PRECISION", 1.0);
+const MIN_STATUS = envNumber("EITNY_AGENT_E8_MIN_STATUS_PRECISION", 1.0);
+const MIN_REASON = envNumber("EITNY_AGENT_E8_MIN_REASON_TALLY_PRECISION", 1.0);
+const MIN_RERANK = envNumber("EITNY_AGENT_E8_MIN_RERANK_PRECISION", 1.0);
 
 describe.sequential("E8 — procedure lifecycle bench", () => {
   let report: E8Report | null = null;

@@ -35,10 +35,10 @@ import { isToolSchemaErrorText } from "./tool-schema-rejection.js";
 import { cloudToolsUnsupportedSentence, isCloudToolsUnsupported } from "./cloud-tools-unsupported.js";
 import { invalidSamplingParameter } from "./invalid-parameter.js";
 import {
-  ATOMIC_CHAT_KEY_ADVICE,
-  atomicChatKeyMessage,
-  isAtomicChatKeyRefusal,
-} from "./atomic-chat-key.js";
+  EITNY_CHAT_KEY_ADVICE,
+  eitnyChatKeyMessage,
+  isEitnyChatKeyRefusal,
+} from "./eitny-chat-key.js";
 
 export type OpenAiHttpDeps = {
   baseUrl: string;
@@ -259,10 +259,10 @@ export function humanizeOpenAiHttpError(err: OpenAiHttpError): string {
     // the key instead of quoting a status the provider never answered.
     return `${who} can't use its API key: the key has a character API keys never contain (often a letter or quote picked up while pasting), so it was not sent. Re-enter the key in the Providers panel.`;
   }
-  if (isAtomicChatKeyRefusal(err)) {
-    // ATO-1274: Atomic Chat checks a key only when its key protection is
+  if (isEitnyChatKeyRefusal(err)) {
+    // ATO-1274: EitnyChat checks a key only when its key protection is
     // on, so this is that, not a dead key.
-    return `${atomicChatKeyMessage(err)} ${ATOMIC_CHAT_KEY_ADVICE}`;
+    return `${eitnyChatKeyMessage(err)} ${EITNY_CHAT_KEY_ADVICE}`;
   }
   if (err.keyProblem === "missing") {
     return `${who} needs an API key and none is set. Add the key in the Providers panel.`;
@@ -372,8 +372,8 @@ export function humanizeOpenAiHttpError(err: OpenAiHttpError): string {
 
 /**
  * Which program a local OpenAI-compatible server usually is, by its
- * default port: Atomic Chat's Local API Server on 1337, Ollama on 11434
- * (the same port rule as `looksLikeAtomicChatUrl` / `looksLikeOllamaUrl`
+ * default port: EitnyChat's Local API Server on 1337, Ollama on 11434
+ * (the same port rule as `looksLikeEitnyChatUrl` / `looksLikeOllamaUrl`
  * in `describe-llama-health-failure.ts`, kept inline so the provider
  * path does not load the local-engine modules). Null for any other port.
  */
@@ -384,7 +384,7 @@ function localServerProgram(url: string): string | null {
   } catch {
     return null;
   }
-  if (port === "1337") return "Atomic Chat";
+  if (port === "1337") return "EitnyChat";
   if (port === "11434") return "Ollama";
   return null;
 }
@@ -817,7 +817,7 @@ function warnCreditLimitRetry(
     deps.logger.warn(message, context);
     return;
   }
-  process.stderr.write(`[atomic-agent] ${message}\n`);
+  process.stderr.write(`[eitny-agent] ${message}\n`);
 }
 
 /**

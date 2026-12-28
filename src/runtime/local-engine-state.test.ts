@@ -42,15 +42,15 @@ describe("readLocalEngineState (ATO-772)", () => {
     expect(readLocalEngineState("local-llama", cfg("managed"), "local-llama", () => { throw new Error("boom"); })).toBe("unknown");
   });
 
-  it("the Atomic Chat link, as the active provider, reads atomic_chat_app without probing the managed engine (ATO-1278)", () => {
+  it("the EitnyChat link, as the active provider, reads eitny_chat_app without probing the managed engine (ATO-1278)", () => {
     const probe = vi.fn((): ManagedEngineLiveness => "alive");
-    expect(readLocalEngineState("atomic-chat", cfg("managed"), "atomic-chat", probe)).toBe("atomic_chat_app");
-    expect(readLocalEngineState("atomic-chat", cfg("external"), "atomic-chat", probe)).toBe("atomic_chat_app");
+    expect(readLocalEngineState("eitny-chat", cfg("managed"), "eitny-chat", probe)).toBe("eitny_chat_app");
+    expect(readLocalEngineState("eitny-chat", cfg("external"), "eitny-chat", probe)).toBe("eitny_chat_app");
     expect(probe).not.toHaveBeenCalled();
   });
 
-  it("the Atomic Chat link as a fallback behind another provider stays unknown", () => {
-    expect(readLocalEngineState("atomic-chat", cfg("managed"), "openrouter")).toBe("unknown");
+  it("the EitnyChat link as a fallback behind another provider stays unknown", () => {
+    expect(readLocalEngineState("eitny-chat", cfg("managed"), "openrouter")).toBe("unknown");
   });
 });
 
@@ -79,10 +79,10 @@ describe("explainLocalEngineState (ATO-1432)", () => {
       .toEqual({ state: "unknown", reason: "not_active_provider" });
     expect(explainLocalEngineState("local-llama", cfg("external"), "local-llama", probe))
       .toEqual({ state: "unknown", reason: "not_managed" });
-    expect(explainLocalEngineState("atomic-chat", cfg("managed"), "openrouter", probe))
+    expect(explainLocalEngineState("eitny-chat", cfg("managed"), "openrouter", probe))
       .toEqual({ state: "unknown", reason: "not_active_provider" });
-    expect(explainLocalEngineState("atomic-chat", cfg("managed"), "atomic-chat", probe))
-      .toEqual({ state: "atomic_chat_app", reason: "atomic_chat_app" });
+    expect(explainLocalEngineState("eitny-chat", cfg("managed"), "eitny-chat", probe))
+      .toEqual({ state: "eitny_chat_app", reason: "eitny_chat_app" });
     expect(probe).not.toHaveBeenCalled();
   });
 

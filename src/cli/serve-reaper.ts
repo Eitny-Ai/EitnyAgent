@@ -10,7 +10,7 @@
  *
  * The sweep runs at every `serve` boot, so each new server tidies up
  * after the generation before it, and is reachable by hand as
- * `atomic-agent serve --reap`.
+ * `eitny-agent serve --reap`.
  *
  * Its whole design problem is that it must never touch a server that is
  * still useful to somebody, and "has no parent" is NOT that test. A
@@ -67,7 +67,7 @@ export interface ServeRecord {
 }
 
 /** Set by `atag launch` on the serve it starts; serve records it as `launched`. */
-export const LAUNCH_SERVE_ENV = "ATOMIC_AGENT_LAUNCH_SERVE";
+export const LAUNCH_SERVE_ENV = "EITNY_AGENT_LAUNCH_SERVE";
 
 export type ReapVerdict =
   /** The record named a dead pid, or a port that is nobody we know. Dropped. */
@@ -171,7 +171,7 @@ export interface ReapOptions {
  *    it lives. It also works where orphans reparent to a subreaper
  *    rather than to init, as under `systemd --user` or a container init;
  *  - the pid is alive, and `GET /health` on the recorded port answers
- *    `runtime: "atomic-agent"` reporting *the pid we recorded* — the
+ *    `runtime: "eitny-agent"` reporting *the pid we recorded* — the
  *    identity check, and what makes pid reuse harmless;
  *  - that answer agrees it has been reparented away from `bootPpid`;
  *  - it reports no turn in flight.
@@ -228,7 +228,7 @@ export async function reapOrphanedServes(opts: ReapOptions): Promise<readonly Re
       continue;
     }
     const health = probed.health;
-    if (health.runtime !== "atomic-agent" || health.pid !== record.pid) {
+    if (health.runtime !== "eitny-agent" || health.pid !== record.pid) {
       drop();
       verdict("stale");
       continue;

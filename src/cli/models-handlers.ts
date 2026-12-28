@@ -103,7 +103,7 @@ import { getAppVersion } from "../version.js";
 const LOW_MEMORY_EMBEDDING_LINE = `embedding: skipped (low memory) — ${LOW_MEMORY_EMBEDDING_NOTE}\n`;
 
 /**
- * Report an Atomic Core failure the command is about to print
+ * Report an Eitny Core failure the command is about to print
  * (`local_engine_failed`): fixed words only, bounded, never throws. The
  * desktop drives local models through these commands, so this is where
  * its failures are counted too.
@@ -115,7 +115,7 @@ async function reportCoreFailure(failure: CoreFailureInfo | null | undefined): P
     stateDir: cfg.paths.stateDir,
     version: getAppVersion(),
     enabled: cfg.analytics.enabled,
-    context: { engine: "atomic-core", stage: failure.stage, reasonCode: failure.reasonCode },
+    context: { engine: "eitny-core", stage: failure.stage, reasonCode: failure.reasonCode },
   });
 }
 
@@ -124,7 +124,7 @@ function coreFailureOf(err: unknown): CoreFailureInfo | null {
 }
 
 /**
- * This computer has no Atomic Core build (`no_backend`, `unsupported`):
+ * This computer has no Eitny Core build (`no_backend`, `unsupported`):
  * switch it to the llama-server engine once, with one line, and install
  * llama.cpp when it is missing (the caller has already reported
  * `local_engine_failed`),
@@ -138,7 +138,7 @@ async function fallBackFromCore(
   signal?: AbortSignal,
 ): Promise<boolean> {
   const cfg = getConfig();
-  if (cfg.localModels.managed.engine !== "atomic-core" || !shouldFallBackFromCore(failure)) return false;
+  if (cfg.localModels.managed.engine !== "eitny-core" || !shouldFallBackFromCore(failure)) return false;
   try {
     await selectManagedEngine(dataDir, cfg.localModels.managed.port, cfg.localModels.embeddings.port,
       () => persistManagedEngine(cfg.paths.userConfigFile, "llama-server"));
@@ -165,7 +165,7 @@ async function fallBackFromCore(
 }
 
 function backendProgressLabel(): string {
-  return getConfig().localModels.managed.engine === "atomic-core" ? "Atomic Chat engine" : "backend zip";
+  return getConfig().localModels.managed.engine === "eitny-core" ? "EitnyChat engine" : "backend zip";
 }
 
 export function readCliOption(
@@ -291,7 +291,7 @@ export async function runLocalModelsPull(args: string[]): Promise<number> {
   if (flags.has("--background")) {
     const draftId = pullDraftFor(m, flags, dataDir);
     if (draftId) {
-      process.stderr.write(`its draft model downloads separately: atomic-agent models pull ${draftId} --background\n`);
+      process.stderr.write(`its draft model downloads separately: eitny-agent models pull ${draftId} --background\n`);
     }
     return startBackgroundPull({ kind: "chat", modelId: m.id, mode, notify });
   }
@@ -477,10 +477,10 @@ function startBackgroundPull(input: {
   process.stdout.write(
     `${job.transferredBytes > 0 ? "resuming" : "downloading"} ${job.label} in the background (pid ${job.pid})\n` +
       ping +
-      `  progress: atomic-agent models downloads\n` +
-      `  follow:   atomic-agent models pull${input.kind === "embedding" ? "-embedding" : ""} ${input.modelId}\n` +
-      `  pause:    atomic-agent models downloads pause ${input.modelId}\n` +
-      `  cancel:   atomic-agent models downloads cancel ${input.modelId}\n` +
+      `  progress: eitny-agent models downloads\n` +
+      `  follow:   eitny-agent models pull${input.kind === "embedding" ? "-embedding" : ""} ${input.modelId}\n` +
+      `  pause:    eitny-agent models downloads pause ${input.modelId}\n` +
+      `  cancel:   eitny-agent models downloads cancel ${input.modelId}\n` +
       `  log:      ${logPath}\n` +
       `the download keeps running after this terminal closes.\n`,
   );
@@ -519,7 +519,7 @@ export async function runLocalModelsUse(
   const fresh = getConfig();
   if (st0.running && prevModel !== idArg) {
     process.stderr.write(
-      "note: daemon is running with old model. Run `atomic-agent models stop && atomic-agent models start` to apply.\n",
+      "note: daemon is running with old model. Run `eitny-agent models stop && eitny-agent models start` to apply.\n",
     );
   }
   process.stdout.write(
@@ -577,7 +577,7 @@ export async function runLocalModelsStatus(): Promise<number> {
     `backend:        ${ver?.tag ?? "(none)"} (installed ${ver?.downloadedAt ?? "n/a"}), binary ${binOk ? "ok" : "missing"}\n`,
   );
   process.stdout.write(
-    `compute:        ${cfg.localModels.managed.engine === "atomic-core" ? (ver?.asset ?? "not installed") + " (selected by Atomic Core)" : describeComputeBackend(ver?.asset)}\n`,
+    `compute:        ${cfg.localModels.managed.engine === "eitny-core" ? (ver?.asset ?? "not installed") + " (selected by Eitny Core)" : describeComputeBackend(ver?.asset)}\n`,
   );
   process.stdout.write(`active model:   ${modelLine}\n`);
   process.stdout.write(
@@ -590,12 +590,12 @@ export async function runLocalModelsStatus(): Promise<number> {
   if (contextLine) process.stdout.write(contextLine);
   if (st.authMismatch) {
     process.stdout.write(
-      "note:           a model server answers on this port but rejects the running model's key, so every request would fail. Run 'atomic-agent models stop', then 'models start'.\n",
+      "note:           a model server answers on this port but rejects the running model's key, so every request would fail. Run 'eitny-agent models stop', then 'models start'.\n",
     );
   }
   if (st.coreOrphaned) {
     process.stdout.write(
-      "note:           Atomic Chat's engine stopped unexpectedly; this model is still running without it. 'atomic-agent models stop' or 'models start' restarts the engine and cleans it up.\n",
+      "note:           EitnyChat's engine stopped unexpectedly; this model is still running without it. 'eitny-agent models stop' or 'models start' restarts the engine and cleans it up.\n",
     );
   }
   // `health: ok` is a socket answering, not a model working. A server
@@ -655,7 +655,7 @@ async function runLocalModelsStartNow(
   } = {},
 ): Promise<number> {
   const { signal } = opts;
-  // Re-read after a fallback from Atomic Core switches the engine.
+  // Re-read after a fallback from Eitny Core switches the engine.
   let cfg = getConfig();
   if (cfg.localModels.mode !== "managed") {
     process.stderr.write("external mode — nothing to start\n");
@@ -664,7 +664,7 @@ async function runLocalModelsStartNow(
   const mid = cfg.localModels.managed.modelId;
   if (!mid || !isKnownLocalModelId(mid)) {
     process.stderr.write(
-      "pick a model first: atomic-agent models pull <id> && atomic-agent models use <id>\n",
+      "pick a model first: eitny-agent models pull <id> && eitny-agent models use <id>\n",
     );
     return 1;
   }
@@ -721,7 +721,7 @@ async function runLocalModelsStartNow(
         // left to fall back to — nothing can be started.
         process.stderr.write(
           `backend auto-update failed and no usable backend remains: ${auto.error}\n` +
-            `run 'atomic-agent models update' once connectivity is back.\n`,
+            `run 'eitny-agent models update' once connectivity is back.\n`,
         );
         return 1;
       } else {
@@ -784,7 +784,7 @@ async function runLocalModelsStartNow(
     if (!embReady) {
       process.stderr.write(
         `note: embedding model ${embCfg.modelId} not downloaded — skipping embedding daemon\n` +
-          `      run 'atomic-agent models pull-embedding ${embCfg.modelId}' to enable hybrid recall.\n`,
+          `      run 'eitny-agent models pull-embedding ${embCfg.modelId}' to enable hybrid recall.\n`,
       );
     } else {
       const emb = await getEmbeddingDaemonStatus(dataDir, embCfg.port);
@@ -895,13 +895,13 @@ async function runLocalModelsStartNow(
     try {
       result = await startWithDevice(device);
     } catch (e) {
-      // The same rescue on the Atomic Core engine (ATO-344/372): Core's
+      // The same rescue on the Eitny Core engine (ATO-344/372): Core's
       // GPU build crashed while loading the model, so install Core's CPU
       // build and retry once on device cpu. The choice is recorded only
       // once the CPU build served the model; otherwise it is undone and
       // the original failure is the one reported.
       if (
-        getConfig().localModels.managed.engine === "atomic-core" &&
+        getConfig().localModels.managed.engine === "eitny-core" &&
         coreCpuFallbackApplies(dataDir, e)
       ) {
         process.stderr.write(`${CORE_CPU_FALLBACK_LINE}\n`);
@@ -910,7 +910,7 @@ async function runLocalModelsStartNow(
           swap = await fallBackToCoreCpuBuild(dataDir, {
             signal: AbortSignal.timeout(BACKEND_DOWNLOAD_TIMEOUT_MS),
             onProgress: (p: number, t: number, tot: number) => {
-              const line = renderPullProgress("Atomic Core CPU build", p, t, tot);
+              const line = renderPullProgress("Eitny Core CPU build", p, t, tot);
               if (process.stderr.isTTY)
                 process.stderr.write(`\r${line.padEnd(79)}`);
               else if (p % 5 === 0 || p === 100) process.stderr.write(`${line}\n`);
@@ -943,7 +943,7 @@ async function runLocalModelsStartNow(
         // on this machine — e.g. Vulkan on an AMD APU), so swap in the
         // CPU build the nightly also publishes and retry once.
         if (
-          getConfig().localModels.managed.engine === "atomic-core" ||
+          getConfig().localModels.managed.engine === "eitny-core" ||
           !shouldFallBackToCpuBackend({
             installedAsset: readBackendVersion(dataDir, getConfig().localModels.managed.engine)?.asset,
             configuredVariant: getConfiguredBackendVariant(),
@@ -973,7 +973,7 @@ async function runLocalModelsStartNow(
       }
     }
     const visionLine = mmprojFile && result.chat.projectorDropped
-      ? `, vision disabled (Atomic Chat could not load ${m.mmprojFilename}; the model runs text-only)`
+      ? `, vision disabled (EitnyChat could not load ${m.mmprojFilename}; the model runs text-only)`
       : mmprojFile
       ? `, vision enabled (${m.mmprojFilename})`
       : m.supportsVision
@@ -1081,15 +1081,15 @@ export async function runLocalModelsStartEmbedding(signal?: AbortSignal): Promis
     return 0;
   }
   const embDef = getEmbeddingModelDef(modelId);
-  if (embDef.requiresCoreEmbeddingModule && cfg.localModels.managed.engine !== "atomic-core") {
+  if (embDef.requiresCoreEmbeddingModule && cfg.localModels.managed.engine !== "eitny-core") {
     process.stderr.write(`embedding: failed to start (${coreEmbeddingEngineRequired(embDef.name)})\n`);
     return 1;
   }
   // The default engine may not be installed yet (the desktop can start the
   // embedding side on its own): install it first, as `start` does.
-  if (cfg.localModels.managed.engine === "atomic-core" && !isBackendDownloaded(dataDir, "atomic-core")) {
+  if (cfg.localModels.managed.engine === "eitny-core" && !isBackendDownloaded(dataDir, "eitny-core")) {
     try {
-      await downloadBackend(dataDir, { engine: "atomic-core", signal, onProgress: (p, t, tot) => {
+      await downloadBackend(dataDir, { engine: "eitny-core", signal, onProgress: (p, t, tot) => {
         const line = renderPullProgress(backendProgressLabel(), p, t, tot);
         if (process.stderr.isTTY) process.stderr.write(`\r${line.padEnd(79)}`);
         else if (p % 5 === 0 || p === 100) process.stderr.write(`${line}\n`);
@@ -1173,7 +1173,7 @@ function persistBackendVariantCpu(path: string): void {
 }
 
 /**
- * Record Atomic Core's CPU fallback as `localModels.managed.coreBackendVariant
+ * Record Eitny Core's CPU fallback as `localModels.managed.coreBackendVariant
  * = "cpu"`, after the CPU build served the model, so a Core update or
  * "Download again" does not reinstall the GPU build that crashed.
  * Best-effort, like `persistBackendVariantCpu`: a failed write keeps the
@@ -1237,7 +1237,7 @@ export async function runLocalModelsStop(opts?: { chatOnly?: boolean }): Promise
     process.stderr.write(`${e instanceof Error ? e.message : String(e)}\n`);
     return 1;
   }
-  // With no model left, the CLI-scoped Atomic Core daemon exits too (the
+  // With no model left, the CLI-scoped Eitny Core daemon exits too (the
   // desktop quits through this command). Bounded and best-effort: Core
   // refuses while another client or session remains; no PID is signalled.
   await retireIdleCore(dataDir);
@@ -1293,7 +1293,7 @@ export async function runLocalModelsDevices(): Promise<number> {
   const dataDir = cfg.paths.localModelsDataDir;
   if (!isBackendDownloaded(dataDir, getConfig().localModels.managed.engine)) {
     process.stderr.write(
-      "backend not downloaded; run 'atomic-agent models update' first\n",
+      "backend not downloaded; run 'eitny-agent models update' first\n",
     );
     return 1;
   }
@@ -1302,7 +1302,7 @@ export async function runLocalModelsDevices(): Promise<number> {
   const binPath = managedDeviceSource(dataDir, engine)?.binPath ?? resolveServerBinPath(dataDir, binaryName);
   const configured = cfg.localModels.managed.device;
   const multiGpu = cfg.localModels.managed.tensorSplit.length > 0;
-  // Under Atomic Core: Core's own llama-server, run as Core runs it.
+  // Under Eitny Core: Core's own llama-server, run as Core runs it.
   const probe = await probeManagedDevices(dataDir, engine);
   const devices = probe.devices;
   const resolved = await resolveManagedDevice(binPath, configured, {
@@ -1348,7 +1348,7 @@ export async function runLocalModelsUseDevice(
   const value = arg?.trim();
   if (!value) {
     process.stderr.write(
-      "usage: atomic-agent models use-device <auto|cpu|Vulkan0>\n",
+      "usage: eitny-agent models use-device <auto|cpu|Vulkan0>\n",
     );
     return 1;
   }
@@ -1356,7 +1356,7 @@ export async function runLocalModelsUseDevice(
     process.stderr.write(
       `invalid device ${JSON.stringify(value)}. Expected 'auto', 'cpu', or a device id ` +
         "(e.g. Vulkan0, or a comma-separated list like Vulkan0,Vulkan1 — " +
-        "see 'atomic-agent models devices').\n",
+        "see 'eitny-agent models devices').\n",
     );
     return 1;
   }
@@ -1373,7 +1373,7 @@ export async function runLocalModelsUseDevice(
   writeUserConfigFileSync(path, next);
   resetConfigCache();
   process.stdout.write(
-    `device set to ${value}. run 'atomic-agent models start' (or restart) to apply.\n`,
+    `device set to ${value}. run 'eitny-agent models start' (or restart) to apply.\n`,
   );
   return 0;
 }
@@ -1468,11 +1468,11 @@ export async function runLocalModelsPullEmbedding(
  * Memory-v2 phase 1B. Enable/disable the embedding daemon and select
  * its model. Writes through to `<stateDir>/config.json` so the choice
  * survives restarts. Does not start/stop the daemon — operator runs
- * `atomic-agent models start` afterwards.
+ * `eitny-agent models start` afterwards.
  *
  * Usage:
- *   atomic-agent models use-embedding <id>      # enable + select
- *   atomic-agent models use-embedding --disable # turn off
+ *   eitny-agent models use-embedding <id>      # enable + select
+ *   eitny-agent models use-embedding --disable # turn off
  */
 export async function runLocalModelsUseEmbedding(
   arg: string | undefined,
@@ -1495,7 +1495,7 @@ export async function runLocalModelsUseEmbedding(
     writeUserConfigFileSync(cfg.paths.userConfigFile, next);
     resetConfigCache();
     process.stdout.write(
-      "embedding daemon disabled. run 'atomic-agent models start' to apply.\n",
+      "embedding daemon disabled. run 'eitny-agent models start' to apply.\n",
     );
     return 0;
   }
@@ -1522,7 +1522,7 @@ export async function runLocalModelsUseEmbedding(
   writeUserConfigFileSync(cfg.paths.userConfigFile, next);
   resetConfigCache();
   process.stdout.write(
-    `embedding model set to ${arg}. run 'atomic-agent models start' to apply.\n`,
+    `embedding model set to ${arg}. run 'eitny-agent models start' to apply.\n`,
   );
   return 0;
 }
@@ -1565,20 +1565,20 @@ export async function runLocalModelsUpdate(signal?: AbortSignal): Promise<number
   const cfg = getConfig();
   if (cfg.localModels.mode !== "managed") {
     process.stderr.write(
-      "switch to managed mode first (atomic-agent models use <id>)\n",
+      "switch to managed mode first (eitny-agent models use <id>)\n",
     );
     return 1;
   }
   const dataDir = cfg.paths.localModelsDataDir;
   try {
     const engine = getConfig().localModels.managed.engine;
-    // `models update` is the retry for Atomic Core: a release check that
+    // `models update` is the retry for Eitny Core: a release check that
     // cannot reach GitHub must not stand between the operator and the
     // install, which fetches the pinned version directly.
-    const { updateAvailable, latestTag, currentTag } = engine === "atomic-core"
-      ? await checkForBackendUpdate(dataDir, engine).catch(() => ({ updateAvailable: true, latestTag: "Atomic Core (pinned)", currentTag: null }))
+    const { updateAvailable, latestTag, currentTag } = engine === "eitny-core"
+      ? await checkForBackendUpdate(dataDir, engine).catch(() => ({ updateAvailable: true, latestTag: "Eitny Core (pinned)", currentTag: null }))
       : await checkForBackendUpdate(dataDir, engine);
-    if (!updateAvailable && cfg.localModels.managed.engine !== "atomic-core") {
+    if (!updateAvailable && cfg.localModels.managed.engine !== "eitny-core") {
       // ATO-252: on Windows on ARM "no release for this platform" with
       // nothing installed is not "unchanged": there is no engine to run
       // local models at all yet. Fail with the sentence the desktop shows
@@ -1608,10 +1608,10 @@ export async function runLocalModelsUpdate(signal?: AbortSignal): Promise<number
     // A newer Core pin installs beside the running one (its own version
     // folder) and is switched to once models stop; the same version cannot
     // be reinstalled under running models.
-    if (st.running && cfg.localModels.managed.engine === "atomic-core" && activeCoreVersion(dataDir) === CORE_VERSION) {
+    if (st.running && cfg.localModels.managed.engine === "eitny-core" && activeCoreVersion(dataDir) === CORE_VERSION) {
       throw new Error("Stop local models before updating the engine. Your running models are unchanged.");
     }
-    if (st.running && cfg.localModels.managed.engine !== "atomic-core") await stopChatAndEmbeddingDaemons(dataDir);
+    if (st.running && cfg.localModels.managed.engine !== "eitny-core") await stopChatAndEmbeddingDaemons(dataDir);
     const tty = process.stderr.isTTY;
     const installed = await downloadBackend(dataDir, {
       engine: cfg.localModels.managed.engine,
@@ -1625,12 +1625,12 @@ export async function runLocalModelsUpdate(signal?: AbortSignal): Promise<number
     if (tty) process.stderr.write("\n");
     if (installed.activated === false) {
       process.stdout.write(
-        "installed. Atomic Chat switches to it at the next start once local models are stopped.\n",
+        "installed. EitnyChat switches to it at the next start once local models are stopped.\n",
       );
       return 0;
     }
     process.stdout.write(
-      "done. run 'atomic-agent models start' to use the new backend.\n",
+      "done. run 'eitny-agent models start' to use the new backend.\n",
     );
     return 0;
   } catch (e) {
@@ -1649,7 +1649,7 @@ export async function runLocalModelsUpdate(signal?: AbortSignal): Promise<number
     // desktop's install step leaves a working engine.
     try {
       if (await fallBackFromCore(dataDir, failure, signal)) {
-        process.stdout.write("done. run 'atomic-agent models start' to use the new backend.\n");
+        process.stdout.write("done. run 'eitny-agent models start' to use the new backend.\n");
         return 0;
       }
     } catch (fallbackErr) {
@@ -1683,7 +1683,7 @@ export async function runLocalModelsRemove(
     const st = await getDaemonStatus(dataDir, cfg.localModels.managed.port);
     if (st.running) {
       process.stderr.write(
-        "cannot remove active model while daemon is running. Run 'atomic-agent models stop' first\n",
+        "cannot remove active model while daemon is running. Run 'eitny-agent models stop' first\n",
       );
       return 1;
     }

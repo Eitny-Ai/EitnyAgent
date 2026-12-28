@@ -38,10 +38,10 @@ import {
  * - `tesseract`: tesseract.js, which is not a dependency; install it for
  *   the run with `npm i --no-save tesseract.js@7.0.0`. Language data is
  *   read from `--data-dir` (default the agent's own folder,
- *   `~/.atomic-agent/models/tesseract/4.0.0_best_int`). Missing data is
+ *   `~/.eitny-agent/models/tesseract/4.0.0_best_int`). Missing data is
  *   fetched only with `--download-data`, after its size is printed.
  * - `vision`: a vision model on an OpenAI-compatible server on this
- *   computer (Atomic Core, llama-server with `--mmproj`, LM Studio):
+ *   computer (Eitny Core, llama-server with `--mmproj`, LM Studio):
  *   `--vision-url http://127.0.0.1:19091/v1 --vision-model <id>`.
  *
  * Options: `--languages rus,eng`, `--max-pages 30` (the index's per-file
@@ -50,7 +50,7 @@ import {
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_OUT = resolve(HERE, "..", "reports", "ocr");
-const DEFAULT_DATA_DIR = tesseractDataDir(join(homedir(), ".atomic-agent", "models"));
+const DEFAULT_DATA_DIR = tesseractDataDir(join(homedir(), ".eitny-agent", "models"));
 
 async function main(): Promise<void> {
   const { values } = parseArgs({

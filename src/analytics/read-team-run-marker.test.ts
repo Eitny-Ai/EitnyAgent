@@ -23,16 +23,16 @@ describe("isTeamRun (ATO-1247)", () => {
     expect(isTeamRun({}, home(false))).toBe(false);
   });
 
-  it("is on with ATOMIC_AGENT_TEAM set to a yes value", () => {
+  it("is on with EITNY_AGENT_TEAM set to a yes value", () => {
     for (const v of ["1", "true", "YES", " on "]) {
-      expect(isTeamRun({ ATOMIC_AGENT_TEAM: v }, home(false))).toBe(true);
+      expect(isTeamRun({ EITNY_AGENT_TEAM: v }, home(false))).toBe(true);
     }
     for (const v of ["0", "false", "", "off"]) {
-      expect(isTeamRun({ ATOMIC_AGENT_TEAM: v }, home(false))).toBe(false);
+      expect(isTeamRun({ EITNY_AGENT_TEAM: v }, home(false))).toBe(false);
     }
   });
 
-  it("is on when ~/.atomic-agent-team exists", () => {
+  it("is on when ~/.eitny-agent-team exists", () => {
     expect(isTeamRun({}, home(true))).toBe(true);
   });
 });
@@ -46,7 +46,7 @@ describe("AnalyticsClient team tag (ATO-1247)", () => {
     client.capture("message_sent", { provider: "p" });
     const props = ph.capture.mock.calls[0]![0]!.properties;
     expect(props.test_run).toBe(true);
-    expect(props.$set).toEqual({ atomic_team: true });
+    expect(props.$set).toEqual({ eitny_team: true });
     expect(props.provider).toBe("p");
   });
 

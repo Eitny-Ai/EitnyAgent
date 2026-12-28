@@ -9,7 +9,7 @@ import {
   readSessionRailLayout,
 } from "./persist-session-rail.js";
 
-const STATE_DIR_ENV = "ATOMIC_AGENT_STATE_DIR";
+const STATE_DIR_ENV = "EITNY_AGENT_STATE_DIR";
 
 describe("persistSessionRailLayout", () => {
   let stateDir: string;

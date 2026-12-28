@@ -9,7 +9,7 @@ import {
   LOCAL_SERVER_NOT_FOUND_CODE,
   classifyLocalServerError,
   findDailySpendLimitError,
-  isAtomicChatNotRunning,
+  isEitnyChatNotRunning,
   isLocalEngineDown,
   isLocalOutOfMemory,
 } from "../llm/reliability/index.js";
@@ -23,7 +23,7 @@ import {
 } from "./detached-turns.js";
 import {
   formatAgentErrorForChat,
-  formatAtomicChatNotRunningForChat,
+  formatEitnyChatNotRunningForChat,
   formatLocalEngineDownForChat,
   formatLocalServerErrorForChat,
 } from "./chat/format-agent-error-for-chat.js";
@@ -896,8 +896,8 @@ function reduceAgentEvent(state: TuiState, event: AgentLoopEvent): TuiState {
         ? event.error.message
         : engineDown
         ? formatLocalEngineDownForChat()
-        : isAtomicChatNotRunning(event.error)
-        ? formatAtomicChatNotRunningForChat()
+        : isEitnyChatNotRunning(event.error)
+        ? formatEitnyChatNotRunningForChat()
         : badRequest !== null
           ? formatLocalServerErrorForChat(badRequest, event.error.message)
           : providerRefusal !== null

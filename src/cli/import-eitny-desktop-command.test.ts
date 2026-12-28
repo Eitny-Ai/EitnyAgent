@@ -10,7 +10,7 @@ import { TaskStore } from "../tasks/index.js";
 
 import { importCommand } from "./import-command.js";
 
-describe("import atomic-desktop", () => {
+describe("import eitny-desktop", () => {
   let root: string;
   let sourceDir: string;
   let stateDir: string;
@@ -18,11 +18,11 @@ describe("import atomic-desktop", () => {
   let stderrChunks: string[];
 
   beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), "atomic-desktop-cli-"));
+    root = mkdtempSync(join(tmpdir(), "eitny-desktop-cli-"));
     sourceDir = join(root, "desktop");
     stateDir = join(root, "agent");
     mkdirSync(sourceDir);
-    process.env.ATOMIC_AGENT_STATE_DIR = stateDir;
+    process.env.EITNY_AGENT_STATE_DIR = stateDir;
     resetConfigCache();
     stdoutChunks = [];
     stderrChunks = [];
@@ -38,7 +38,7 @@ describe("import atomic-desktop", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
-    delete process.env.ATOMIC_AGENT_STATE_DIR;
+    delete process.env.EITNY_AGENT_STATE_DIR;
     resetConfigCache();
     rmSync(root, { recursive: true, force: true });
   });
@@ -77,7 +77,7 @@ describe("import atomic-desktop", () => {
     seedSource();
 
     const code = await importCommand([
-      "atomic-desktop",
+      "eitny-desktop",
       "--source",
       sourceDir,
       "--json",
@@ -95,7 +95,7 @@ describe("import atomic-desktop", () => {
 
     stdoutChunks.length = 0;
     expect(
-      await importCommand(["atomic-desktop", "--source", sourceDir, "--json"]),
+      await importCommand(["eitny-desktop", "--source", sourceDir, "--json"]),
     ).toBe(0);
     expect(lastJson()).toMatchObject({
       ok: true,
@@ -109,7 +109,7 @@ describe("import atomic-desktop", () => {
   it("prints a human summary without --json", async () => {
     seedSource();
 
-    const code = await importCommand(["atomic-desktop", "--source", sourceDir]);
+    const code = await importCommand(["eitny-desktop", "--source", sourceDir]);
 
     expect(code).toBe(0);
     const out = stdoutChunks.join("");
@@ -118,7 +118,7 @@ describe("import atomic-desktop", () => {
   });
 
   it("fails with a clear message when --source is missing", async () => {
-    const code = await importCommand(["atomic-desktop", "--json"]);
+    const code = await importCommand(["eitny-desktop", "--json"]);
 
     expect(code).toBe(1);
     expect(lastJson()).toMatchObject({
@@ -130,7 +130,7 @@ describe("import atomic-desktop", () => {
 
   it("fails without creating the target databases when the source does not exist", async () => {
     const code = await importCommand([
-      "atomic-desktop",
+      "eitny-desktop",
       "--source",
       join(root, "missing"),
       "--json",
@@ -146,6 +146,6 @@ describe("import atomic-desktop", () => {
 
   it("is listed in the import help", async () => {
     await importCommand(["--help"]);
-    expect(stdoutChunks.join("")).toMatch(/atomic-desktop --source <dir>/);
+    expect(stdoutChunks.join("")).toMatch(/eitny-desktop --source <dir>/);
   });
 });

@@ -53,7 +53,7 @@ export function chooseCoreBackend(
   if (preference !== "cpu" || platform !== "win32" || arch !== "x64") return recommended;
   const cpu = findCpuBuild(catalog);
   if (!cpu) {
-    throw new Error('Atomic Core lists no CPU build for this computer, and localModels.managed.coreBackendVariant is "cpu". Set it to "auto" to install the recommended build.');
+    throw new Error('Eitny Core lists no CPU build for this computer, and localModels.managed.coreBackendVariant is "cpu". Set it to "auto" to install the recommended build.');
   }
   return cpu;
 }

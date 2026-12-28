@@ -30,7 +30,7 @@
  */
 
 /** Global (in the isolated world only) holding the overlay state. */
-export const ANNOTATE_STATE_KEY = "__atomicAgentAnnotate";
+export const ANNOTATE_STATE_KEY = "__eitnyAgentAnnotate";
 
 /** Computed styles copied for each pin. */
 export const ANNOTATE_STYLE_KEYS = [
@@ -90,7 +90,7 @@ export const ANNOTATE_START_SCRIPT = String.raw`(() => {
     if (text !== undefined) el.textContent = text;
     return el;
   };
-  const host = make("atomic-agent-annotate", "all: initial; position: fixed; inset: 0; z-index: 2147483647; pointer-events: none;");
+  const host = make("eitny-agent-annotate", "all: initial; position: fixed; inset: 0; z-index: 2147483647; pointer-events: none;");
   const root = host.attachShadow({ mode: "closed" });
   state.host = host;
   const FONT = "font: 13px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;";

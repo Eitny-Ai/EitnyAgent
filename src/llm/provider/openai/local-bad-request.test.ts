@@ -96,7 +96,7 @@ describe("humanizeOpenAiHttpError: a typed 400 from a server on this machine (AT
     const text = humanizeOpenAiHttpError(
       http(400, "http://127.0.0.1:1337/v1/chat/completions", CONTEXT_BODY, false),
     );
-    expect(text).toContain("The local Atomic Chat server at 127.0.0.1:1337 turned the request down (400).");
+    expect(text).toContain("The local EitnyChat server at 127.0.0.1:1337 turned the request down (400).");
     expect(text).toContain("context window");
   });
 

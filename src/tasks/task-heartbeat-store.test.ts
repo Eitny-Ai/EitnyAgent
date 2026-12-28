@@ -11,7 +11,7 @@ describe("SqliteHeartbeatStore", () => {
   let dbFile: string;
 
   beforeEach(() => {
-    tmp = mkdtempSync(join(tmpdir(), "atomic-agent-heartbeat-store-"));
+    tmp = mkdtempSync(join(tmpdir(), "eitny-agent-heartbeat-store-"));
     dbFile = join(tmp, "tasks.sqlite");
   });
 

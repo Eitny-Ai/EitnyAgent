@@ -14,7 +14,7 @@ import { currentRunLog, LAUNCH_MARKER } from "./server-fault.js";
  * so no re-download; the engine comes with the agent, so update the agent.
  */
 export const ENGINE_TOO_OLD_SENTENCE =
-  "This model is newer than the bundled engine. Update Atomic Agent (atomic-agent update), then start it again.";
+  "This model is newer than the bundled engine. Update Eitny Agent (eitny-agent update), then start it again.";
 
 /**
  * `message` with the sentence above in front when `logText` (the server log,
@@ -47,7 +47,7 @@ const readEngineLog: EngineLogReader = (dataDir) => {
 
 /**
  * The same, for a start that failed after the caller lost sight of the log:
- * one on Atomic Core, whose answer may not repeat llama.cpp's line (Core
+ * one on Eitny Core, whose answer may not repeat llama.cpp's line (Core
  * writes its llama-server output to that same log), or any error out of a
  * start. Review round 1: a start can fail before it launches anything
  * ("not downloaded", "already running"), and the log's last run is then an

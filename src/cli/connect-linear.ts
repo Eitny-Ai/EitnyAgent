@@ -39,7 +39,7 @@ export const CONNECT_LINEAR_HELP = [
   "Usage: atag connect linear [--poll | --webhook | --app] [--owner <linear-user-id>] [--mention <handle>]",
   "       atag connect linear --off",
   "",
-  "Connect Atomic Agent to Linear: mention @agent in an issue comment and it answers there.",
+  "Connect Eitny Agent to Linear: mention @agent in an issue comment and it answers there.",
   "",
   "  --poll      Check Linear every minute. No public address or tunnel needed (default)",
   "  --webhook   Linear calls the agent at once; needs a tunnel such as cloudflared",

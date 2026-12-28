@@ -41,23 +41,23 @@ import { LocalModelsOrchestrator } from "./local-models-orchestrator.js";
 
 type Emitted = { type: string; line?: string; message?: string };
 
-const SWAP = { tag: "Atomic Core x · b2", previous: null, previousVariant: "auto" as const };
+const SWAP = { tag: "Eitny Core x · b2", previous: null, previousVariant: "auto" as const };
 
 const crash = () => new CoreRequestError(500, "Could not load model qwen-3.5-4b after fallback attempts.", "MODEL_LOAD_FAILED");
 
 /**
- * The Atomic Core CPU-build rescue WIRING in the TUI start (ATO-344/372):
+ * The Eitny Core CPU-build rescue WIRING in the TUI start (ATO-344/372):
  * an eligible load crash installs Core's CPU build and retries exactly
  * once on device cpu; `coreBackendVariant: "cpu"` is recorded only when
  * that retry serves the model, a failed retry is undone, and anything
  * else is reported as before.
  */
-describe("LocalModelsOrchestrator Atomic Core CPU-build fallback", () => {
+describe("LocalModelsOrchestrator Eitny Core CPU-build fallback", () => {
   let stateDir: string;
 
   beforeEach(() => {
     stateDir = mkdtempSync(join(tmpdir(), "local-models-core-cpufb-"));
-    process.env.ATOMIC_AGENT_STATE_DIR = stateDir;
+    process.env.EITNY_AGENT_STATE_DIR = stateDir;
     vi.spyOn(process, "platform", "get").mockReturnValue("win32");
     vi.spyOn(process, "arch", "get").mockReturnValue("x64");
     resetConfigCache();
@@ -79,7 +79,7 @@ describe("LocalModelsOrchestrator Atomic Core CPU-build fallback", () => {
     vi.restoreAllMocks();
     setConfiguredBackendVariant("auto");
     setConfiguredCoreBackendVariant("auto");
-    delete process.env.ATOMIC_AGENT_STATE_DIR;
+    delete process.env.EITNY_AGENT_STATE_DIR;
     resetConfigCache();
     rmSync(stateDir, { recursive: true, force: true });
   });
@@ -104,7 +104,7 @@ describe("LocalModelsOrchestrator Atomic Core CPU-build fallback", () => {
     expect(localLlm.revertCoreCpuFallback).not.toHaveBeenCalled();
     const lines = actions.map(a => a.line).filter(Boolean);
     expect(lines.some(l => l!.includes("falling back to the CPU build (slower)"))).toBe(true);
-    expect(lines.some(l => l!.includes('coreBackendVariant "cpu"') && l!.includes("atomic-agent models update"))).toBe(true);
+    expect(lines.some(l => l!.includes('coreBackendVariant "cpu"') && l!.includes("eitny-agent models update"))).toBe(true);
     const [, dlOpts] = vi.mocked(localLlm.fallBackToCoreCpuBuild).mock.calls[0]! as [string, { signal?: AbortSignal }];
     expect(dlOpts.signal).toBeInstanceOf(AbortSignal);
   });
@@ -198,7 +198,7 @@ describe("LocalModelsOrchestrator Atomic Core CPU-build fallback", () => {
     return { orchestrator, actions };
   }
 
-  /** Managed mode on the Atomic Core engine with a chat model on disk. */
+  /** Managed mode on the Eitny Core engine with a chat model on disk. */
   function prepareCoreInstall(): void {
     const dataDir = getConfig().paths.localModelsDataDir;
     const def = localLlm.getLocalModelDef("qwen-3.5-4b");
@@ -206,7 +206,7 @@ describe("LocalModelsOrchestrator Atomic Core CPU-build fallback", () => {
     writeFileSync(resolveModelFilePath(dataDir, def.id, def.filename), "stub");
     persistUserLocalModelsConfig({
       mode: "managed",
-      managed: { engine: "atomic-core", modelId: "qwen-3.5-4b" },
+      managed: { engine: "eitny-core", modelId: "qwen-3.5-4b" },
     });
     resetConfigCache();
   }

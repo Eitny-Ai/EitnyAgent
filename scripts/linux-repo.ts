@@ -245,7 +245,7 @@ function buildDeb(site: string, sign: Sign): void {
   const dist = join(deb, "dists", "stable");
   const arches = PACKAGE_TARGETS.map((t) => t.deb);
   // The whole pool once, then each architecture's stanzas: `--arch` would only find files named
-  // `*_<arch>.deb` and skip the desktop's `Atomic-Agent-<version>-<arch>.deb` (ATO-1403).
+  // `*_<arch>.deb` and skip the desktop's `Eitny-Agent-<version>-<arch>.deb` (ATO-1403).
   const all = run("dpkg-scanpackages", ["--multiversion", "pool"], { cwd: deb });
   for (const product of Object.values(PRODUCTS)) {
     const debs = walk(join(deb, "pool")).filter(
@@ -265,7 +265,7 @@ function buildDeb(site: string, sign: Sign): void {
   const release = run(
     "apt-ftparchive",
     [
-      ...["-o", "APT::FTPArchive::Release::Origin=Atomic Agent"],
+      ...["-o", "APT::FTPArchive::Release::Origin=Eitny Agent"],
       ...["-o", `APT::FTPArchive::Release::Label=${PACKAGE_NAME}`],
       ...["-o", "APT::FTPArchive::Release::Suite=stable"],
       ...["-o", "APT::FTPArchive::Release::Codename=stable"],

@@ -8,9 +8,9 @@ About 480 users see the managed local model never answer, with `ECONNREFUSED` on
 ## What the code rules out
 
 - Not an IPv6 `localhost` mix-up. Every managed URL is built as `http://127.0.0.1:<port>` (`src/config/load-config.ts`, `src/config/llm-provider-commands.ts`), and llama-server is started with `--host 127.0.0.1` (`src/local-llm/server/daemon-lifecycle.ts`). The word `localhost` in error reports is the host class from `src/error-reporting/classify-transport-host.ts`, not the URL.
-- Not a port mismatch on Atomic Core. `loadCoreSession` asks Core for the configured port and rejects a session on any other port (`src/local-llm/core/core-sessions.ts`).
+- Not a port mismatch on Eitny Core. `loadCoreSession` asks Core for the configured port and rejects a session on any other port (`src/local-llm/core/core-sessions.ts`).
 - Not one window stopping another window's model. Only the last live session stops the daemon with `stopOnExit`, and the desktop's child processes count as the desktop's own session (`src/local-llm/server/session-registry.ts`, ATO-416).
-- Not Atomic Core retiring under the agent. The agent runs Core with the `cli` owner scope. The client-lease retirement (`app-lease.ts` in atomic-chat-core) applies to the app-owned Core only.
+- Not Eitny Core retiring under the agent. The agent runs Core with the `cli` owner scope. The client-lease retirement (`app-lease.ts` in atomic-chat-core) applies to the app-owned Core only.
 
 ## What `ECONNREFUSED` means here
 
@@ -24,4 +24,4 @@ Nothing is listening on the model's port: the llama-server process is gone or wa
 
 ## Data needed to decide
 
-From Sentry, for the ATO-421 issue: the release (before or after ATO-772), the `local_engine_down` share, OS and OS version (especially macOS below 26), engine (`atomic-core` or `llama-server`), how long after the model start the first refusal came, and the last lines of `llama-server.log` where the event carries them. If most events come from macOS below 26 or from Windows GPU builds, #947 and #858 are the fix. If they predate ATO-772, the fix has already shipped.
+From Sentry, for the ATO-421 issue: the release (before or after ATO-772), the `local_engine_down` share, OS and OS version (especially macOS below 26), engine (`eitny-core` or `llama-server`), how long after the model start the first refusal came, and the last lines of `llama-server.log` where the event carries them. If most events come from macOS below 26 or from Windows GPU builds, #947 and #858 are the fix. If they predate ATO-772, the fix has already shipped.

@@ -86,7 +86,7 @@ describe("Teams session grant actions (ATO-2509)", () => {
     await post(h.bridge, { ...shellReq("tc"), tool: "trust.config.write", category: "trust_config" });
     expect(h.card().actions.map((a) => a.data.verdict)).toEqual(["yes", "no"]);
     expect(h.card().body.at(-1)?.text).toBe('Or reply "yes abc123" / "no abc123".');
-    expect(await h.bridge.handleSubmit({ atomicApproval: "tc", verdict: "session" }, OWNER, CONV)).toMatch(/not offered/);
+    expect(await h.bridge.handleSubmit({ eitnyApproval: "tc", verdict: "session" }, OWNER, CONV)).toMatch(/not offered/);
     expect(await h.bridge.tryAnswer(CONV, OWNER, "all abc123")).toMatch(/not offered/);
     expect(h.resolve).not.toHaveBeenCalled();
     expect(h.bridge.pendingIn(CONV)).toBe(1);
@@ -95,7 +95,7 @@ describe("Teams session grant actions (ATO-2509)", () => {
   it("resolves the kind click as an approval with a category grant", async () => {
     const h = harness();
     await post(h.bridge, shellReq("appr-1", "git"));
-    const reply = await h.bridge.handleSubmit({ atomicApproval: "appr-1", verdict: "session" }, OWNER, CONV);
+    const reply = await h.bridge.handleSubmit({ eitnyApproval: "appr-1", verdict: "session" }, OWNER, CONV);
     expect(reply).toBe("Approved for this session: shell command (risky commands still ask).");
     expect(h.resolve).toHaveBeenCalledWith({
       approvalId: "appr-1",
@@ -120,7 +120,7 @@ describe("Teams session grant actions (ATO-2509)", () => {
   it("leaves Approve and Deny as one-off answers", async () => {
     const h = harness();
     await post(h.bridge, shellReq("appr-1", "git"));
-    expect(await h.bridge.handleSubmit({ atomicApproval: "appr-1", verdict: "no" }, OWNER, CONV)).toBe("Denied.");
+    expect(await h.bridge.handleSubmit({ eitnyApproval: "appr-1", verdict: "no" }, OWNER, CONV)).toBe("Denied.");
     expect(h.resolve).toHaveBeenLastCalledWith({ approvalId: "appr-1", approved: false });
   });
 });
@@ -140,7 +140,7 @@ describe("Teams session grants against a real ApprovalGate", () => {
     };
     const first = gate.request(params);
     await post(h.bridge, emitted[0]!);
-    await h.bridge.handleSubmit({ atomicApproval: emitted[0]!.approvalId, verdict: "shape" }, OWNER, CONV);
+    await h.bridge.handleSubmit({ eitnyApproval: emitted[0]!.approvalId, verdict: "shape" }, OWNER, CONV);
 
     expect((await first).approved).toBe(true);
     expect(gate.sessionGrants("s-1")).toEqual({ categories: [], shapes: ["git"] });

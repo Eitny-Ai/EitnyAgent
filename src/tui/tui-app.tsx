@@ -577,9 +577,9 @@ export interface TuiAppCallbacks {
    * partial file is kept, so Enter on the row resumes it.
    */
   onLocalModelsPullPauseRequested?(kind: "chat" | "embedding"): void;
-  onComposerEngineRequested?(engine: "atomic-core" | "llama-server", leg?: "orchestrator" | "worker"): void;
+  onComposerEngineRequested?(engine: "eitny-core" | "llama-server", leg?: "orchestrator" | "worker"): void;
   onComposerFusionModelRequested?(leg: "orchestrator" | "worker", model: string): void;
-  onLocalModelsEngineRequested?(engine: "atomic-core" | "llama-server"): void;
+  onLocalModelsEngineRequested?(engine: "eitny-core" | "llama-server"): void;
   onLocalModelsSetActiveRequested?(
     modelId: import("../local-llm/index.js").LocalModelId,
     /** For the download a model not on disk starts (ATO-4754); the LLM / Models panes when absent. */
@@ -593,7 +593,7 @@ export interface TuiAppCallbacks {
    */
   onLocalModelsUseManagedRequested?(): void | Promise<void>;
   onLocalModelsBackendPullRequested?(): void;
-  /** `R` on the Atomic Core notice: download the engine again, then start the configured model. */
+  /** `R` on the Eitny Core notice: download the engine again, then start the configured model. */
   onLocalModelsCoreRetryRequested?(): void;
   onLocalModelsRefreshRequested?(): void;
   /** Ask Hugging Face what GGUFs the typed reference names. */
@@ -1082,7 +1082,7 @@ export interface TuiAppCallbacks {
   onUpdateRestart?(): void;
   /**
    * Ctrl+N / `/window`: open a new OS terminal window running a fresh
-   * `atomic-agent tui` in the same working directory.
+   * `eitny-agent tui` in the same working directory.
    */
   onNewWindowRequested?(): void;
   /**

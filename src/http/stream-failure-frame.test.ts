@@ -9,7 +9,7 @@ import { parseProviderErrorBody } from "../llm/provider/openai/parse-provider-er
 import { classifyFailure } from "../llm/reliability/index.js";
 import { GrammarError, TransportError } from "../llm/reliability/llm-failures.js";
 import { LocalEngineDownError } from "../llm/reliability/local-engine-down.js";
-import { AtomicChatNotRunningError } from "../llm/reliability/atomic-chat-not-running.js";
+import { EitnyChatNotRunningError } from "../llm/reliability/eitny-chat-not-running.js";
 import { LlamaServerError, readLlamaErrorBody } from "../llm/llama-server-client.js";
 import { buildStreamEventHook } from "./openai-chat-completions.js";
 
@@ -43,7 +43,7 @@ describe("loop_failed over SSE", () => {
       completionId: "cmpl-1",
       created: 0,
       session: { id: "sess-1" },
-      request: { model: "atomic-agent", extensionsEnabled },
+      request: { model: "eitny-agent", extensionsEnabled },
     }) as never;
 
   const refusal = () =>
@@ -107,10 +107,10 @@ describe("loop_failed over SSE", () => {
     ]);
   });
 
-  it("marks a turn that ended because Atomic Chat is not running with code atomic_chat_not_running (ATO-1278)", () => {
+  it("marks a turn that ended because EitnyChat is not running with code eitny_chat_not_running (ATO-1278)", () => {
     const sse = makeSse();
     const hook = buildStreamEventHook(sse.writer as never, env(true));
-    const down = new AtomicChatNotRunningError("atomic-chat", new TypeError("fetch failed"));
+    const down = new EitnyChatNotRunningError("eitny-chat", new TypeError("fetch failed"));
 
     hook({ type: "loop_failed", error: down, category: classifyFailure(down) } as never);
 
@@ -118,12 +118,12 @@ describe("loop_failed over SSE", () => {
       {
         name: "error",
         payload: {
-          error: "Atomic Chat is not running. Open it and try again.",
+          error: "EitnyChat is not running. Open it and try again.",
           category: "transport",
-          code: "atomic_chat_not_running",
+          code: "eitny_chat_not_running",
           failure: {
-            cause: "atomic_chat_not_running",
-            phrase: "Atomic Chat is not running. Open it and try again.",
+            cause: "eitny_chat_not_running",
+            phrase: "EitnyChat is not running. Open it and try again.",
             action: "retry",
           },
         },
@@ -342,7 +342,7 @@ describe("a billing refusal over SSE", () => {
     completionId: "cmpl-1",
     created: 0,
     session: { id: "sess-1" },
-    request: { model: "atomic-agent", extensionsEnabled: true },
+    request: { model: "eitny-agent", extensionsEnabled: true },
   } as never;
 
   const outOfFunds = (): OpenAiHttpError => {
@@ -497,7 +497,7 @@ describe("the failure catalog entry on error frames", () => {
       completionId: "cmpl-1",
       created: 0,
       session: { id: "sess-1" },
-      request: { model: "atomic-agent", extensionsEnabled },
+      request: { model: "eitny-agent", extensionsEnabled },
     }) as never;
   const rateLimited = () =>
     new TransportError(

@@ -96,7 +96,7 @@ Gates: focused/new seams; npm run lint; npm run typecheck:tests с прежни�
 
 ## 6. Итоговая оценка: один фиксированный набор задач
 
-Оценка удобства разработки внешним coding agent и оценка runtime-модели atomic-agent — разные эксперименты. Встроенный eval/ запускает CLI, а не coding agent для изменения этого репозитория. Его token columns нельзя выдавать за прочитанный Codex контекст.
+Оценка удобства разработки внешним coding agent и оценка runtime-модели eitny-agent — разные эксперименты. Встроенный eval/ запускает CLI, а не coding agent для изменения этого репозитория. Его token columns нельзя выдавать за прочитанный Codex контекст.
 
 До выполнения 07 зафиксировать seven task briefs и acceptance rubric, без привязки к внутренним file paths, которые сама реорганизация меняет. Каждый run в disposable checkout/state, patches не применяются к основной ветке:
 

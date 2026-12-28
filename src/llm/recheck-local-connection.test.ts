@@ -48,12 +48,12 @@ describe("recheckLocalConnection (ATO-873)", () => {
     expect(out.portHint).toBeNull();
   });
 
-  it("names Atomic Chat on 1337 and any other OpenAI-compatible server", async () => {
+  it("names EitnyChat on 1337 and any other OpenAI-compatible server", async () => {
     const chat = await recheckLocalConnection({
       url: "http://127.0.0.1:1337",
       check: answering(result({ status: 404, kind: "openai-compat" })),
     });
-    expect(chat.verdict).toBe("atomic_chat");
+    expect(chat.verdict).toBe("eitny_chat");
     const other = await recheckLocalConnection({
       url: "http://127.0.0.1:1234",
       check: answering(result({ status: 404, kind: "openai-compat" })),

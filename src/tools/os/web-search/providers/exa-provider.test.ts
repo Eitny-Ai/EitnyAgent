@@ -86,7 +86,7 @@ describe("createExaProvider", () => {
         { runCommand, lookup: publicLookup },
       );
       const results = await provider.search({
-        query: "atomic agent",
+        query: "eitny agent",
         maxResults: 3,
         timeoutMs: 10_000,
         cwd: "/tmp",
@@ -99,7 +99,7 @@ describe("createExaProvider", () => {
       // where any local account could read it in `ps` (ATO-1177).
       expect(calls[0]?.args.join("\n")).not.toContain("test-key");
       expect(calls[0]?.headerFile).toContain("x-api-key: test-key");
-      expect(calls[0]?.input).toContain('"query":"atomic agent"');
+      expect(calls[0]?.input).toContain('"query":"eitny agent"');
     } finally {
       if (previous === undefined) delete process.env.EXA_API_KEY;
       else process.env.EXA_API_KEY = previous;

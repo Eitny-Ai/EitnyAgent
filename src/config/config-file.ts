@@ -131,7 +131,7 @@ export function isTrustDirectoryEntry(entry: string): boolean {
  * config: the trust surface above (which holds the caller keys and the
  * sign-in folders, ATO-2496), plus the bearer key the managed
  * llama-server is launched with (`resolveApiKeyFilePath`), the session
- * records Atomic Chat Core writes with their per-session key
+ * records EitnyChat Core writes with their per-session key
  * (`coreSessionPath`) and the cached Atomic Mail session
  * (`resolveSessionPath`). Reading one of these through an agent tool,
  * or naming one in a shell command, asks as `state_secret` (pinned at
@@ -206,7 +206,7 @@ export function writeUserConfigFileSync(
   const version = raised ? (onDisk as number) : data.version;
   if (raised) {
     process.stderr.write(
-      `[atomic-agent] kept config version ${onDisk} (this build writes v${data.version}) at ${path}\n`,
+      `[eitny-agent] kept config version ${onDisk} (this build writes v${data.version}) at ${path}\n`,
     );
   }
   const carried = diskTree ? carryUnknownConfigKeys(keepSetAsideConfigValues(data, diskTree, opts.chosen), diskTree) : data;
@@ -258,7 +258,7 @@ export function ensureUserConfigFileSync(path: string): UserConfigFile {
   const raw = readRawUserConfigFileSync(path);
   if (!raw) {
     writeUserConfigFileSync(path, USER_CONFIG_DEFAULTS);
-    emitConfigNotice(`[atomic-agent] created default config at ${path}`);
+    emitConfigNotice(`[eitny-agent] created default config at ${path}`);
     return USER_CONFIG_DEFAULTS;
   }
   const parsed = withConfigPathInError(path, () =>
@@ -274,7 +274,7 @@ export function ensureUserConfigFileSync(path: string): UserConfigFile {
   ) {
     writeUserConfigFileSync(path, parsed);
     emitConfigNotice(
-      `[atomic-agent] migrated config v${raw.originalVersion} → v${USER_CONFIG_VERSION} at ${path}`,
+      `[eitny-agent] migrated config v${raw.originalVersion} → v${USER_CONFIG_VERSION} at ${path}`,
     );
   }
   return parsed;
@@ -361,7 +361,7 @@ function withConfigPathInError<T>(path: string, read: () => T): T {
     if (!(err instanceof ConfigValidationError)) throw err;
     throw new ConfigValidationError(
       err.field,
-      `${err.reason} (in ${path}) — edit or delete that file to start from defaults, or point ATOMIC_AGENT_STATE_DIR elsewhere`,
+      `${err.reason} (in ${path}) — edit or delete that file to start from defaults, or point EITNY_AGENT_STATE_DIR elsewhere`,
     );
   }
 }
@@ -408,7 +408,7 @@ export function readUserConfigVersionOnDiskSync(path: string): number | null {
 
 /**
  * The value a newer build wrote at an enum-like `key` that this build set
- * aside on read (`localModels.managed.engine: "atomic-core-next"`), or
+ * aside on read (`localModels.managed.engine: "eitny-core-next"`), or
  * undefined. Total, like the version read. A setter uses it to tell that
  * a choice equal to what it read is still a change (ATO-1265).
  */

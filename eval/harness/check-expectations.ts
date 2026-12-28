@@ -86,7 +86,7 @@ async function runJudgeExpectation(
       verdict: null,
       failed: true,
       failureMessage:
-        "judge unavailable (set OPENROUTER_API_KEY for the default OpenRouter judge, or override ATOMIC_AGENT_JUDGE_URL)",
+        "judge unavailable (set OPENROUTER_API_KEY for the default OpenRouter judge, or override EITNY_AGENT_JUDGE_URL)",
     };
   }
   let verdict: JudgeVerdict;

@@ -30,8 +30,8 @@ describe("sensitiveWriteTargets (ATO-2505)", () => {
     "/home/nadia/.tmux.conf",
     "/home/nadia/.oh-my-zsh/custom/plugins/x.zsh",
     "/home/nadia/.config/pip/pip.conf",
-    "/home/nadia/.atomic-agent/config.json",
-    "/home/nadia/.atomic-agent/.env",
+    "/home/nadia/.eitny-agent/config.json",
+    "/home/nadia/.eitny-agent/.env",
     // Review round 1: home itself, the destination of `cp x/.bashrc ~/`.
     "/home/nadia",
     "/home/nadia/",

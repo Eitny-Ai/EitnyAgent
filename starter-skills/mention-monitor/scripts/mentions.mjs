@@ -4,7 +4,7 @@
 // script never posts, comments or votes.
 //
 // Usage:
-//   mentions.mjs --term "Atomic Agent" [--term atomicagent.io] [--exclude atomic-agents]
+//   mentions.mjs --term "Eitny Agent" [--term github.com/EitnyAi/EitnyAgent] [--exclude eitny-agents]
 //                [--hours 24] [--source reddit|hn] [--peek] [--save-config] [--state-dir DIR]
 // Without --term, terms/exclude come from <state>/config.json.
 import { join } from "node:path";

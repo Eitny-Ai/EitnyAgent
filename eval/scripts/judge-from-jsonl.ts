@@ -87,7 +87,7 @@ async function main(): Promise<number> {
   const judgeConfig = loadJudgeConfigFromEnv();
   if (!judgeConfig) {
     process.stderr.write(
-      "judge disabled. Set OPENROUTER_API_KEY (default OpenRouter judge) or override ATOMIC_AGENT_JUDGE_URL, and unset ATOMIC_AGENT_JUDGE_DISABLED.\n",
+      "judge disabled. Set OPENROUTER_API_KEY (default OpenRouter judge) or override EITNY_AGENT_JUDGE_URL, and unset EITNY_AGENT_JUDGE_DISABLED.\n",
     );
     return 2;
   }

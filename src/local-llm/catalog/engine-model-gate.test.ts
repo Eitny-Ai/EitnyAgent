@@ -15,8 +15,8 @@ describe("engineUpstreamBuild (ATO-4069)", () => {
     expect(engineUpstreamBuild("b12969")).toBe(12969);
   });
 
-  it("reads it from the tail of the Atomic Core engine record", () => {
-    expect(engineUpstreamBuild("Atomic Core 0.4.0 · b12977-3.0.0")).toBe(12977);
+  it("reads it from the tail of the Eitny Core engine record", () => {
+    expect(engineUpstreamBuild("Eitny Core 0.4.0 · b12977-3.0.0")).toBe(12977);
   });
 
   it("knows no build for a tag that carries none, or no engine", () => {
@@ -34,7 +34,7 @@ describe("engineRunsModel / isOfferedOnEngine (ATO-4069)", () => {
     expect(engineRunsModel(qwen4, "b10298-2.1.0")).toBe(false);
     expect(engineRunsModel(qwen4, "b12968-2.2.0")).toBe(false);
     expect(engineRunsModel(qwen4, "b12969-2.2.0")).toBe(true);
-    expect(engineRunsModel(qwen4, "Atomic Core 0.5.0 · b12977-3.0.0")).toBe(true);
+    expect(engineRunsModel(qwen4, "Eitny Core 0.5.0 · b12977-3.0.0")).toBe(true);
   });
 
   it("treats an unknown engine as too old rather than guessing", () => {

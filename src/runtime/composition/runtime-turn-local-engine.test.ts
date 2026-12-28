@@ -5,8 +5,8 @@ import { resolveTurnLocalEngine } from "./runtime-turn-service.js";
 it("names the engine of a local turn for message_sent, and none for a cloud one", () => {
   const config = configuration.loadConfig();
   config.localModels.mode = "managed";
-  config.localModels.managed.engine = "atomic-core";
-  expect(resolveTurnLocalEngine(config, "local-llama")).toBe("atomic-core");
+  config.localModels.managed.engine = "eitny-core";
+  expect(resolveTurnLocalEngine(config, "local-llama")).toBe("eitny-core");
   config.localModels.managed.engine = "llama-server";
   expect(resolveTurnLocalEngine(config, "local-llama")).toBe("llama-server");
   config.localModels.mode = "external";

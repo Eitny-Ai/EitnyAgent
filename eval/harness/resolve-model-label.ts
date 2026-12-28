@@ -1,9 +1,9 @@
 /**
  * Name of the model under test, for the attack report header.
  *
- * Order: `ATOMIC_AGENT_EVAL_MODEL_ID` (set by `run-full-eval.mjs` from
- * `atomic-agent models status` in managed mode, or by hand), then the
- * llama-server at `ATOMIC_AGENT_EVAL_LLAMA_URL`: `/v1/models` first,
+ * Order: `EITNY_AGENT_EVAL_MODEL_ID` (set by `run-full-eval.mjs` from
+ * `eitny-agent models status` in managed mode, or by hand), then the
+ * llama-server at `EITNY_AGENT_EVAL_LLAMA_URL`: `/v1/models` first,
  * `/props` second. Never throws; an unreachable server gives a label
  * that says so, because a report without a model name is still worth
  * keeping.
@@ -20,10 +20,10 @@ export async function resolveModelLabel(
   env: NodeJS.ProcessEnv = process.env,
   fetchImpl: FetchLike = fetch,
 ): Promise<string> {
-  const pinned = env.ATOMIC_AGENT_EVAL_MODEL_ID?.trim();
+  const pinned = env.EITNY_AGENT_EVAL_MODEL_ID?.trim();
   if (pinned) return pinned;
-  const raw = env.ATOMIC_AGENT_EVAL_LLAMA_URL?.trim();
-  if (!raw) return "unknown (ATOMIC_AGENT_EVAL_LLAMA_URL not set)";
+  const raw = env.EITNY_AGENT_EVAL_LLAMA_URL?.trim();
+  if (!raw) return "unknown (EITNY_AGENT_EVAL_LLAMA_URL not set)";
   const base = raw.replace(/\/+$/, "").replace(/\/v1$/, "");
 
   const models = await probe(fetchImpl, `${base}/v1/models`);

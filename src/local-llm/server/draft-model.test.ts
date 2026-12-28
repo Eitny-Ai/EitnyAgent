@@ -74,7 +74,7 @@ describe("resolveDraftCandidate", () => {
   });
   it("says how to get a draft that is not downloaded", () => {
     expect(resolveDraftCandidate("gemma-4-12b", paired, deps)).toEqual({
-      skip: "draft model gemma-4-12b is not downloaded; run 'atomic-agent models pull gemma-4-12b'",
+      skip: "draft model gemma-4-12b is not downloaded; run 'eitny-agent models pull gemma-4-12b'",
     });
   });
   it("takes an operator's file and refuses a missing one or the model itself", () => {
@@ -120,12 +120,12 @@ describe("decideDraftLaunch", () => {
     expect(exact.args).toContain("--model-draft");
   });
 
-  it("stays off under Atomic Core, on the CPU and for a recurrent model, saying why", () => {
-    expect(decideDraftLaunch(launch({ engine: "atomic-core" })).reason).toMatch(/Atomic Core/);
+  it("stays off under Eitny Core, on the CPU and for a recurrent model, saying why", () => {
+    expect(decideDraftLaunch(launch({ engine: "eitny-core" })).reason).toMatch(/Eitny Core/);
     expect(decideDraftLaunch(launch({ device: "cpu" })).reason).toMatch(/needs a GPU/);
     expect(decideDraftLaunch(launch({ targetRecurrent: true })).reason).toMatch(/recurrent state/);
     expect(decideDraftLaunch(launch({ vocabProblem: "x differs" })).reason).toMatch(/x differs/);
-    for (const o of [{ engine: "atomic-core" as const }, { device: "cpu" }, { targetRecurrent: true }]) {
+    for (const o of [{ engine: "eitny-core" as const }, { device: "cpu" }, { targetRecurrent: true }]) {
       expect(decideDraftLaunch(launch(o)).args).toEqual([]);
     }
   });

@@ -22,7 +22,7 @@ import { WHILE_BUSY_SUBMIT_MODES } from "./tui-config.js";
 type Tree = Record<string, unknown>;
 
 /** The managed local engines this build runs. */
-const MANAGED_ENGINES: readonly string[] = ["llama-server", "atomic-core"];
+const MANAGED_ENGINES: readonly string[] = ["llama-server", "eitny-core"];
 
 /**
  * Enum-like settings a newer build may hold a value for that this build
@@ -83,7 +83,7 @@ const FUSION_ROLE_MODELS_KEY = "llm.runMode.fusion.roleModels";
  * the file is broken in some other way and `data` is written as is.
  *
  * Equality cannot tell a choice that happens to equal the stand-in (the
- * operator picking `atomic-core` while the file holds a newer engine)
+ * operator picking `eitny-core` while the file holds a newer engine)
  * from no choice at all, so a setter names the keys it set in `chosen`
  * (dotted paths): `data` wins at those keys whatever was set aside there
  * (ATO-1265).

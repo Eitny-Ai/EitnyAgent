@@ -23,7 +23,7 @@ export function engineRows(state: TuiState, leg?: "orchestrator" | "worker"): re
     active: selected === p.id, intent: { kind: "fusionLeg", leg, providerId: p.id },
   })) : [];
   // One local row carrying the engine already selected (Core by default), so picking it never switches engines.
-  const engine = state.localModelsPanel.backend.engine ?? "atomic-core";
+  const engine = state.localModelsPanel.backend.engine ?? "eitny-core";
   const local: ComposerSwitchRow[] = leg && other === "local-llama" ? [] : [{
     id: `engine:${leg ?? "local"}:local`, label: LOCAL_SEAT_LABEL, detail: "Local model on this machine",
     active: !leg || selected === "local-llama",

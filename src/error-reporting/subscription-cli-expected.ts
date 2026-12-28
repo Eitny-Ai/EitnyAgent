@@ -9,7 +9,7 @@
  * already ends with the CLI's own words and the next step ("run
  * `claude` and complete /login", "run `codex login`"). They reached
  * Sentry as one event per failed turn (CLI-K2, CLI-JQ), which buried
- * the failures that are ours. Same pattern as Atomic Chat not running
+ * the failures that are ours. Same pattern as EitnyChat not running
  * (ATO-1278) and a fusion stop (ATO-1677).
  *
  * A CLI that is not installed (`SubscriptionCliNotInstalledError`,

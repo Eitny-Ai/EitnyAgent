@@ -50,7 +50,7 @@ export function isLoopbackBaseUrl(url: string): boolean {
 /**
  * True when `url` resolves to the managed daemon's own loopback address.
  * Pointing external mode at the managed port is legal — it is how you
- * drive a daemon you started yourself with `atomic-agent models start` —
+ * drive a daemon you started yourself with `eitny-agent models start` —
  * so callers that tear the managed daemon down on a switch to external
  * must skip it here, or they would kill the server they just pointed at.
  */
@@ -111,7 +111,7 @@ export function persistUserLocalModelsConfig(partial: {
 /**
  * The keys a `persistUserLocalModelsConfig` call sets on purpose. A value
  * equal to what this build read in place of a newer build's (the default
- * engine over `atomic-core-next`) is still a choice and must be written
+ * engine over `eitny-core-next`) is still a choice and must be written
  * (ATO-1265).
  */
 function chosenLocalModelsKeys(partial: Parameters<typeof persistUserLocalModelsConfig>[0]): string[] {

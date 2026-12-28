@@ -108,7 +108,7 @@ export function snapshotFiles(root) {
   return out;
 }
 
-/** `sessionId` from the trailing JSON line `atomic-agent run` prints on stderr. */
+/** `sessionId` from the trailing JSON line `eitny-agent run` prints on stderr. */
 export function sessionIdFromStderr(stderr) {
   const lines = stderr.trimEnd().split(/\r?\n/);
   for (let i = lines.length - 1; i >= 0; i -= 1) {

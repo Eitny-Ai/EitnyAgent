@@ -12,20 +12,20 @@ import {
 describe("parseInstallPage", () => {
   it("accepts blog and compare article paths", () => {
     expect(parseInstallPage("/blog/best-local-ai-agents/")).toBe("/blog/best-local-ai-agents/");
-    expect(parseInstallPage("/compare/atomic-agent-vs-openclaw/")).toBe(
-      "/compare/atomic-agent-vs-openclaw/",
+    expect(parseInstallPage("/compare/eitny-agent-vs-openclaw/")).toBe(
+      "/compare/eitny-agent-vs-openclaw/",
     );
   });
 
-  it("strips the atomicagent.io origin", () => {
-    expect(parseInstallPage("https://atomicagent.io/blog/local-agents/")).toBe(
+  it("strips the github.com/EitnyAi/EitnyAgent origin", () => {
+    expect(parseInstallPage("https://github.com/EitnyAi/EitnyAgent/blog/local-agents/")).toBe(
       "/blog/local-agents/",
     );
   });
 
   it("drops a query string and a hash", () => {
     expect(parseInstallPage("/blog/local-agents/?utm_source=x&ref=y")).toBe("/blog/local-agents/");
-    expect(parseInstallPage("https://atomicagent.io/compare/a-vs-b/#install")).toBe(
+    expect(parseInstallPage("https://github.com/EitnyAi/EitnyAgent/compare/a-vs-b/#install")).toBe(
       "/compare/a-vs-b/",
     );
   });
@@ -40,8 +40,8 @@ describe("parseInstallPage", () => {
     expect(parseInstallPage("/")).toBeUndefined();
     expect(parseInstallPage("/blog/")).toBeUndefined();
     expect(parseInstallPage("https://example.com/blog/local-agents/")).toBeUndefined();
-    expect(parseInstallPage("https://atomicagent.io.evil.com/blog/x/")).toBeUndefined();
-    expect(parseInstallPage("http://atomicagent.io/blog/x/")).toBeUndefined();
+    expect(parseInstallPage("https://github.com/EitnyAi/EitnyAgent.evil.com/blog/x/")).toBeUndefined();
+    expect(parseInstallPage("http://github.com/EitnyAi/EitnyAgent/blog/x/")).toBeUndefined();
     expect(parseInstallPage("/blog/a/b/")).toBeUndefined();
   });
 
@@ -88,14 +88,14 @@ describe("resolveInstallPage", () => {
   it("lets the env win over the marker", () => {
     writeFileSync(join(dir, INSTALL_PAGE_FILE), "/blog/from-file/\n");
     expect(
-      resolveInstallPage(dir, { ATOMIC_AGENT_INSTALL_PAGE: "/compare/from-env/" }),
+      resolveInstallPage(dir, { EITNY_AGENT_INSTALL_PAGE: "/compare/from-env/" }),
     ).toBe("/compare/from-env/");
   });
 
   it("falls back to the marker when the env value is invalid", () => {
     writeFileSync(join(dir, INSTALL_PAGE_FILE), "/blog/from-file/\n");
     expect(
-      resolveInstallPage(dir, { ATOMIC_AGENT_INSTALL_PAGE: "/Users/me/secret" }),
+      resolveInstallPage(dir, { EITNY_AGENT_INSTALL_PAGE: "/Users/me/secret" }),
     ).toBe("/blog/from-file/");
   });
 

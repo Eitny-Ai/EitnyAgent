@@ -72,7 +72,7 @@ function codexSpec(input: PersistInput): PersistSpec {
       topLevel: [`model_provider = ${tomlString("atomic")}`, `model = ${tomlString(input.model)}`],
       table: [
         "[model_providers.atomic]",
-        `name = ${tomlString("Atomic Agent")}`,
+        `name = ${tomlString("Eitny Agent")}`,
         `base_url = ${tomlString(`${input.baseUrl}/v1`)}`,
         `env_key = ${tomlString(LAUNCH_TOKEN_ENV)}`,
         `wire_api = ${tomlString("responses")}`,
@@ -92,7 +92,7 @@ function openCodeSpec(input: PersistInput): PersistSpec {
         path: ["provider", "atomic"],
         value: {
           npm: "@ai-sdk/openai-compatible",
-          name: "Atomic Agent",
+          name: "Eitny Agent",
           options: { baseURL: `${input.baseUrl}/v1`, apiKey },
           models: { [input.model]: { name: input.model } },
         },
@@ -106,7 +106,7 @@ export function qwenSettingsPath(home: string): string {
   return join(home, ".qwen", "settings.json");
 }
 
-/** The export line for a CLI that reads the key from ATOMIC_AGENT_TOKEN. */
+/** The export line for a CLI that reads the key from EITNY_AGENT_TOKEN. */
 function exportNote(cli: string, keyCommand: string): string {
   return (
     `${cli} reads the key from ${LAUNCH_TOKEN_ENV}. Add this line to your shell profile (~/.zshrc, ~/.bashrc):\n` +
@@ -119,7 +119,7 @@ function qwenSpec(input: PersistInput): PersistSpec {
   // As Ollama's qwen.go: our entry first in `modelProviders.openai`, the
   // person's other entries kept after it, the OpenAI auth type selected.
   const baseUrl = `${input.baseUrl}/v1`;
-  const ours = { id: input.model, name: `${input.model} (Atomic Agent)`, baseUrl, envKey: LAUNCH_TOKEN_ENV };
+  const ours = { id: input.model, name: `${input.model} (Eitny Agent)`, baseUrl, envKey: LAUNCH_TOKEN_ENV };
   const isOurs = (entry: unknown): boolean => (entry as { envKey?: unknown } | null)?.envKey === LAUNCH_TOKEN_ENV;
   return {
     kind: "json",

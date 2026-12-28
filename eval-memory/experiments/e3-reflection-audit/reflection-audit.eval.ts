@@ -17,7 +17,7 @@ import { runE3, type E3Report } from "./runner.js";
 /**
  * E3 vitest entry. Requires:
  *
- *  - `ATOMIC_AGENT_EVAL_LLAMA_URL` (chat llama, for the reflection
+ *  - `EITNY_AGENT_EVAL_LLAMA_URL` (chat llama, for the reflection
  *    call). When missing, the script wrapper `scripts/run-e3.mjs`
  *    brings up the managed daemon and sets this var.
  *  - OPENROUTER_API_KEY (judge). The whole spec is skipped when the
@@ -25,8 +25,8 @@ import { runE3, type E3Report } from "./runner.js";
  *    fallback.
  *
  * Decision-boundary asserts:
- *  - usefulnessRate >= ATOMIC_AGENT_E3_MIN_USEFULNESS (default 0.60)
- *  - wrongnessRate  <= ATOMIC_AGENT_E3_MAX_WRONGNESS  (default 0.10)
+ *  - usefulnessRate >= EITNY_AGENT_E3_MIN_USEFULNESS (default 0.60)
+ *  - wrongnessRate  <= EITNY_AGENT_E3_MAX_WRONGNESS  (default 0.10)
  *  - noneCorrectness >= 0.5 (at least half of "expects_none" cases
  *    correctly produced NONE)
  */
@@ -38,9 +38,9 @@ function envNumber(name: string, fallback: number): number {
   return Number.isFinite(n) ? n : fallback;
 }
 
-const MIN_USEFULNESS = envNumber("ATOMIC_AGENT_E3_MIN_USEFULNESS", 0.6);
-const MAX_WRONGNESS = envNumber("ATOMIC_AGENT_E3_MAX_WRONGNESS", 0.1);
-const MIN_NONE_CORRECTNESS = envNumber("ATOMIC_AGENT_E3_MIN_NONE_CORRECTNESS", 0.5);
+const MIN_USEFULNESS = envNumber("EITNY_AGENT_E3_MIN_USEFULNESS", 0.6);
+const MAX_WRONGNESS = envNumber("EITNY_AGENT_E3_MAX_WRONGNESS", 0.1);
+const MIN_NONE_CORRECTNESS = envNumber("EITNY_AGENT_E3_MIN_NONE_CORRECTNESS", 0.5);
 
 describe.sequential("E3 — reflection signal-to-noise audit", () => {
   let report: E3Report | null = null;
@@ -49,9 +49,9 @@ describe.sequential("E3 — reflection signal-to-noise audit", () => {
 
   beforeAll(async () => {
     loadMemoryEvalEnvFile();
-    const llamaUrl = process.env.ATOMIC_AGENT_EVAL_LLAMA_URL;
+    const llamaUrl = process.env.EITNY_AGENT_EVAL_LLAMA_URL;
     if (!llamaUrl) {
-      skipReason = "ATOMIC_AGENT_EVAL_LLAMA_URL not set; bring up the daemon via scripts/run-e3.mjs";
+      skipReason = "EITNY_AGENT_EVAL_LLAMA_URL not set; bring up the daemon via scripts/run-e3.mjs";
       return;
     }
     const judge = resolveJudge();

@@ -29,7 +29,7 @@ tool call as a command.
 ## 1. Mentions on Reddit and Hacker News
 
 ```json
-[{ "tool": "skill.run_script", "args": { "skill": "mention-monitor", "script": "mentions.mjs", "args": ["--term", "Atomic Agent", "--term", "atomicagent.io", "--exclude", "atomic-agents", "--hours", "24"], "timeoutMs": 120000 } }]
+[{ "tool": "skill.run_script", "args": { "skill": "mention-monitor", "script": "mentions.mjs", "args": ["--term", "Eitny Agent", "--term", "github.com/EitnyAi/EitnyAgent", "--exclude", "eitny-agents", "--hours", "24"], "timeoutMs": 120000 } }]
 ```
 
 - `--term` (repeatable): exact phrases to search. Ask the user for the
@@ -98,7 +98,7 @@ reply. Most relevant first, one line each:
 
 ```
 Mentions, last 24h: 3 new (Reddit 2, HN 1)
-- r/LocalLLaMA: "Tried Atomic Agent with Qwen..." (12 comments) <url>
+- r/LocalLLaMA: "Tried Eitny Agent with Qwen..." (12 comments) <url>
 - HN comment on "Local agents in 2026": asks about Windows support <url>
 Pages: competitor-pricing changed (Pricing: "$10 pro" -> "$12 pro")
 Not checked: X (no xurl)
@@ -119,7 +119,7 @@ Every `skill.run_script` call asks for approval, and a scheduled run has
 nobody to answer, so without the rule each daily run stops at the first
 script and the Telegram report says it needed an approval nobody gave.
 Tell the user exactly that, then ask whether to add this rule to the global
-rules file `<state dir>/approval-rules.json` (`~/.atomic-agent/` by default):
+rules file `<state dir>/approval-rules.json` (`~/.eitny-agent/` by default):
 
 ```json
 { "decision": "allow", "tool": "skill.run_script", "category": "script", "path": "/ABSOLUTE/PATH/TO/skills/mention-monitor", "note": "mention-monitor daily digest: mentions.mjs and page-diff.mjs only" }
@@ -163,6 +163,6 @@ Then, after the user agrees on the time:
 
 Terms, excludes, page list (`config.json`), seen ids (`seen.json`) and page
 snapshots (`pages/`) live in `<state dir>/mention-monitor/`
-(`~/.atomic-agent/mention-monitor/` by default), not in this skill folder,
+(`~/.eitny-agent/mention-monitor/` by default), not in this skill folder,
 which is replaced on upgrade. `--state-dir DIR` points both scripts
 elsewhere. To start over, the user can delete that folder.

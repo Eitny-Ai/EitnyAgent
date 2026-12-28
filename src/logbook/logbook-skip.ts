@@ -5,7 +5,7 @@ import { windowCaptureRefusal } from "../tools/os/screen/screen-window.js";
  * Which front apps the logbook never photographs. It reuses the screen
  * tools' lists (`screen-protected.ts`, `screen-window.ts`): password
  * managers, the login and security prompts (a locked screen is
- * `loginwindow`), system settings, Atomic Agent itself and the script
+ * `loginwindow`), system settings, Eitny Agent itself and the script
  * runners. Browsers and terminals are photographed like any other app,
  * since a work day happens there; the person can add more apps to
  * `excludeApps`. An app the probe cannot name is skipped too: the
@@ -23,14 +23,14 @@ export interface FrontApp {
 /**
  * Windows process names and X11 window classes never captured: password
  * managers, the lock screen and sign-in prompts (UAC, polkit, pinentry,
- * the keyring), system settings and Atomic Agent itself. An entry also
+ * the keyring), system settings and Eitny Agent itself. An entry also
  * covers ids that continue with `-` (`pinentry-gtk-2`).
  */
 export const DESKTOP_PROTECTED_APPS: readonly string[] = [
-  // Atomic Agent itself.
-  "atomic agent",
-  "atomic-agent",
-  "atomic-agent-desktop",
+  // Eitny Agent itself.
+  "eitny agent",
+  "eitny-agent",
+  "eitny-agent-desktop",
   // Password managers.
   "1password",
   "keepass",

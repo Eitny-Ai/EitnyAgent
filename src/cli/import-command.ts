@@ -32,15 +32,15 @@ import {
   type OpenclawOptionId,
   type ImportReport,
 } from "../import/index.js";
-import { importAtomicAgent, importClaudeApp } from "./import-app-sources-command.js";
-import { importAtomicDesktopCommand } from "./import-atomic-desktop-command.js";
+import { importEitnyAgent, importClaudeApp } from "./import-app-sources-command.js";
+import { importEitnyDesktopCommand } from "./import-eitny-desktop-command.js";
 import { importOhMyPi, importPi } from "./import-pi-family-command.js";
 import { importJules } from "./import-jules-command.js";
 import { processFinaleIo, writeImportFinale } from "./import-finale.js";
 
 const HELP =
   [
-    "atomic-agent import — one-shot import from another agent's state",
+    "eitny-agent import — one-shot import from another agent's state",
     "",
     "Subcommands:",
     "  hermes [options]          Import conversation history + cron jobs from ~/.hermes",
@@ -54,13 +54,13 @@ const HELP =
     "  claude-app --source <zip|dir> [options]",
     "                            Import chats + project instructions from a Claude data export",
     "                            (claude.ai / Claude desktop: Settings > Privacy > Export data)",
-    "  atomic-agent [--source <dir>] [options]",
+    "  eitny-agent [--source <dir>] [options]",
     "                            Import chats (with their projects and folders), memory, skills,",
-    "                            MCP servers and cloud providers from another Atomic Agent data",
-    "                            folder (default ~/.atomic-agent); --include cron, --migrate-secrets",
-    "  atomic-desktop --source <dir> [--json]",
-    "                            Merge an old Atomic Agent desktop state dir's sessions, tasks,",
-    "                            memory notes + profile facts into this one (see atomic-desktop --help)",
+    "                            MCP servers and cloud providers from another Eitny Agent data",
+    "                            folder (default ~/.eitny-agent); --include cron, --migrate-secrets",
+    "  eitny-desktop --source <dir> [--json]",
+    "                            Merge an old Eitny Agent desktop state dir's sessions, tasks,",
+    "                            memory notes + profile facts into this one (see eitny-desktop --help)",
     "",
     "Options (import hermes):",
     "  --source <dir>            Hermes state dir (default ~/.hermes, env HERMES_STATE_DIR)",
@@ -142,20 +142,20 @@ const HELP =
     "turns this off. Re-running never duplicates a project, folder or chat.",
     "",
     "Examples:",
-    "  atomic-agent import hermes --dry-run",
-    "  atomic-agent import hermes --yes",
-    "  atomic-agent import hermes --migrate-secrets --overwrite",
-    "  atomic-agent import hermes --trust-plugin calculator --dry-run",
-    "  atomic-agent import openclaw --dry-run",
-    "  atomic-agent import openclaw --agent main --yes",
-    "  atomic-agent import claude-code --dry-run",
-    "  atomic-agent import claude-code --exclude sessions --yes",
-    "  atomic-agent import codex --limit 50 --yes",
-    "  atomic-agent import pi --dry-run",
-    "  atomic-agent import oh-my-pi --exclude mcp --yes",
-    "  atomic-agent import jules --dry-run",
-    "  atomic-agent import jules ~/Downloads/jules-export --migrate-secrets",
-    "  atomic-agent import atomic-desktop --source ~/.atomic-agent-desktop --json",
+    "  eitny-agent import hermes --dry-run",
+    "  eitny-agent import hermes --yes",
+    "  eitny-agent import hermes --migrate-secrets --overwrite",
+    "  eitny-agent import hermes --trust-plugin calculator --dry-run",
+    "  eitny-agent import openclaw --dry-run",
+    "  eitny-agent import openclaw --agent main --yes",
+    "  eitny-agent import claude-code --dry-run",
+    "  eitny-agent import claude-code --exclude sessions --yes",
+    "  eitny-agent import codex --limit 50 --yes",
+    "  eitny-agent import pi --dry-run",
+    "  eitny-agent import oh-my-pi --exclude mcp --yes",
+    "  eitny-agent import jules --dry-run",
+    "  eitny-agent import jules ~/Downloads/jules-export --migrate-secrets",
+    "  eitny-agent import eitny-desktop --source ~/.eitny-agent-desktop --json",
   ].join("\n") + "\n";
 
 export async function importCommand(args: string[]): Promise<number> {
@@ -188,11 +188,11 @@ export async function importCommand(args: string[]): Promise<number> {
   if (sub === "claude-app") {
     return importClaudeApp(args.slice(1));
   }
-  if (sub === "atomic-agent") {
-    return importAtomicAgent(args.slice(1));
+  if (sub === "eitny-agent") {
+    return importEitnyAgent(args.slice(1));
   }
-  if (sub === "atomic-desktop") {
-    return importAtomicDesktopCommand(args.slice(1));
+  if (sub === "eitny-desktop") {
+    return importEitnyDesktopCommand(args.slice(1));
   }
   process.stderr.write(`unknown import source: ${sub}\n`);
   process.stderr.write(HELP);

@@ -74,7 +74,7 @@ describe("tool hook engine", () => {
     });
     const result = await runWithToolHooks(engine, call("os.fs.write", { path: "/work/a.ts", content: "x" }), async () => ({ ...ok, tool: "os.fs.write" }));
     expect(result.summary).toBe("done\n\n[PostToolUse hook] lint: 3 errors");
-    expect(seen[0]).toMatchObject({ hook_event_name: "PostToolUse", tool_name: "Write", atomic_tool_name: "os.fs.write", tool_input: { file_path: "/work/a.ts" }, tool_response: { status: "ok", output: "done" } });
+    expect(seen[0]).toMatchObject({ hook_event_name: "PostToolUse", tool_name: "Write", eitny_tool_name: "os.fs.write", tool_input: { file_path: "/work/a.ts" }, tool_response: { status: "ok", output: "done" } });
   });
 
   it("no engine means the tool runs untouched", async () => {
@@ -85,7 +85,7 @@ describe("tool hook engine", () => {
 describe("hook stdin", () => {
   it("carries both names and Claude-shaped keys", () => {
     const input = hookInput("PreToolUse", call());
-    expect(input).toMatchObject({ session_id: "s1", cwd: "/work", hook_event_name: "PreToolUse", tool_name: "Bash", atomic_tool_name: "os.shell.run", claude_tool_name: "Bash" });
+    expect(input).toMatchObject({ session_id: "s1", cwd: "/work", hook_event_name: "PreToolUse", tool_name: "Bash", eitny_tool_name: "os.shell.run", claude_tool_name: "Bash" });
     expect((input.tool_input as Record<string, unknown>).command).toBe("rm -rf /tmp/x");
     expect(input).not.toHaveProperty("tool_response");
   });

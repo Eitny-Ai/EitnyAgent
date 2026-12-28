@@ -3,7 +3,7 @@
 Status: current
 Owner: src/import/jules/
 
-Google Jules is read-only since 11 November 2026 and shuts down on 31 December 2026. Atomic Agent can read the folder Google's official export writes and bring your memories, setup scripts, scheduled tasks and session history over, on your own computer.
+Google Jules is read-only since 11 November 2026 and shuts down on 31 December 2026. Eitny Agent can read the folder Google's official export writes and bring your memories, setup scripts, scheduled tasks and session history over, on your own computer.
 
 ## 1. Export your data from Jules
 
@@ -22,28 +22,28 @@ jules-export/
 ## 2. Preview the import
 
 ```bash
-atomic-agent import jules --dry-run
+eitny-agent import jules --dry-run
 ```
 
-If the export is somewhere else, pass the folder: `atomic-agent import jules ~/Downloads/jules-export`. The preview writes nothing.
+If the export is somewhere else, pass the folder: `eitny-agent import jules ~/Downloads/jules-export`. The preview writes nothing.
 
 ## 3. Run it
 
 ```bash
-atomic-agent import jules
+eitny-agent import jules
 ```
 
 It shows the preview again and asks before writing. Add `--yes` to skip the question. In the TUI, run `/import` and pick **Jules**. In the desktop app (from the release that adds it), open **Import** and pick **Jules**.
 
 ## What comes over
 
-| In the export | In Atomic Agent |
+| In the export | In Eitny Agent |
 |---|---|
 | `repos/<repo>/memories.json` (or `memories.md`) | Memory notes, one per fact, tagged `imported:jules`. Archived memories stay behind. |
 | `repos/<repo>/setup.sh` and `test-command.txt` | A skill per repo, `jules-setup-<repo>`, with the script in `scripts/setup.sh`. Running it asks for approval. |
 | `scheduled-tasks.json` | Scheduled tasks, created **paused**. Jules ran them in its cloud machine; here they run on your computer, so read each one and start it in the task list. |
 | `sessions/<id>/` | One read-only chat per session: the prompt and Jules' summary (plan, code outputs, published branch), grouped in a folder per repo. |
-| `env-variables.json` | Listed by name only. Copied into `~/.atomic-agent/.env` only with `--migrate-secrets`. |
+| `env-variables.json` | Listed by name only. Copied into `~/.eitny-agent/.env` only with `--migrate-secrets`. |
 
 Use `--exclude memory,skills,cron,sessions` to leave a part out and `--limit N` to bring only the newest N sessions.
 
@@ -52,18 +52,18 @@ Use `--exclude memory,skills,cron,sessions` to leave a part out and `--limit N` 
 Values are never printed. Without `--migrate-secrets` the report lists each name as skipped, so you can see what the export holds first. With it:
 
 ```bash
-atomic-agent import jules --migrate-secrets
+eitny-agent import jules --migrate-secrets
 ```
 
 - A name set to different values in different repos is not copied: copy the one you need by hand.
-- Names that steer the agent itself (`PATH`, `NODE_OPTIONS`, `LD_*`, `DYLD_*`, `ATOMIC_AGENT_*`, proxy settings) are never copied.
+- Names that steer the agent itself (`PATH`, `NODE_OPTIONS`, `LD_*`, `DYLD_*`, `EITNY_AGENT_*`, proxy settings) are never copied.
 - A name already in `.env` with another value is a conflict until you add `--overwrite`.
 - Lower-case names and values that span several lines (a PEM key, a JSON blob) are listed but not copied: add them by hand.
 
 ## What does not come over
 
 - Each session's step-by-step activity log (`activities.json`) and its patches. They stay in the export folder.
-- `user-settings.json`. Pick your model in Atomic Agent's settings instead.
+- `user-settings.json`. Pick your model in Eitny Agent's settings instead.
 - Schedules the importer cannot read. Google never documented the inside of `scheduled-tasks.json`, so the importer accepts several shapes (daily, weekly, weekdays, monthly, hourly, cron, interval). A task with a schedule it does not recognise still comes over, paused and without a schedule, and the report says to set it. A daily or weekly task with no time in the export is set to 09:00 and the report says so.
 
 ## Running it again

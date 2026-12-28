@@ -19,7 +19,7 @@ Generic retry framework и дробление каждого tracker counter в 
 
 Два новых unconditional async wrappers первоначально добавили microtask перед dispatch и перед failure footer/steering closure. Actual old/new graph captures воспроизвели разницу; wrappers заменены синхронными recipes вокруг прежних await. [Parse order](evidence/stage07/parse-event-order.json) и [recovery order](evidence/stage07/recovery-event-order.json) теперь совпадают. Meaningful seam tests проверяют также repaired path, cancellation и callback order. Ошибки новых fixtures (поле времени, unsupported matcher, отсутствующий fifth argument, ошибочное result.error) исправлены по реальным contracts, без casts/allowances.
 
-Standalone differential первый раз запущен без isolated state env и остановился на EPERM при попытке записать personal config temporary file; записи не произошло. Успешное evidence получено только с отдельным ATOMIC_AGENT_STATE_DIR. Vitest использует существующую изоляцию fixtures. Этот неуспешный запуск не считается proof.
+Standalone differential первый раз запущен без isolated state env и остановился на EPERM при попытке записать personal config temporary file; записи не произошло. Успешное evidence получено только с отдельным EITNY_AGENT_STATE_DIR. Vitest использует существующую изоляцию fixtures. Этот неуспешный запуск не считается proof.
 
 ## Проверки
 

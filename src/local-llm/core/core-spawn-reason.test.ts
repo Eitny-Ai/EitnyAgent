@@ -47,7 +47,7 @@ describe("coreSpawnReason", () => {
 
   it("every code passes the analytics fixed-word filter as itself", () => {
     const client = { capture: vi.fn() } as unknown as AnalyticsClient & { capture: ReturnType<typeof vi.fn> };
-    for (const [, , reason] of CASES) captureLocalEngineFailed(client, { engine: "atomic-core", stage: "verify", reasonCode: reason });
+    for (const [, , reason] of CASES) captureLocalEngineFailed(client, { engine: "eitny-core", stage: "verify", reasonCode: reason });
     expect(client.capture.mock.calls.map(call => (call[1] as { reason_code: string }).reason_code)).toEqual(CASES.map(([, , reason]) => reason));
   });
 });

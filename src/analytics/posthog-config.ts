@@ -8,8 +8,8 @@
  * analytics client short-circuits and never opens a connection — this
  * lets a build ship with analytics stubbed out.
  */
-export const POSTHOG_PROJECT_KEY: string =
-  "phc_vUYmW2qixSnPt4qTZBTWaVFw3JXxyZi8iEiG5TCDYkoH";
+// Eitny Agent sends no usage data: the upstream project key is removed.
+export const POSTHOG_PROJECT_KEY: string = "PLACEHOLDER";
 
 export const POSTHOG_HOST = "https://us.i.posthog.com";
 

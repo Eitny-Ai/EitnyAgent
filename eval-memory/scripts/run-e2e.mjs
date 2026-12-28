@@ -44,7 +44,7 @@ async function main() {
     log(`spawning vitest`);
     exitCode = await runVitest({
       filter,
-      extraEnv: { ATOMIC_AGENT_EVAL_LLAMA_URL: url },
+      extraEnv: { EITNY_AGENT_EVAL_LLAMA_URL: url },
       forwarded,
     });
   } finally {

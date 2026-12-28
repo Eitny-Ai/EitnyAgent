@@ -1,4 +1,4 @@
-# atomic-agent — intent fabric v1 (planning document)
+# eitny-agent — intent fabric v1 (planning document)
 
 > **Status:** design proposal, no code changes yet. This document captures the
 > motivation, architecture, and a phased implementation plan for the **Intent
@@ -39,7 +39,7 @@
 
 ## 1. Why this document exists
 
-Today `atomic-agent` is a strong reactive operator: the user types, the agent
+Today `eitny-agent` is a strong reactive operator: the user types, the agent
 acts. The runtime already has the substrate for proactivity —
 [`Scheduler`](src/scheduler/scheduler.ts) + [`TaskRunner`](src/tasks/task-runner.ts)
 let the agent self-schedule; the [`TelegramChannel`](src/channels/telegram/)
@@ -535,7 +535,7 @@ introduces between `### profile` and `### recalled`). Order becomes:
 `### intents` is a compact pointer view; a single line per intent:
 
 ```
-* #42 [goal/at_risk] ship beta atomic-agent (deadline 2026-05-31, ETA 2026-06-07, 50%)
+* #42 [goal/at_risk] ship beta eitny-agent (deadline 2026-05-31, ETA 2026-06-07, 50%)
 * #58 [promise/active] run eval:full (owner=user, due Sun 23:59)
 * #61 [promise/at_risk] mmproj spec → Alex (overdue 1d)
 ```
@@ -903,7 +903,7 @@ Extend `TraceEvent` union with:
 - `proposal_resolved { proposal_id, reaction }`
 
 These propagate into `<stateDir>/traces/<sessionId>.ndjson` and are
-visible to `atomic-agent trace show / replay`.
+visible to `eitny-agent trace show / replay`.
 
 ## 13. Privacy posture
 

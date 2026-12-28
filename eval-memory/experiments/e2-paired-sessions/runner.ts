@@ -2,7 +2,7 @@
  * E2 — paired-session runner.
  *
  *  1. For each scenario, run it twice (ON / OFF) via the paired
- *     runner, which spawns `atomic-agent run` against fresh state dirs.
+ *     runner, which spawns `eitny-agent run` against fresh state dirs.
  *  2. For each side, extract the scored-turn reply from the trace.
  *  3. Judge both replies against the same rubric (1..5).
  *  4. Report per-scenario `(onScore, offScore, delta, toolCallsDelta,

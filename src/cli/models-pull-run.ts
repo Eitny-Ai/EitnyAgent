@@ -84,9 +84,9 @@ export async function runLocalModelsPullAndRun(args: string[]): Promise<number> 
   return startCancellable();
 }
 
-/** Ctrl+C reaches `start` on Atomic Core, as in `models start`. */
+/** Ctrl+C reaches `start` on Eitny Core, as in `models start`. */
 async function startCancellable(): Promise<number> {
-  if (getConfig().localModels.managed.engine !== "atomic-core") return runLocalModelsStart();
+  if (getConfig().localModels.managed.engine !== "eitny-core") return runLocalModelsStart();
   const cancel = new AbortController();
   const onSignal = (): void => cancel.abort();
   process.on("SIGINT", onSignal);

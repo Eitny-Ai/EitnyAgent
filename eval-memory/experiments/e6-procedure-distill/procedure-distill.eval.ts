@@ -19,10 +19,10 @@ import { DEFAULT_E6_BOUNDS } from "./dataset.js";
  * E6 — combined lesson+procedure distill audit (phase 7b).
  *
  * Env-overridable boundaries:
- *   - ATOMIC_AGENT_E6_MIN_EXTRACTION_RATE   (default 0.66)
- *   - ATOMIC_AGENT_E6_MAX_FALSE_PROCEDURE   (default 0.34)
- *   - ATOMIC_AGENT_E6_MIN_STEP_COHERENCE    (default 0.6  -> ≥3/5 mean)
- *   - ATOMIC_AGENT_E6_MIN_LESSON_PRODUCED   (default 0.85)
+ *   - EITNY_AGENT_E6_MIN_EXTRACTION_RATE   (default 0.66)
+ *   - EITNY_AGENT_E6_MAX_FALSE_PROCEDURE   (default 0.34)
+ *   - EITNY_AGENT_E6_MIN_STEP_COHERENCE    (default 0.6  -> ≥3/5 mean)
+ *   - EITNY_AGENT_E6_MIN_LESSON_PRODUCED   (default 0.85)
  */
 
 function envNumber(name: string, fallback: number): number {
@@ -33,19 +33,19 @@ function envNumber(name: string, fallback: number): number {
 }
 
 const MIN_EXTRACTION = envNumber(
-  "ATOMIC_AGENT_E6_MIN_EXTRACTION_RATE",
+  "EITNY_AGENT_E6_MIN_EXTRACTION_RATE",
   DEFAULT_E6_BOUNDS.minExtractionRate,
 );
 const MAX_FALSE = envNumber(
-  "ATOMIC_AGENT_E6_MAX_FALSE_PROCEDURE",
+  "EITNY_AGENT_E6_MAX_FALSE_PROCEDURE",
   DEFAULT_E6_BOUNDS.maxFalseProcedureRate,
 );
 const MIN_COHERENCE = envNumber(
-  "ATOMIC_AGENT_E6_MIN_STEP_COHERENCE",
+  "EITNY_AGENT_E6_MIN_STEP_COHERENCE",
   DEFAULT_E6_BOUNDS.minStepCoherence,
 );
 const MIN_LESSON = envNumber(
-  "ATOMIC_AGENT_E6_MIN_LESSON_PRODUCED",
+  "EITNY_AGENT_E6_MIN_LESSON_PRODUCED",
   DEFAULT_E6_BOUNDS.minLessonStillProduced,
 );
 
@@ -56,10 +56,10 @@ describe.sequential("E6 — procedure distill audit", () => {
 
   beforeAll(async () => {
     loadMemoryEvalEnvFile();
-    const llamaUrl = process.env.ATOMIC_AGENT_EVAL_LLAMA_URL;
+    const llamaUrl = process.env.EITNY_AGENT_EVAL_LLAMA_URL;
     if (!llamaUrl) {
       skipReason =
-        "ATOMIC_AGENT_EVAL_LLAMA_URL not set; bring up the daemon via scripts/run-e6.mjs";
+        "EITNY_AGENT_EVAL_LLAMA_URL not set; bring up the daemon via scripts/run-e6.mjs";
       return;
     }
     const judge = resolveJudge();

@@ -32,7 +32,7 @@ describe("runtime tool contract composition", () => {
     const directory = mkdtempSync(join(tmpdir(), "atomic-tool-composition-"));
     const stateDir = join(directory, "state");
     const workingDir = join(directory, "work");
-    mkdirSync(join(workingDir, ".atomic-agent/skills"), { recursive: true });
+    mkdirSync(join(workingDir, ".eitny-agent/skills"), { recursive: true });
     const config = structuredClone(USER_CONFIG_DEFAULTS);
     config.memory.profile.enabled = enabled;
     config.memory.notes.enabled = enabled;
@@ -48,11 +48,11 @@ describe("runtime tool contract composition", () => {
     writeUserConfigFileSync(join(stateDir, "config.json"), config);
     const previous = new Map<string, string | undefined>();
     for (const key of Object.keys(process.env)) {
-      if (key.startsWith("ATOMIC_AGENT_") || key === "GITHUB_TOKEN") {
+      if (key.startsWith("EITNY_AGENT_") || key === "GITHUB_TOKEN") {
         previous.set(key, process.env[key]); delete process.env[key];
       }
     }
-    for (const [key, value] of Object.entries({ ATOMIC_AGENT_STATE_DIR: stateDir, ATOMIC_AGENT_GRAMMARS_DIR: join(process.cwd(), "grammars"), ATOMIC_AGENT_BROWSER_ENABLED: String(enabled), ATOMIC_AGENT_TASKS_ENABLED: String(tasksEnabled), ATOMIC_AGENT_TASKS_SCHEDULER_ENABLED: "false", ATOMIC_AGENT_TASKS_RUN_ON_CREATE: "false", ATOMIC_AGENT_TASKS_AGENT_TOOLS_ENABLED: String(enabled) })) {
+    for (const [key, value] of Object.entries({ EITNY_AGENT_STATE_DIR: stateDir, EITNY_AGENT_GRAMMARS_DIR: join(process.cwd(), "grammars"), EITNY_AGENT_BROWSER_ENABLED: String(enabled), EITNY_AGENT_TASKS_ENABLED: String(tasksEnabled), EITNY_AGENT_TASKS_SCHEDULER_ENABLED: "false", EITNY_AGENT_TASKS_RUN_ON_CREATE: "false", EITNY_AGENT_TASKS_AGENT_TOOLS_ENABLED: String(enabled) })) {
       if (!previous.has(key)) previous.set(key, process.env[key]);
       process.env[key] = value;
     }

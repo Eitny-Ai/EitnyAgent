@@ -1,4 +1,4 @@
-# Run Atomic Agent on your own server
+# Run Eitny Agent on your own server
 
 Status: current
 Owner: src/cli/ (serve), Dockerfile, compose.yaml
@@ -14,7 +14,7 @@ On the server, in a checkout of this repository:
 1. Create `.env` next to `compose.yaml`:
 
    ```
-   ATOMIC_AGENT_API_KEY=<a long random string, 16+ characters>
+   EITNY_AGENT_API_KEY=<a long random string, 16+ characters>
    ANTHROPIC_API_KEY=<your provider key>   # or OPENAI_API_KEY, OPENROUTER_API_KEY, ...
    ```
 
@@ -32,11 +32,11 @@ The server reads the same `config.json` and `.env` as the app on your laptop. An
 
 - Connect the desktop app to it (Agent › Connect to Another Computer) and change settings there, as on your own machine.
 - Run commands inside the container: `docker compose exec agent atag config list --describe model`, `docker compose exec agent atag config set <key> <value>`.
-- Copy `config.json` and `.env` from `~/.atomic-agent` on your laptop into the volume (`docker compose cp`), then `docker compose restart`.
+- Copy `config.json` and `.env` from `~/.eitny-agent` on your laptop into the volume (`docker compose cp`), then `docker compose restart`.
 
 A cloud model needs only its key. A local model needs a llama.cpp server the container can reach, for example a GPU box on the same network.
 
-A channel such as Telegram runs in one process at a time. Turn it off on your laptop before the server takes it over, or the server shows it as "already running in another atomic-agent".
+A channel such as Telegram runs in one process at a time. Turn it off on your laptop before the server takes it over, or the server shows it as "already running in another eitny-agent".
 
 ## Reach it safely
 
@@ -59,7 +59,7 @@ Then:
 On any machine with Node 25.7: build the agent, then
 
 ```
-ATOMIC_AGENT_API_KEY=<key> atag serve --host 0.0.0.0 --no-parent-exit
+EITNY_AGENT_API_KEY=<key> atag serve --host 0.0.0.0 --no-parent-exit
 ```
 
 and keep it running with your service manager (systemd, launchd, a Windows service). `atag serve --help` lists every flag.

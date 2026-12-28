@@ -9,7 +9,7 @@ export const LOCAL_PORT_TAKEN_CODE = "local_port_taken";
 
 /** What happened, one plain sentence. */
 export const LOCAL_PORT_TAKEN_MESSAGE =
-  "Another program is using the local model's port (for example Atomic Chat or a second copy of the engine).";
+  "Another program is using the local model's port (for example EitnyChat or a second copy of the engine).";
 
 /** What to do, with no commands in it, so every surface can show it. */
 export const LOCAL_PORT_TAKEN_ADVICE =
@@ -20,7 +20,7 @@ export const LOCAL_PORT_TAKEN_ADVICE =
  * is certainly not there (no pid recorded, or a recorded pid that is
  * gone, and no start, load or install under way). Our engine is not
  * running, so the server that refused the key is someone else's: a
- * second Core, Atomic Chat's own Core, any program on that port. "The
+ * second Core, EitnyChat's own Core, any program on that port. "The
  * local model server refused the agent's key" sent people to restart a
  * model that was not running.
  *

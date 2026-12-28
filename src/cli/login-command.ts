@@ -47,9 +47,9 @@ export { describeLoginFailure } from "./login-chatgpt-output.js";
  */
 
 const LOGIN_HELP = [
-  "Usage: atomic-agent login chatgpt [--device] [--no-browser] [--json]",
-  "       atomic-agent login copilot",
-  "       atomic-agent login status [copilot] [--json]",
+  "Usage: eitny-agent login chatgpt [--device] [--no-browser] [--json]",
+  "       eitny-agent login copilot",
+  "       eitny-agent login status [copilot] [--json]",
   "",
   "EXPERIMENTAL: sign in with your ChatGPT plan without the Codex CLI.",
   "The Codex CLI provider stays the recommended way; this one may stop",
@@ -66,7 +66,7 @@ const LOGIN_HELP = [
 ].join("\n");
 
 const LOGOUT_HELP = [
-  "Usage: atomic-agent logout chatgpt|copilot",
+  "Usage: eitny-agent logout chatgpt|copilot",
   "",
   "Deletes the stored ChatGPT or GitHub Copilot sign-in (experimental). The provider entry stays",
   "in config.json and asks you to sign in again when it is used.",
@@ -228,7 +228,7 @@ async function loginStatus(rest: string[], deps: LoginCommandDeps, write: (t: st
     write(
       signedIn
         ? `ChatGPT (experimental)  signed in${report.plan ? ` (${report.plan})` : ""}.${expiryLine(tokens!)}\n`
-        : "ChatGPT (experimental)  not signed in. Run: atomic-agent login chatgpt\n",
+        : "ChatGPT (experimental)  not signed in. Run: eitny-agent login chatgpt\n",
     );
   }
   return signedIn ? 0 : 1;

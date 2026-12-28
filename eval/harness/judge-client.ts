@@ -10,8 +10,8 @@ const DEFAULT_BASE_URL = "https://openrouter.ai/api/v1";
 const DEFAULT_MODEL = "openai/gpt-4o-mini";
 const DEFAULT_MAX_TOKENS = 256;
 const DEFAULT_TIMEOUT_MS = 30_000;
-const DEFAULT_REFERER = "https://github.com/atomicbot/atomic-agent";
-const DEFAULT_APP_TITLE = "atomic-agent eval";
+const DEFAULT_REFERER = "https://github.com/EitnyAi/EitnyAgent";
+const DEFAULT_APP_TITLE = "eitny-agent eval";
 
 /**
  * Resolve judge configuration from the environment.
@@ -19,52 +19,52 @@ const DEFAULT_APP_TITLE = "atomic-agent eval";
  * Defaults target OpenRouter (`https://openrouter.ai/api/v1`,
  * `openai/gpt-4o-mini`). A key is required for hosted providers:
  * `OPENROUTER_API_KEY` is checked first, then the legacy
- * `ATOMIC_AGENT_JUDGE_API_KEY`.
+ * `EITNY_AGENT_JUDGE_API_KEY`.
  *
  * Behaviour matrix:
- * - `ATOMIC_AGENT_JUDGE_DISABLED=1`      → `null`, silent (CI escape hatch).
+ * - `EITNY_AGENT_JUDGE_DISABLED=1`      → `null`, silent (CI escape hatch).
  * - Remote base URL + no key            → `null` with a stderr explanation.
  *                                         Every `judge` expectation then
  *                                         fails as "judge unavailable".
  * - Localhost base URL (e.g. llama)     → no key required.
  *
  * Additional knobs:
- * - `ATOMIC_AGENT_JUDGE_URL`          override base URL.
- * - `ATOMIC_AGENT_JUDGE_MODEL`        override model slug.
- * - `ATOMIC_AGENT_JUDGE_TIMEOUT_MS`   per-call timeout.
- * - `ATOMIC_AGENT_JUDGE_REFERER`      OpenRouter HTTP-Referer attribution.
- * - `ATOMIC_AGENT_JUDGE_TITLE`        OpenRouter X-Title attribution.
+ * - `EITNY_AGENT_JUDGE_URL`          override base URL.
+ * - `EITNY_AGENT_JUDGE_MODEL`        override model slug.
+ * - `EITNY_AGENT_JUDGE_TIMEOUT_MS`   per-call timeout.
+ * - `EITNY_AGENT_JUDGE_REFERER`      OpenRouter HTTP-Referer attribution.
+ * - `EITNY_AGENT_JUDGE_TITLE`        OpenRouter X-Title attribution.
  */
 export function loadJudgeConfigFromEnv(): JudgeConfig | null {
-  if (process.env.ATOMIC_AGENT_JUDGE_DISABLED === "1") return null;
+  if (process.env.EITNY_AGENT_JUDGE_DISABLED === "1") return null;
   const baseUrl = normaliseBaseUrl(
-    process.env.ATOMIC_AGENT_JUDGE_URL ?? DEFAULT_BASE_URL,
+    process.env.EITNY_AGENT_JUDGE_URL ?? DEFAULT_BASE_URL,
   );
   const apiKey =
     process.env.OPENROUTER_API_KEY ??
-    process.env.ATOMIC_AGENT_JUDGE_API_KEY ??
+    process.env.EITNY_AGENT_JUDGE_API_KEY ??
     null;
   if (requiresApiKey(baseUrl) && !apiKey) {
     process.stderr.write(
       `[eval] judge disabled: ${baseUrl} requires an API key. ` +
-        "Set OPENROUTER_API_KEY (preferred) or ATOMIC_AGENT_JUDGE_API_KEY, " +
-        "or point ATOMIC_AGENT_JUDGE_URL at a local llama-server.\n",
+        "Set OPENROUTER_API_KEY (preferred) or EITNY_AGENT_JUDGE_API_KEY, " +
+        "or point EITNY_AGENT_JUDGE_URL at a local llama-server.\n",
     );
     return null;
   }
-  const timeoutRaw = process.env.ATOMIC_AGENT_JUDGE_TIMEOUT_MS;
+  const timeoutRaw = process.env.EITNY_AGENT_JUDGE_TIMEOUT_MS;
   const timeoutMs = timeoutRaw ? Number.parseInt(timeoutRaw, 10) : NaN;
   return {
     baseUrl,
-    model: process.env.ATOMIC_AGENT_JUDGE_MODEL ?? DEFAULT_MODEL,
+    model: process.env.EITNY_AGENT_JUDGE_MODEL ?? DEFAULT_MODEL,
     apiKey,
     maxTokens: DEFAULT_MAX_TOKENS,
     timeoutMs:
       Number.isFinite(timeoutMs) && timeoutMs > 0
         ? timeoutMs
         : DEFAULT_TIMEOUT_MS,
-    refererUrl: process.env.ATOMIC_AGENT_JUDGE_REFERER ?? DEFAULT_REFERER,
-    appTitle: process.env.ATOMIC_AGENT_JUDGE_TITLE ?? DEFAULT_APP_TITLE,
+    refererUrl: process.env.EITNY_AGENT_JUDGE_REFERER ?? DEFAULT_REFERER,
+    appTitle: process.env.EITNY_AGENT_JUDGE_TITLE ?? DEFAULT_APP_TITLE,
   };
 }
 

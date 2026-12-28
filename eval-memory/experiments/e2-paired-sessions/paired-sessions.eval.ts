@@ -22,9 +22,9 @@ import { runE2, type E2Report } from "./runner.js";
  * hybrid recall.
  *
  * Decision boundaries (env-tunable):
- *  - ATOMIC_AGENT_E2_MIN_SCORE_DELTA  (default 0.4)
- *  - ATOMIC_AGENT_E2_MIN_WIN_RATE     (default 0.5)
- *  - ATOMIC_AGENT_E2_MAX_REGRESSIONS  (default 1)
+ *  - EITNY_AGENT_E2_MIN_SCORE_DELTA  (default 0.4)
+ *  - EITNY_AGENT_E2_MIN_WIN_RATE     (default 0.5)
+ *  - EITNY_AGENT_E2_MAX_REGRESSIONS  (default 1)
  */
 
 function envNumber(name: string, fallback: number): number {
@@ -34,18 +34,18 @@ function envNumber(name: string, fallback: number): number {
   return Number.isFinite(n) ? n : fallback;
 }
 
-const MIN_SCORE_DELTA = envNumber("ATOMIC_AGENT_E2_MIN_SCORE_DELTA", 0.4);
-const MIN_WIN_RATE = envNumber("ATOMIC_AGENT_E2_MIN_WIN_RATE", 0.5);
-const MAX_REGRESSIONS = envNumber("ATOMIC_AGENT_E2_MAX_REGRESSIONS", 1);
+const MIN_SCORE_DELTA = envNumber("EITNY_AGENT_E2_MIN_SCORE_DELTA", 0.4);
+const MIN_WIN_RATE = envNumber("EITNY_AGENT_E2_MIN_WIN_RATE", 0.5);
+const MAX_REGRESSIONS = envNumber("EITNY_AGENT_E2_MAX_REGRESSIONS", 1);
 
-const SCENARIO_TIMEOUT_MS = envNumber("ATOMIC_AGENT_E2_SCENARIO_TIMEOUT_MS", 6 * 60_000);
-const MAX_STEPS_PER_TURN = envNumber("ATOMIC_AGENT_E2_MAX_STEPS_PER_TURN", 30);
+const SCENARIO_TIMEOUT_MS = envNumber("EITNY_AGENT_E2_SCENARIO_TIMEOUT_MS", 6 * 60_000);
+const MAX_STEPS_PER_TURN = envNumber("EITNY_AGENT_E2_MAX_STEPS_PER_TURN", 30);
 
 // E2 is the heaviest experiment: 4 scenarios × 2 sides × 3 turns ×
 // per-turn LLM latency. The default 120 s beforeAll budget is not
 // enough. Lift it via an env override so CI / slow models still have
 // a knob; default 30 minutes covers a 9B model on Apple Silicon.
-const BEFORE_ALL_TIMEOUT_MS = envNumber("ATOMIC_AGENT_E2_BEFORE_ALL_MS", 30 * 60_000);
+const BEFORE_ALL_TIMEOUT_MS = envNumber("EITNY_AGENT_E2_BEFORE_ALL_MS", 30 * 60_000);
 
 describe.sequential("E2 — paired multi-turn sessions", () => {
   let report: E2Report | null = null;
@@ -54,9 +54,9 @@ describe.sequential("E2 — paired multi-turn sessions", () => {
 
   beforeAll(async () => {
     loadMemoryEvalEnvFile();
-    const llamaUrl = process.env.ATOMIC_AGENT_EVAL_LLAMA_URL;
+    const llamaUrl = process.env.EITNY_AGENT_EVAL_LLAMA_URL;
     if (!llamaUrl) {
-      skipReason = "ATOMIC_AGENT_EVAL_LLAMA_URL not set; bring up the daemon via scripts/run-e2.mjs";
+      skipReason = "EITNY_AGENT_EVAL_LLAMA_URL not set; bring up the daemon via scripts/run-e2.mjs";
       return;
     }
     const judge = resolveJudge();
@@ -64,11 +64,11 @@ describe.sequential("E2 — paired multi-turn sessions", () => {
       skipReason = "judge unavailable (missing OPENROUTER_API_KEY); cannot grade replies";
       return;
     }
-    const embeddings = process.env.ATOMIC_AGENT_EVAL_EMBED_URL
+    const embeddings = process.env.EITNY_AGENT_EVAL_EMBED_URL
       ? {
           enabled: true,
-          ...(process.env.ATOMIC_AGENT_EVAL_EMBED_MODEL
-            ? { modelId: process.env.ATOMIC_AGENT_EVAL_EMBED_MODEL }
+          ...(process.env.EITNY_AGENT_EVAL_EMBED_MODEL
+            ? { modelId: process.env.EITNY_AGENT_EVAL_EMBED_MODEL }
             : {}),
         }
       : { enabled: false };
@@ -76,7 +76,7 @@ describe.sequential("E2 — paired multi-turn sessions", () => {
       llamaUrl,
       embeddings,
       preferOnFirst: true,
-      cleanupTempDirs: process.env.ATOMIC_AGENT_E2_KEEP_TEMP !== "1",
+      cleanupTempDirs: process.env.EITNY_AGENT_E2_KEEP_TEMP !== "1",
     };
     run = startReportRun({ label: "e2" });
     report = await runE2(

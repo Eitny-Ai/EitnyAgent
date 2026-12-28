@@ -22,7 +22,7 @@ export const CLOUDFLARED_INSTALL_HINT =
   "Install cloudflared and run serve again: macOS `brew install cloudflared`, " +
   "Windows `winget install --id Cloudflare.cloudflared`, Linux: the package from " +
   "https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/ . " +
-  "atomic-agent never downloads it for you.";
+  "eitny-agent never downloads it for you.";
 
 const CLOUDFLARED_DOWNLOADS =
   "https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/";
@@ -38,7 +38,7 @@ export function cloudflaredInstallHint(rerun: string, platform: NodeJS.Platform 
       : platform === "win32"
         ? "Install it with: winget install --id Cloudflare.cloudflared (then open a new terminal so PATH picks it up)"
         : `Install the cloudflared package for your Linux distribution from ${CLOUDFLARED_DOWNLOADS}`;
-  return `${install}. Then run ${rerun} again. atomic-agent never downloads it for you.`;
+  return `${install}. Then run ${rerun} again. eitny-agent never downloads it for you.`;
 }
 
 function isExecutableFile(path: string): boolean {

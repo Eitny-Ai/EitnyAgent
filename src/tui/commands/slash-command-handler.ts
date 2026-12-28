@@ -108,7 +108,7 @@ export interface SlashDispatchResult {
   readonly triggerRewindPicker?: boolean;
   /** `/export [format] [path]` (ATO-1054): the orchestrator writes the open chat. */
   readonly chatExport?: ChatExportRequest;
-  /** `/servers [action ...]` (ATO-2490): the words after `/servers`, run like `atomic-agent local-servers`. */
+  /** `/servers [action ...]` (ATO-2490): the words after `/servers`, run like `eitny-agent local-servers`. */
   readonly localServersArgs?: readonly string[];
   /** When true the caller should ask the orchestrator to start a fresh session. */
   readonly triggerSessionNew: boolean;
@@ -155,7 +155,7 @@ export interface SlashDispatchResult {
   readonly localModelsUseModelId?: string;
   /** `/model upgrade [download|not-now|switch|later]` (ATO-4567); `""` repeats where the offer stands. */
   readonly localModelsUpgradeVerb?: StarterUpgradeVerb;
-  readonly localModelsEngine?: "atomic-core" | "llama-server";
+  readonly localModelsEngine?: "eitny-core" | "llama-server";
   readonly triggerLocalModelsStatus?: boolean;
   /**
    * Theme name the caller should activate via `setActiveTheme` before
@@ -298,7 +298,7 @@ export interface SlashDispatchResult {
   };
   /**
    * `/usage [options]` (ATO-2442): the per-day history over every chat,
-   * with the same options as `atomic-agent usage`. The file is read on
+   * with the same options as `eitny-agent usage`. The file is read on
    * the submit path (`usage-history-command.ts`), not here.
    */
   readonly usageHistoryArgs?: string;
@@ -1094,7 +1094,7 @@ function dispatchModelsSub(
       : pureActions([], { systemMessage: "usage: /model upgrade [download | not-now | switch | later]" });
   }
   if (bits[0] === "engine") {
-    if (bits[1] !== "atomic-core" && bits[1] !== "llama-server") {
+    if (bits[1] !== "eitny-core" && bits[1] !== "llama-server") {
       return pureActions([], { systemMessage: "usage: /model engine <engine> (stop models first)" });
     }
     return { ...pureActions([]), localModelsEngine: bits[1] };

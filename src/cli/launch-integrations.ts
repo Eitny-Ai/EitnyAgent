@@ -62,10 +62,10 @@ function npmGlobal(pkg: string): Pick<LaunchIntegration, "install" | "installHin
 }
 
 /** Name of the variable that carries the key for Codex and OpenCode. */
-export const LAUNCH_TOKEN_ENV = "ATOMIC_AGENT_TOKEN";
+export const LAUNCH_TOKEN_ENV = "EITNY_AGENT_TOKEN";
 
 /** Model label used when `--model` is not given: the id `GET /v1/models` lists. */
-export const DEFAULT_LAUNCH_MODEL = "atomic-agent";
+export const DEFAULT_LAUNCH_MODEL = "eitny-agent";
 
 const claude: LaunchIntegration = {
   id: "claude",
@@ -109,7 +109,7 @@ const codex: LaunchIntegration = {
     const provider = "model_providers.atomic";
     const overrides = [
       `model_provider=${tomlString("atomic")}`,
-      `${provider}.name=${tomlString("Atomic Agent")}`,
+      `${provider}.name=${tomlString("Eitny Agent")}`,
       `${provider}.base_url=${tomlString(`${target.baseUrl}/v1`)}`,
       `${provider}.env_key=${tomlString(LAUNCH_TOKEN_ENV)}`,
       `${provider}.wire_api=${tomlString("responses")}`,
@@ -126,7 +126,7 @@ export function openCodeConfig(target: Pick<LaunchTarget, "baseUrl" | "model">):
     provider: {
       atomic: {
         npm: "@ai-sdk/openai-compatible",
-        name: "Atomic Agent",
+        name: "Eitny Agent",
         options: { baseURL: `${target.baseUrl}/v1`, apiKey: `{env:${LAUNCH_TOKEN_ENV}}` },
         models: { [target.model]: { name: target.model } },
       },
@@ -143,7 +143,7 @@ const opencode: LaunchIntegration = {
   ...npmGlobal("opencode-ai"),
   build(target) {
     // OPENCODE_CONFIG_CONTENT is merged over the person's own config for
-    // this run only; the key stays in ATOMIC_AGENT_TOKEN via `{env:...}`.
+    // this run only; the key stays in EITNY_AGENT_TOKEN via `{env:...}`.
     return {
       env: { OPENCODE_CONFIG_CONTENT: openCodeConfig(target), [LAUNCH_TOKEN_ENV]: target.token },
       args: [...target.extraArgs],

@@ -26,7 +26,7 @@ import {
 
 export const SHARE_HELP =
   [
-    "atomic-agent share — save a chat as one file to send a colleague",
+    "eitny-agent share — save a chat as one file to send a colleague",
     "",
     "Writes your messages and the agent's replies to a single HTML (or",
     "Markdown) file. Tool output and reasoning are left out; keys, local",
@@ -34,7 +34,7 @@ export const SHARE_HELP =
     "unless you pass --gist and then answer yes.",
     "",
     "Usage:",
-    "  atomic-agent share [options]",
+    "  eitny-agent share [options]",
     "",
     "Options:",
     "  --session <id>   latest (default) or the chat id; a unique prefix is enough.",
@@ -207,7 +207,7 @@ export async function shareCommand(args: string[], deps: ShareDeps = {}): Promis
     out("Not uploaded. The file is still on this computer.\n");
     return 0;
   }
-  const uploaded = await (deps.upload ?? uploadSecretGist)(file, `Atomic Agent chat: ${chat.title}`);
+  const uploaded = await (deps.upload ?? uploadSecretGist)(file, `Eitny Agent chat: ${chat.title}`);
   if (!uploaded.ok) {
     err(`Not uploaded: ${uploaded.error}\n`);
     return 1;

@@ -18,12 +18,12 @@ async function main() {
   const { url, startedByUs, embedUrl } = await bringUpDaemon(log);
 
   const extraEnv = {};
-  if (url) extraEnv.ATOMIC_AGENT_EVAL_LLAMA_URL = url;
-  if (embedUrl) extraEnv.ATOMIC_AGENT_EVAL_EMBED_URL = embedUrl;
+  if (url) extraEnv.EITNY_AGENT_EVAL_LLAMA_URL = url;
+  if (embedUrl) extraEnv.EITNY_AGENT_EVAL_EMBED_URL = embedUrl;
 
   let exitCode = 1;
   try {
-    log(`spawning vitest (profiles=${process.env.ATOMIC_AGENT_LONGMEMEVAL_PROFILES ?? "all"})`);
+    log(`spawning vitest (profiles=${process.env.EITNY_AGENT_LONGMEMEVAL_PROFILES ?? "all"})`);
     exitCode = await runVitest({
       filter: ["-t", "LongMemEval — multi-profile"],
       extraEnv,

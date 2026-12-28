@@ -4,7 +4,7 @@
  *
  * Heuristic checks run offline. Embedding checks need the embedding
  * daemon (default port 19092):
- *   atomic-agent models start
+ *   eitny-agent models start
  *
  * Usage:
  *   npm run probe:embedding-gate
@@ -86,7 +86,7 @@ async function main(): Promise<number> {
   console.log(`  port ${port}: ${health}`);
   if (health !== "ok") {
     console.log(
-      "\n  Start embedding daemon: atomic-agent models start  (or TUI Models tab)\n",
+      "\n  Start embedding daemon: eitny-agent models start  (or TUI Models tab)\n",
     );
     return 1;
   }

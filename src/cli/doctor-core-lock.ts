@@ -4,8 +4,8 @@ import { isAbsolute, join, resolve } from "node:path";
 import type { DoctorContext, DoctorFinding } from "./doctor-checks.js";
 
 /**
- * ATO-1233 — a leftover Atomic Core lock. Each Core version keeps
- * `<models>/core/versions/<v>/data/atomic-core/instance.lock`; a lock that
+ * ATO-1233 — a leftover Eitny Core lock. Each Core version keeps
+ * `<models>/core/versions/<v>/data/eitny-core/instance.lock`; a lock that
  * says "ready" but names another folder (copied or moved with the state
  * dir) or a process that is gone made `models update` fail with "Atomic
  * Core version, protocol or ownership changed". The agent now reconnects
@@ -47,7 +47,7 @@ export function checkCoreLocks(ctx: DoctorContext): DoctorFinding[] {
   const out: DoctorFinding[] = [];
   for (const version of readdirSync(versions)) {
     const dataDir = join(versions, version, "data");
-    const lockPath = join(dataDir, "atomic-core", "instance.lock");
+    const lockPath = join(dataDir, "eitny-core", "instance.lock");
     if (!existsSync(lockPath)) continue;
     let lock: LockFile;
     try {
@@ -61,16 +61,16 @@ export function checkCoreLocks(ctx: DoctorContext): DoctorFinding[] {
     const otherFolder = folder !== "" && canonical(folder) !== canonical(dataDir);
     const dead = typeof lock.pid === "number" && !ctx.pidAlive(lock.pid);
     if (!otherFolder && !dead) {
-      out.push({ check: "core", status: "ok", message: `Atomic Core ${version}: its lock belongs to this folder` });
+      out.push({ check: "core", status: "ok", message: `Eitny Core ${version}: its lock belongs to this folder` });
       continue;
     }
     const why = otherFolder ? `it names another folder (${folder})` : `its process (${String(lock.pid)}) is gone`;
     out.push({
       check: "core",
       status: "warn",
-      message: `Atomic Core ${version} has a leftover lock: ${why}. It can make the engine install fail with "ownership changed".`,
+      message: `Eitny Core ${version} has a leftover lock: ${why}. It can make the engine install fail with "ownership changed".`,
       fix: {
-        describe: `move ${lockPath} aside, so Atomic Core writes a fresh one at its next start`,
+        describe: `move ${lockPath} aside, so Eitny Core writes a fresh one at its next start`,
         file: () => renameSync(lockPath, `${lockPath}.stale-${ctx.now().toISOString().replace(/[:.]/g, "-")}`),
       },
     });

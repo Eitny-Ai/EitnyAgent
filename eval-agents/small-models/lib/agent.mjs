@@ -1,4 +1,4 @@
-// Drives `atomic-agent run` headless for one bench run: fresh state dir,
+// Drives `eitny-agent run` headless for one bench run: fresh state dir,
 // seeded config pointing at an external llama-server, one or more user turns.
 //
 // Multi-turn: `run` reads stdin with readline and drops lines that arrive
@@ -11,7 +11,7 @@ import { join, resolve } from "node:path";
 
 /**
  * `--agent` accepts either a checkout (we run `<checkout>/dist/cli/index.js`
- * with this Node) or an executable (an installed `atomic-agent` binary).
+ * with this Node) or an executable (an installed `eitny-agent` binary).
  * Returns { cmd, args, label } or throws with a plain-language reason.
  */
 export function resolveAgentCommand(agentPath) {
@@ -63,12 +63,12 @@ export function seedStateDir(stateDir, config) {
 export function agentEnv(stateDir, extra = {}) {
   const env = { ...process.env };
   // Never inherit a developer's real state dir or llama URL overrides.
-  delete env.ATOMIC_AGENT_EVAL_LLAMA_URL;
+  delete env.EITNY_AGENT_EVAL_LLAMA_URL;
   return {
     ...env,
-    ATOMIC_AGENT_STATE_DIR: stateDir,
-    ATOMIC_AGENT_ANALYTICS: "off",
-    ATOMIC_AGENT_LLAMA_REQUEST_TIMEOUT_MS: process.env.ATOMIC_AGENT_LLAMA_REQUEST_TIMEOUT_MS ?? "1800000",
+    EITNY_AGENT_STATE_DIR: stateDir,
+    EITNY_AGENT_ANALYTICS: "off",
+    EITNY_AGENT_LLAMA_REQUEST_TIMEOUT_MS: process.env.EITNY_AGENT_LLAMA_REQUEST_TIMEOUT_MS ?? "1800000",
     FORCE_COLOR: "0",
     NO_COLOR: "1",
     PYTHONDONTWRITEBYTECODE: "",

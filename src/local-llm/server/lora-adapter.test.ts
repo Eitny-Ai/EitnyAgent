@@ -121,7 +121,7 @@ describe("buildLlamaServerArgs with a LoRA adapter", () => {
     expect(args).toContain("--mmproj");
   });
 
-  it("reaches Atomic Core through extra_args, which keeps --lora rather than owning it", () => {
+  it("reaches Eitny Core through extra_args, which keeps --lora rather than owning it", () => {
     const args = buildLlamaServerArgs({ ...baseOpts, loraAdapter: { path: "/a dir/style.gguf" } }, MODEL, "qwen-3.5-4b");
     expect(coreLoadOverrides(args).extra_args).toContain('"--lora" "/a dir/style.gguf"');
   });

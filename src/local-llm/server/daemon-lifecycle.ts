@@ -369,7 +369,7 @@ export function throughputBasis(
   launch: { contextSize: number; fitsDevice: boolean | null },
   engine?: ManagedEngine,
 ): string {
-  // Under Atomic Core the build is the backend Core installed (its tag and
+  // Under Eitny Core the build is the backend Core installed (its tag and
   // install time), not the agent's own llama.cpp: a speed measured on one
   // is never carried over to the other.
   const backend = readBackendVersion(dataDir, engine);
@@ -1123,7 +1123,7 @@ export interface DaemonStatus {
   healthy: boolean;
   loading: boolean;
   /**
-   * Atomic Core stopped unexpectedly and this model server outlived it.
+   * Eitny Core stopped unexpectedly and this model server outlived it.
    * It still serves; the next start or stop restarts Core to reap it.
    */
   coreOrphaned?: boolean;
@@ -1131,7 +1131,7 @@ export interface DaemonStatus {
    * A server answers `/health` on the session's port but rejects the
    * session's key (401/403 on the key-guarded `/props`): a stale or
    * another llama-server holds the port. Never `healthy`; real requests
-   * would fail with 401. Only checked for Atomic Core sessions.
+   * would fail with 401. Only checked for Eitny Core sessions.
    */
   authMismatch?: boolean;
 }
@@ -1157,7 +1157,7 @@ export async function probeLlamaHealth(
 
 /**
  * `/health` answers without a key, so a stale or foreign llama-server on
- * an Atomic Core session's port used to read healthy while every real
+ * an Eitny Core session's port used to read healthy while every real
  * request failed with 401. After a passing `/health`, ask the key-guarded
  * `/props` with the session's own key (llama.cpp exempts `/v1/models`
  * from `--api-key`, so that would prove nothing). Only an explicit
@@ -1322,7 +1322,7 @@ export interface DaemonStartResult {
    */
   autoContextCeiling?: number | null;
   /**
-   * Atomic Core only: a projector was requested but Core had to load the
+   * Eitny Core only: a projector was requested but Core had to load the
    * model without it (its session reports no mmproj), so vision is off.
    */
   projectorDropped?: boolean;
@@ -1336,7 +1336,7 @@ export interface DaemonStartResult {
  * The throughput half of a start, once the server answers: the speed an
  * earlier start measured on the same launch (`knownSpeed`) is stamped for
  * this daemon, otherwise one probe measures it (`probe`), and its record
- * is written next to the pid file. Shared by both engines: an Atomic Core
+ * is written next to the pid file. Shared by both engines: an Eitny Core
  * session is a llama-server on the managed port behind the session's key.
  * Returns the speed, or `null` when it stays unknown.
  */
@@ -1418,7 +1418,7 @@ async function startDaemonNow(
   const { binaryName } = resolvePlatformAsset();
   const binPath = resolveServerBinPath(opts.dataDir, binaryName, opts.engine);
   if (!existsSync(binPath)) {
-    throw new Error("backend not downloaded; run 'atomic-agent models update'");
+    throw new Error("backend not downloaded; run 'eitny-agent models update'");
   }
   // ATO-116: a build stamped for a newer macOS than this Mac's is refused
   // by dyld before it prints a line; say so instead of a crash or timeout.
@@ -1432,7 +1432,7 @@ async function startDaemonNow(
   if (!existsSync(modelPath)) {
     if (model.localPath) throw new Error(`model ${opts.modelId} file not found: ${model.localPath}`);
     // ATO-2503: a models folder on an unplugged disk says so.
-    throw missingModelError(`model ${opts.modelId} not downloaded; run 'atomic-agent models pull ${opts.modelId}'`);
+    throw missingModelError(`model ${opts.modelId} not downloaded; run 'eitny-agent models pull ${opts.modelId}'`);
   }
   if (opts.loraAdapter) {
     const problem =
@@ -1449,7 +1449,7 @@ async function startDaemonNow(
   // operators splitting across GPUs can pin `contextSize` explicitly.
   // One `--list-devices` for the whole launch: the device pick and the
   // context fit below read the same table (`deviceTableOnce`). Under
-  // Atomic Core it is Core's own llama-server, run as Core runs it.
+  // Eitny Core it is Core's own llama-server, run as Core runs it.
   const listDevices = opts.listDevices ?? managedDeviceTable(opts.dataDir, opts.engine);
   const device = await resolveManagedDevice(binPath, opts.device, {
     // RPC peers are devices too: an auto pick of one local GPU would emit
@@ -1593,7 +1593,7 @@ async function startDaemonNow(
     }),
   });
   // ATO-2424: a draft model only takes what the fitted window left; under
-  // Atomic Core, on the CPU or with no room it stays off and says why.
+  // Eitny Core, on the CPU or with no room it stays off and says why.
   const draft = resolveDraftLaunch({
     dataDir: opts.dataDir,
     preference: opts.draftModel ?? readConfiguredDraftModel(),
@@ -1675,28 +1675,28 @@ async function startDaemonNow(
           : "")
       : "";
   const launchNotes = [
-    `[atomic-agent] launch: model ${model.id}` +
+    `[eitny-agent] launch: model ${model.id}` +
       (header
         ? ` (${header.architecture}, ${header.blockCount ?? "?"} layers, trained context ${header.contextLength ?? "?"})`
         : " (header unreadable)"),
-    `[atomic-agent] launch: --ctx-size ${contextSize || "(llama.cpp default)"}` +
+    `[eitny-agent] launch: --ctx-size ${contextSize || "(llama.cpp default)"}` +
       (kvLayout ? " fitted from the model's KV layout" : " fitted from the file-size fallback") +
       (contextNote ? `, ${contextNote}` : ""),
-    ...(reserveNote ? [`[atomic-agent] launch: ${reserveNote}`] : []),
+    ...(reserveNote ? [`[eitny-agent] launch: ${reserveNote}`] : []),
     ...(opts.offloadShrink
       ? [
-          `[atomic-agent] launch: shrunk --ctx-size ${opts.offloadShrink.from} to ${opts.offloadShrink.to}` +
+          `[eitny-agent] launch: shrunk --ctx-size ${opts.offloadShrink.from} to ${opts.offloadShrink.to}` +
             ` because ${opts.offloadShrink.offloaded}/${opts.offloadShrink.total} layers on GPU`,
         ]
       : []),
-    `[atomic-agent] launch: ${swaFull.reason}`,
-    `[atomic-agent] launch: ${cpuMoe.reason}`,
-    ...(draft ? [`[atomic-agent] launch: ${draft.reason}`] : []),
-    `[atomic-agent] launch: prefix reuse ${effectivePrefixReuse ?? "unknown"}${reuseWhy}`,
+    `[eitny-agent] launch: ${swaFull.reason}`,
+    `[eitny-agent] launch: ${cpuMoe.reason}`,
+    ...(draft ? [`[eitny-agent] launch: ${draft.reason}`] : []),
+    `[eitny-agent] launch: prefix reuse ${effectivePrefixReuse ?? "unknown"}${reuseWhy}`,
     "",
   ].join("\n");
 
-  if (opts.engine === "atomic-core") {
+  if (opts.engine === "eitny-core") {
     // Core appends its llama-server's output to the `logPath` the load
     // names, which is this same log (`loadCoreSession`), so `models status`
     // and the supervisor read Core's out-of-memory errors where they read
@@ -2063,7 +2063,7 @@ export interface EmbeddingDaemonStartOptions {
   /** Same as `DaemonStartOptions.apiKey`; both daemons share one key. */
   apiKey?: string;
   /**
-   * A model that runs in Atomic Core's embedding module may need a stock
+   * A model that runs in Eitny Core's embedding module may need a stock
    * llama.cpp build installed first: called when that download starts,
    * then with its progress.
    */
@@ -2073,7 +2073,7 @@ export interface EmbeddingDaemonStartOptions {
 
 /** Why a Core-module embedding model cannot start on the llama-server engine. */
 export function coreEmbeddingEngineRequired(modelName: string): string {
-  return `${modelName} runs on the Atomic Core engine; switch with \`atomic-agent models engine atomic-core\``;
+  return `${modelName} runs on the Eitny Core engine; switch with \`eitny-agent models engine eitny-core\``;
 }
 
 /**
@@ -2134,7 +2134,7 @@ export async function startEmbeddingDaemon(
   const { binaryName } = resolvePlatformAsset();
   const binPath = resolveServerBinPath(opts.dataDir, binaryName, opts.engine);
   if (!existsSync(binPath)) {
-    throw new Error("backend not downloaded; run 'atomic-agent models update'");
+    throw new Error("backend not downloaded; run 'eitny-agent models update'");
   }
   // ATO-116: a build stamped for a newer macOS than this Mac's is refused
   // by dyld before it prints a line; say so instead of a crash or timeout.
@@ -2148,7 +2148,7 @@ export async function startEmbeddingDaemon(
   );
   if (!existsSync(modelPath)) {
     throw missingModelError(
-      `embedding model ${opts.modelId} not downloaded; run 'atomic-agent models pull-embedding ${opts.modelId}'`,
+      `embedding model ${opts.modelId} not downloaded; run 'eitny-agent models pull-embedding ${opts.modelId}'`,
     );
   }
 
@@ -2160,7 +2160,7 @@ export async function startEmbeddingDaemon(
     resolveManagedServerApiKey(opts.dataDir, readConfiguredApiKey());
   const args = buildEmbeddingServerArgs({ ...opts, device }, modelPath);
 
-  if (opts.engine === "atomic-core") {
+  if (opts.engine === "eitny-core") {
     const session = await loadCoreSession(opts.dataDir, {
       role: "embedding", modelId: model.id, modelPath, port: opts.port, args,
       ...(opts.signal ? { signal: opts.signal } : {}),
@@ -2211,7 +2211,7 @@ export async function startEmbeddingDaemon(
 }
 
 /**
- * A model that only Atomic Core's embedding module runs: Core spawns and
+ * A model that only Eitny Core's embedding module runs: Core spawns and
  * owns its llama-server on a port of its choosing, so no pid file, port
  * or device applies. Fails at once on the llama-server engine.
  */
@@ -2219,13 +2219,13 @@ async function startCoreModuleEmbedding(
   opts: EmbeddingDaemonStartOptions,
 ): Promise<{ pid: number; port?: number }> {
   const model = getEmbeddingModelDef(opts.modelId);
-  if (opts.engine !== "atomic-core") {
+  if (opts.engine !== "eitny-core") {
     throw new Error(coreEmbeddingEngineRequired(model.name));
   }
   const modelPath = resolveModelFilePath(opts.dataDir, model.id, model.filename);
   if (!existsSync(modelPath)) {
     throw missingModelError(
-      `embedding model ${opts.modelId} not downloaded; run 'atomic-agent models pull-embedding ${opts.modelId}'`,
+      `embedding model ${opts.modelId} not downloaded; run 'eitny-agent models pull-embedding ${opts.modelId}'`,
     );
   }
   const status = await startCoreEmbedding(opts.dataDir, {
@@ -2423,7 +2423,7 @@ export async function getEmbeddingDaemonStatus(
  *
  * Lifecycle pairing: `stopBoth` always tries to kill both pid files,
  * regardless of which one is actually alive, so a half-broken state
- * is recoverable with a single `atomic-agent models stop`.
+ * is recoverable with a single `eitny-agent models stop`.
  */
 export interface StartBothResult {
   chat: DaemonStartResult;

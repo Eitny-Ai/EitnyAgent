@@ -17,12 +17,12 @@ let port: number;
 
 function writeLock(instanceId: string): void {
   const data = coreDataDir(root, CORE_VERSION);
-  mkdirSync(join(data, "atomic-core"), { recursive: true });
-  writeFileSync(join(data, "atomic-core", "instance.lock"), JSON.stringify({
+  mkdirSync(join(data, "eitny-core"), { recursive: true });
+  writeFileSync(join(data, "eitny-core", "instance.lock"), JSON.stringify({
     state: "ready", instance_id: instanceId, version: CORE_VERSION, protocol: CORE_PROTOCOL,
     data_folder: data, control_host: "127.0.0.1", control_port: port,
   }));
-  writeFileSync(join(data, "atomic-core", "control-token"), "token");
+  writeFileSync(join(data, "eitny-core", "control-token"), "token");
 }
 
 beforeEach(async () => {

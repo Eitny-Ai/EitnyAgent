@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import type { AtomicAgentConfig } from "../../config/index.js";
+import type { EitnyAgentConfig } from "../../config/index.js";
 import {
   openPerCallHeartbeatStore,
   parseQuietHours,
@@ -32,7 +32,7 @@ import type { AgentRuntime } from "../runtime-contract.js";
 import { createPushTaskReportSink, readCurrentPushConfig } from "../../notifications/index.js";
 
 export function createRuntimeTaskStores(args: {
-  config: Pick<AtomicAgentConfig, "paths" | "tasks">;
+  config: Pick<EitnyAgentConfig, "paths" | "tasks">;
   logger: StructuredLogger;
 }): { taskStore: TaskStore; webhookSessionStore: WebhookSessionStore } {
   const { config, logger } = args;
@@ -66,7 +66,7 @@ export function createRuntimeTaskStores(args: {
 }
 
 export function createRuntimeTaskRunner(args: {
-  config: Pick<AtomicAgentConfig, "agent" | "tasks" | "paths" | "statusSnapshot">;
+  config: Pick<EitnyAgentConfig, "agent" | "tasks" | "paths" | "statusSnapshot">;
   taskStore: TaskStore;
   runTurn: TaskRunnerRuntime["runTurn"];
   sessionStore: Pick<SessionStore, "load" | "save" | "readTurnProgress" | "clearTurnProgress">
@@ -178,7 +178,7 @@ function routeTaskReports(sinks: {
  * about and treated as off rather than holding reports forever.
  */
 function createTaskReportSink(args: {
-  config: Pick<AtomicAgentConfig, "tasks" | "paths">;
+  config: Pick<EitnyAgentConfig, "tasks" | "paths">;
   resolveTelegram: () => TelegramChannel | null;
   logger: StructuredLogger;
 }): TaskReportSink {
@@ -218,12 +218,12 @@ function createTaskReportSink(args: {
 
 /**
  * The sleep inhibitor for tasks and turns (ATO-592), from
- * `ATOMIC_AGENT_TASKS_KEEP_AWAKE`. Default off; a value that is not
+ * `EITNY_AGENT_TASKS_KEEP_AWAKE`. Default off; a value that is not
  * `off` / `while-working` (the removed `always` included) is warned
  * about and treated as off.
  */
 export function createRuntimeKeepAwake(args: {
-  config: Pick<AtomicAgentConfig, "tasks">;
+  config: Pick<EitnyAgentConfig, "tasks">;
   logger: StructuredLogger;
   platform?: NodeJS.Platform;
 }): KeepAwake {
@@ -247,7 +247,7 @@ export function createRuntimeKeepAwake(args: {
 }
 
 export function createRuntimeScheduler(args: {
-  config: Pick<AtomicAgentConfig, "tasks" | "paths" | "fileTriggers">;
+  config: Pick<EitnyAgentConfig, "tasks" | "paths" | "fileTriggers">;
   taskRunner: TaskRunner;
   logger: StructuredLogger;
   metrics: AgentMetrics;

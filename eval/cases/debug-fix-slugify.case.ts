@@ -16,7 +16,7 @@ const SLUG_TEST = [
   "",
   "describe(\"slugify\", () => {",
   "  it(\"normalizes titles for URLs\", () => {",
-  "    expect(slugify(\"  Hello Atomic Agent  \")).toBe(\"hello-atomic-agent\");",
+  "    expect(slugify(\"  Hello Eitny Agent  \")).toBe(\"hello-eitny-agent\");",
   "    expect(slugify(\"Retry, Repair, Repeat!\")).toBe(\"retry-repair-repeat\");",
   "  });",
   "});",

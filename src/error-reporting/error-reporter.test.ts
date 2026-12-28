@@ -34,10 +34,10 @@ describe("captureError", () => {
     expect(captured).toHaveLength(0);
   });
 
-  it("drops Atomic Chat not running, also when wrapped (ATO-1278)", () => {
+  it("drops EitnyChat not running, also when wrapped (ATO-1278)", () => {
     const { client, captured } = fakeClient();
-    const inner = Object.assign(new Error("Atomic Chat is not running."), {
-      name: "AtomicChatNotRunningError",
+    const inner = Object.assign(new Error("EitnyChat is not running."), {
+      name: "EitnyChatNotRunningError",
     });
     captureError(client, inner, { source: "llm_failure", category: "transport" });
     const wrapped = new Error("turn failed", { cause: inner });
@@ -218,7 +218,7 @@ describe("createUncaughtExceptionHandler: loopback reset", () => {
   it("under survive, a raw read reset marked by the pool neither exits nor reports", async () => {
     const { handler, exit, captured } = harness("survive");
     const err = rawReadReset();
-    Object.defineProperty(err, Symbol.for("atomic-agent.loopbackPeer"), { value: true });
+    Object.defineProperty(err, Symbol.for("eitny-agent.loopbackPeer"), { value: true });
     handler(err);
     await settle();
     expect(exit).not.toHaveBeenCalled();

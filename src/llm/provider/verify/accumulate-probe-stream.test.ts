@@ -45,14 +45,14 @@ describe("accumulateProbeStream", () => {
   it("assembles a native tool call split across deltas", () => {
     const observation = accumulateProbeStream(
       sse(
-        toolCallChunk({ name: "atomic_contract_probe", arguments: '{"ok"' }),
+        toolCallChunk({ name: "eitny_contract_probe", arguments: '{"ok"' }),
         toolCallChunk({ arguments: ":true}" }),
         toolCallChunk({}, "tool_calls"),
         "[DONE]",
       ),
     );
     expect(observation.toolCalls).toEqual([
-      { index: 0, name: "atomic_contract_probe", arguments: '{"ok":true}' },
+      { index: 0, name: "eitny_contract_probe", arguments: '{"ok":true}' },
     ]);
     expect(observation.sawToolCallDelta).toBe(true);
     expect(observation.terminalObserved).toBe(true);
@@ -78,12 +78,12 @@ describe("accumulateProbeStream", () => {
     // Anthropic-compatible endpoints resend the full name every delta.
     const observation = accumulateProbeStream(
       sse(
-        toolCallChunk({ name: "atomic_contract_probe", arguments: "{" }),
-        toolCallChunk({ name: "atomic_contract_probe", arguments: "}" }),
+        toolCallChunk({ name: "eitny_contract_probe", arguments: "{" }),
+        toolCallChunk({ name: "eitny_contract_probe", arguments: "}" }),
         toolCallChunk({}, "tool_calls"),
       ),
     );
-    expect(observation.toolCalls[0]?.name).toBe("atomic_contract_probe");
+    expect(observation.toolCalls[0]?.name).toBe("eitny_contract_probe");
   });
 
   it("collects plain assistant text and its finish reason", () => {
@@ -101,7 +101,7 @@ describe("accumulateProbeStream", () => {
 
   it("reports no terminal signal when the body simply stops", () => {
     const observation = accumulateProbeStream(
-      sse(toolCallChunk({ name: "atomic_contract_probe", arguments: '{"ok"' })),
+      sse(toolCallChunk({ name: "eitny_contract_probe", arguments: '{"ok"' })),
     );
     expect(observation.terminalObserved).toBe(false);
     expect(observation.finishReason).toBeNull();

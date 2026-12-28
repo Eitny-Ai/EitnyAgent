@@ -20,7 +20,7 @@ const ARGS = [
   "--ctx-size", "65536",
 ];
 const FILE = { size: 17_900_000_000, mtimeMs: 1_700_000_000_000 };
-const fp = (args: readonly string[] = ARGS, engineBuild = "atomic-core|b1|cuda", modelFile = FILE) =>
+const fp = (args: readonly string[] = ARGS, engineBuild = "eitny-core|b1|cuda", modelFile = FILE) =>
   promptCacheFingerprint({ args, engineBuild, modelFile });
 
 describe("promptCacheFingerprint (ATO-456)", () => {
@@ -40,7 +40,7 @@ describe("promptCacheFingerprint (ATO-456)", () => {
     expect(fp(swap("-m", "/models/other.gguf"))).not.toBe(base);
     expect(fp([...ARGS, "--swa-full"])).not.toBe(base);
     expect(fp(ARGS.filter((a) => a !== "-kvu"))).not.toBe(base);
-    expect(fp(ARGS, "atomic-core|b2|cuda")).not.toBe(base);
+    expect(fp(ARGS, "eitny-core|b2|cuda")).not.toBe(base);
     expect(fp(ARGS, undefined, { ...FILE, mtimeMs: FILE.mtimeMs + 5_000 })).not.toBe(base);
   });
 

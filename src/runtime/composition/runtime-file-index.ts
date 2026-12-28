@@ -1,6 +1,6 @@
 import { join } from "node:path";
 
-import type { AtomicAgentConfig } from "../../config/config-schema.js";
+import type { EitnyAgentConfig } from "../../config/config-schema.js";
 import { isLocalServerUrl } from "../../llm/provider/openai/local-server-url.js";
 import type { MemoryStore } from "../../memory/memory-store.js";
 import type { StructuredLogger } from "../../tracing/structured-logger.js";
@@ -24,7 +24,7 @@ const FILE_INDEX_START_DELAY_MS = 15_000;
  *
  * Chunks are embedded with the model memory has attached now
  * (`MemoryStore.currentEmbeddingClient`, so a reattach carries over), and
- * only when that model is served on this machine (Atomic Core or a local
+ * only when that model is served on this machine (Eitny Core or a local
  * `llama-server`): file text never goes to a remote embedding endpoint.
  * Without it, search is FTS5 only. Scanned PDF pages, photos and audio
  * are read only while `vision.indexFiles` is on (ATO-2501, read live):
@@ -36,7 +36,7 @@ const FILE_INDEX_START_DELAY_MS = 15_000;
  * the setting is on at boot, files skipped earlier for want of a reader
  * are queued again. Vector candidates
  * come from `sqlite-vec` when that package is installed, and the best
- * hits are reranked only when `ATOMIC_AGENT_RERANK_URL` names a local
+ * hits are reranked only when `EITNY_AGENT_RERANK_URL` names a local
  * reranker (ATO-1052); both are off otherwise.
  *
  * An index that cannot open (a newer schema, a broken file) leaves the
@@ -44,11 +44,11 @@ const FILE_INDEX_START_DELAY_MS = 15_000;
  * registered. It never stops the boot.
  */
 export function createRuntimeFileIndex(args: {
-  config: Pick<AtomicAgentConfig, "paths" | "memory" | "localModels" | "vision">;
+  config: Pick<EitnyAgentConfig, "paths" | "memory" | "localModels" | "vision">;
   notesStore: Pick<MemoryStore, "currentEmbeddingClient">;
   logger: Pick<StructuredLogger, "warn">;
   /** The live config (`getConfig`), for `vision.indexFiles`. Default: the boot `config`. */
-  readConfig?: () => Pick<AtomicAgentConfig, "paths" | "vision">;
+  readConfig?: () => Pick<EitnyAgentConfig, "paths" | "vision">;
   /** A vision model on this machine, read per file (`createLocalVisionSlot().read`). */
   localVision?: () => VisionModel | undefined;
   startDelayMs?: number;
@@ -88,7 +88,7 @@ export function createRuntimeFileIndex(args: {
  * off, so the index skips them with the reason, as before.
  */
 export function fileIndexReaders(deps: {
-  readConfig: () => Pick<AtomicAgentConfig, "paths" | "vision">;
+  readConfig: () => Pick<EitnyAgentConfig, "paths" | "vision">;
   localVision: () => VisionModel | undefined;
   /** Test seam: where tesseract.js is loaded from. */
   tesseract?: Pick<TesseractOcrEngineOptions, "load" | "location">;

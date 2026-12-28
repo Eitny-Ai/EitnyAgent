@@ -14,7 +14,7 @@
  * on the same provider needs the rebuild.
  */
 
-import type { AtomicAgentConfig } from "../config/config-schema.js";
+import type { EitnyAgentConfig } from "../config/config-schema.js";
 import { getConfig } from "../config/index.js";
 import { LOCAL_PROVIDER_KIND } from "../config/llm-run-mode-config.js";
 import {
@@ -59,7 +59,7 @@ export type LlmSwitchOutcome = { ok: true } | { ok: false; error: string };
  */
 export function missingApiKey(
   entry: LlmProviderConfigEntry,
-  config: AtomicAgentConfig,
+  config: EitnyAgentConfig,
 ): { envVar: string | null } | null {
   const envVar = config.llm?.providers.find(
     (e) => e.id === entry.id,

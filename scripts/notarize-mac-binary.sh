@@ -37,7 +37,7 @@ else
   exit 1
 fi
 
-TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/atomic-notary-XXXXXX")"
+TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/eitny-notary-XXXXXX")"
 ZIP_PATH="${TMP_DIR}/$(basename "$BIN").notary.zip"
 trap 'rm -rf "$TMP_DIR"' EXIT
 

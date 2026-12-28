@@ -21,13 +21,13 @@ function disk(
   };
 }
 
-const MAC_RECORD = "/Users/op/Library/Application Support/Atomic Agent/state-dirs.json";
+const MAC_RECORD = "/Users/op/Library/Application Support/Eitny Agent/state-dirs.json";
 
 function mac(
   overrides: Partial<DetectDesktopSharingInput> = {},
 ): DetectDesktopSharingInput {
   return {
-    stateDir: "/Users/op/.atomic-agent",
+    stateDir: "/Users/op/.eitny-agent",
     homeDir: "/Users/op",
     platform: "darwin",
     env: {},
@@ -42,12 +42,12 @@ describe("detectDesktopSharing", () => {
     expect(result.signals).toEqual([]);
     expect(result.sharesStateDir).toBe(false);
     expect(result.legacyDir).toBeNull();
-    expect(result.stateDir).toBe("/Users/op/.atomic-agent");
+    expect(result.stateDir).toBe("/Users/op/.eitny-agent");
   });
 
   it("finds the desktop through its state-dirs.json record", () => {
     const result = detectDesktopSharing(
-      mac(disk([], { [MAC_RECORD]: JSON.stringify({ dirs: ["/Users/op/.atomic-agent"] }) })),
+      mac(disk([], { [MAC_RECORD]: JSON.stringify({ dirs: ["/Users/op/.eitny-agent"] }) })),
     );
     expect(result.signals).toEqual(["state-dirs-record"]);
     expect(result.sharesStateDir).toBe(true);
@@ -55,7 +55,7 @@ describe("detectDesktopSharing", () => {
 
   it("matches a recorded path with a trailing slash", () => {
     const result = detectDesktopSharing(
-      mac(disk([], { [MAC_RECORD]: JSON.stringify({ dirs: ["/Users/op/.atomic-agent/"] }) })),
+      mac(disk([], { [MAC_RECORD]: JSON.stringify({ dirs: ["/Users/op/.eitny-agent/"] }) })),
     );
     expect(result.sharesStateDir).toBe(true);
   });
@@ -75,8 +75,8 @@ describe("detectDesktopSharing", () => {
     }
   });
 
-  it("compares against ATOMIC_AGENT_STATE_DIR, not the default folder", () => {
-    const record = JSON.stringify({ dirs: ["/Users/op/.atomic-agent"] });
+  it("compares against EITNY_AGENT_STATE_DIR, not the default folder", () => {
+    const record = JSON.stringify({ dirs: ["/Users/op/.eitny-agent"] });
     const custom = detectDesktopSharing(
       mac({ stateDir: "/Volumes/work/agent", ...disk([], { [MAC_RECORD]: record }) }),
     );
@@ -93,7 +93,7 @@ describe("detectDesktopSharing", () => {
   });
 
   it("finds the app in /Applications or ~/Applications on macOS", () => {
-    for (const app of ["/Applications/Atomic Agent.app", "/Users/op/Applications/Atomic Agent.app"]) {
+    for (const app of ["/Applications/Eitny Agent.app", "/Users/op/Applications/Eitny Agent.app"]) {
       const result = detectDesktopSharing(mac(disk([app])));
       expect(result.signals).toEqual(["app-installed"]);
       expect(result.sharesStateDir).toBe(true);
@@ -102,30 +102,30 @@ describe("detectDesktopSharing", () => {
 
   it("does not claim an installed app shares a custom state folder it never recorded", () => {
     const result = detectDesktopSharing(
-      mac({ stateDir: "/Volumes/work/agent", ...disk(["/Applications/Atomic Agent.app"]) }),
+      mac({ stateDir: "/Volumes/work/agent", ...disk(["/Applications/Eitny Agent.app"]) }),
     );
     expect(result.signals).toEqual(["app-installed"]);
     expect(result.sharesStateDir).toBe(false);
   });
 
   it("reports the legacy folder without calling it shared", () => {
-    const result = detectDesktopSharing(mac(disk(["/Users/op/.atomic-agent-desktop"])));
+    const result = detectDesktopSharing(mac(disk(["/Users/op/.eitny-agent-desktop"])));
     expect(result.signals).toEqual(["legacy-dir"]);
     expect(result.sharesStateDir).toBe(false);
-    expect(result.legacyDir).toBe("/Users/op/.atomic-agent-desktop");
+    expect(result.legacyDir).toBe("/Users/op/.eitny-agent-desktop");
   });
 
   it("does not report the legacy folder as left in place when it is the folder being removed", () => {
     const result = detectDesktopSharing(
-      mac({ stateDir: "/Users/op/.atomic-agent-desktop", ...disk(["/Users/op/.atomic-agent-desktop"]) }),
+      mac({ stateDir: "/Users/op/.eitny-agent-desktop", ...disk(["/Users/op/.eitny-agent-desktop"]) }),
     );
     expect(result.legacyDir).toBeNull();
   });
 
   it("reads %APPDATA% and %LOCALAPPDATA% on Windows, ignoring case", () => {
-    const record = "C:\\Users\\op\\AppData\\Roaming\\Atomic Agent\\state-dirs.json";
+    const record = "C:\\Users\\op\\AppData\\Roaming\\Eitny Agent\\state-dirs.json";
     const base: DetectDesktopSharingInput = {
-      stateDir: "C:\\Users\\op\\.atomic-agent",
+      stateDir: "C:\\Users\\op\\.eitny-agent",
       homeDir: "C:\\Users\\op",
       platform: "win32",
       env: {
@@ -135,14 +135,14 @@ describe("detectDesktopSharing", () => {
     };
     const recorded = detectDesktopSharing({
       ...base,
-      ...disk([], { [record]: JSON.stringify({ dirs: ["c:\\users\\OP\\.atomic-agent"] }) }),
+      ...disk([], { [record]: JSON.stringify({ dirs: ["c:\\users\\OP\\.eitny-agent"] }) }),
     });
     expect(recorded.signals).toEqual(["state-dirs-record"]);
     expect(recorded.sharesStateDir).toBe(true);
 
     const installed = detectDesktopSharing({
       ...base,
-      ...disk(["C:\\Users\\op\\AppData\\Local\\Programs\\Atomic Agent"]),
+      ...disk(["C:\\Users\\op\\AppData\\Local\\Programs\\Eitny Agent"]),
     });
     expect(installed.signals).toEqual(["app-installed"]);
     expect(installed.sharesStateDir).toBe(true);
@@ -150,23 +150,23 @@ describe("detectDesktopSharing", () => {
 
   it("reads $XDG_CONFIG_HOME on Linux and falls back to ~/.config", () => {
     const base: DetectDesktopSharingInput = {
-      stateDir: "/home/op/.atomic-agent",
+      stateDir: "/home/op/.eitny-agent",
       homeDir: "/home/op",
       platform: "linux",
       env: { XDG_CONFIG_HOME: "/home/op/xdg" },
     };
-    const record = JSON.stringify({ dirs: ["/home/op/.atomic-agent"] });
+    const record = JSON.stringify({ dirs: ["/home/op/.eitny-agent"] });
     expect(
       detectDesktopSharing({
         ...base,
-        ...disk([], { "/home/op/xdg/Atomic Agent/state-dirs.json": record }),
+        ...disk([], { "/home/op/xdg/Eitny Agent/state-dirs.json": record }),
       }).sharesStateDir,
     ).toBe(true);
     expect(
       detectDesktopSharing({
         ...base,
         env: {},
-        ...disk([], { "/home/op/.config/Atomic Agent/state-dirs.json": record }),
+        ...disk([], { "/home/op/.config/Eitny Agent/state-dirs.json": record }),
       }).sharesStateDir,
     ).toBe(true);
   });

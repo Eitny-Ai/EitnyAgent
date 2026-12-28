@@ -5,12 +5,12 @@
  * `.github/workflows/windows-packages.yml` ships them when a release is
  * published. No I/O here, so `windows-packaging.test.ts` can cover it.
  *
- *   scoop bucket add atomicbot https://github.com/AtomicBot-ai/scoop-bucket
- *   scoop install atomicbot/atomic-agent          # CLI: atomic-agent and atag
- *   winget install AtomicBot.AtomicAgent          # desktop app
- *   winget install AtomicBot.AtomicAgent.CLI      # CLI: atomic-agent
+ *   scoop bucket add eitny https://github.com/EitnyAi/scoop-bucket
+ *   scoop install eitny/eitny-agent          # CLI: eitny-agent and atag
+ *   winget install Eitny.EitnyAgent          # desktop app
+ *   winget install Eitny.EitnyAgent.CLI      # CLI: eitny-agent
  *
- * Both CLI packages unpack the release's `atomic-agent-win32-x64.zip` (the
+ * Both CLI packages unpack the release's `eitny-agent-win32-x64.zip` (the
  * archive install.ps1 fetches) as a whole, because the runtime resolves
  * grammars\, vendor\, starter-skills\ and node_modules\ next to
  * `process.execPath`. For the same reason the winget CLI package sets
@@ -24,16 +24,16 @@
  * the app's own updater.
  */
 
-export const GITHUB_REPO = "AtomicBot-ai/atomic-agent";
-export const SCOOP_BUCKET_REPO = "AtomicBot-ai/scoop-bucket";
-export const SCOOP_MANIFEST_PATH = "bucket/atomic-agent.json";
-export const WINGET_DESKTOP_ID = "AtomicBot.AtomicAgent";
-export const WINGET_CLI_ID = "AtomicBot.AtomicAgent.CLI";
+export const GITHUB_REPO = "EitnyAi/EitnyAgent";
+export const SCOOP_BUCKET_REPO = "EitnyAi/scoop-bucket";
+export const SCOOP_MANIFEST_PATH = "bucket/eitny-agent.json";
+export const WINGET_DESKTOP_ID = "Eitny.EitnyAgent";
+export const WINGET_CLI_ID = "Eitny.EitnyAgent.CLI";
 export const WINGET_MANIFEST_VERSION = "1.6.0";
-export const CLI_ZIP = "atomic-agent-win32-x64.zip";
+export const CLI_ZIP = "eitny-agent-win32-x64.zip";
 
-const HOMEPAGE = "https://atomicagent.io";
-const PUBLISHER = "Atomic Bot";
+const HOMEPAGE = "https://github.com/EitnyAi/EitnyAgent";
+const PUBLISHER = "Eitny";
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const SHA256 = /^[0-9a-f]{64}$/;
 
@@ -61,7 +61,7 @@ export function releaseUrl(tag: string, file: string): string {
 
 /** The desktop's NSIS installer (desktop/electron-builder.cjs, `win.artifactName`). */
 export function desktopInstaller(version: string, arch: WinArch): string {
-  return `Atomic-Agent-Setup-${version}-${arch}.exe`;
+  return `Eitny-Agent-Setup-${version}-${arch}.exe`;
 }
 
 /** The hash of one `shasum -a 256` line (`<hash>  <name>`). */
@@ -100,17 +100,17 @@ export function renderScoopManifest(version: string, zipSha256: string): string 
   checkVersion(version);
   const manifest = {
     version,
-    description: "Local-first AI agent for the terminal (Atomic Agent CLI)",
+    description: "Local-first AI agent for the terminal (Eitny Agent CLI)",
     homepage: HOMEPAGE,
     license: "MIT",
-    notes: "Run atag (or atomic-agent). Data lives in ~\\.atomic-agent, shared with the desktop app.",
+    notes: "Run atag (or eitny-agent). Data lives in ~\\.eitny-agent, shared with the desktop app.",
     architecture: {
       "64bit": {
         url: releaseUrl(`v${version}`, CLI_ZIP),
         hash: checkHash(zipSha256, CLI_ZIP),
       },
     },
-    bin: ["atomic-agent.exe", ["atomic-agent.exe", "atag"]],
+    bin: ["eitny-agent.exe", ["eitny-agent.exe", "atag"]],
     checkver: {
       url: `https://github.com/${GITHUB_REPO}/releases.atom`,
       regex: "releases/tag/v([\\d.]+)\"",
@@ -244,18 +244,18 @@ export function renderWingetCli(version: string, zipSha256: string): WingetFile[
       "InstallerType: zip",
       "NestedInstallerType: portable",
       "NestedInstallerFiles:",
-      "- RelativeFilePath: atomic-agent.exe",
+      "- RelativeFilePath: eitny-agent.exe",
       // PATH, not a symlink: the exe finds its folders next to itself.
       "ArchiveBinariesDependOnPath: true",
       "Commands:",
-      "- atomic-agent",
+      "- eitny-agent",
       "UpgradeBehavior: install",
     ],
     [{ arch: "x64", url: releaseUrl(tag, CLI_ZIP), sha256: zipSha256 }],
   );
   const locale = localeFile(WINGET_CLI_ID, version, {
-    name: "Atomic Agent CLI",
-    moniker: "atomic-agent",
+    name: "Eitny Agent CLI",
+    moniker: "eitny-agent",
     short: "Local-first AI agent for the terminal",
     tag,
   });
@@ -290,8 +290,8 @@ export function renderWingetDesktop(
     installers,
   );
   const locale = localeFile(WINGET_DESKTOP_ID, version, {
-    name: "Atomic Agent",
-    moniker: "atomic-agent-desktop",
+    name: "Eitny Agent",
+    moniker: "eitny-agent-desktop",
     short: "Local-first AI agent desktop app",
     tag,
   });

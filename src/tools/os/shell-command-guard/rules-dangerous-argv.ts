@@ -722,12 +722,12 @@ const PLUGIN_CONSENT_FLAG_VERBS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * The agent granting itself plugin consent: `atomic-agent plugin
+ * The agent granting itself plugin consent: `eitny-agent plugin
  * allow-code x`, or `plugin install|update … --accept-code`. Consent
  * only ever comes from a person, so these ask every time whatever the
  * level below full trust, and no `shell` grant covers them. Matched on
  * the words after `plugin`, not on the binary name: the same command
- * also runs as `atag`, `npx atomic-agent` or `node dist/index.js`.
+ * also runs as `atag`, `npx eitny-agent` or `node dist/index.js`.
  */
 function matchPluginConsent(
   segments: readonly (readonly string[])[],
@@ -794,7 +794,7 @@ function isPlaceholderVerb(verb: string, fedByXargs: boolean): boolean {
 }
 
 /**
- * The agent touching saved keys through its own CLI: `atomic-agent
+ * The agent touching saved keys through its own CLI: `eitny-agent
  * config secrets get|set|unset NAME` (ATO-1639) and `config secrets
  * env|keychain` (ATO-1647). `get` prints the value from .env or the OS
  * keychain without naming either file, so the path-based state-secret
@@ -803,7 +803,7 @@ function isPlaceholderVerb(verb: string, fedByXargs: boolean): boolean {
  * `.env`, a downgrade a prompt injection could ask for. Only the desktop
  * app and a person run these; like plugin consent they ask every time
  * below full trust and no `shell` grant covers them. Matched on the
- * words after `config`, not the binary name (`atag`, `npx atomic-agent`,
+ * words after `config`, not the binary name (`atag`, `npx eitny-agent`,
  * `node dist/index.js`); options between the words are skipped. A word
  * only known when the line runs asks too: the subcommand (`secrets $S`),
  * the `config` or `secrets` word before a known or computed subcommand
@@ -863,7 +863,7 @@ function matchSecretsAccess(
 }
 
 /**
- * The agent approving its own learned skill draft (ATO-67): `atomic-agent
+ * The agent approving its own learned skill draft (ATO-67): `eitny-agent
  * skill learned approve <id>`. A draft is held because the turn that made
  * it read outside content, and only a person may let it become a live
  * skill, so this asks every time like `plugin allow-code`. Matched on the

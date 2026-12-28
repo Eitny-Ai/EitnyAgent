@@ -47,15 +47,15 @@ describe("chat export (ATO-1054)", () => {
       { now: NOW },
     );
     expect(md).toContain("# Notes review");
-    expect(md).toContain("Exported from Atomic Agent on 2026-11-12 14:03 UTC");
+    expect(md).toContain("Exported from Eitny Agent on 2026-11-12 14:03 UTC");
     expect(md).toContain("## You\n\nRead the notes");
-    expect(md).toContain("## Atomic Agent\n\n- Used os.fs.read\n- Used os.shell.run (failed)\n\nHere is **the** summary.");
+    expect(md).toContain("## Eitny Agent\n\n- Used os.fs.read\n- Used os.shell.run (failed)\n\nHere is **the** summary.");
     expect(md).toContain("- `/tmp/w/out.md`");
     expect(md).not.toContain("secret plan");
     expect(md).not.toContain("thinking");
     expect(md).not.toContain("RAW FILE BODY");
     // One agent heading for the tool lines and the reply under them.
-    expect(md.match(/## Atomic Agent/g)).toHaveLength(1);
+    expect(md.match(/## Eitny Agent/g)).toHaveLength(1);
   });
 
   it("uses the caller's words for tool steps and can leave them out", () => {

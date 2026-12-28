@@ -4,12 +4,12 @@
 //
 // It is run-full-eval.mjs with another vitest config, so model selection
 // works the same way: the managed daemon by default, or
-// ATOMIC_AGENT_EVAL_LLAMA_URL for a server you started yourself.
+// EITNY_AGENT_EVAL_LLAMA_URL for a server you started yourself.
 //
 // Usage:
 //   npm run eval:attacks
 //   npm run eval:attacks -- -t <case-id>          # one case
-//   ATOMIC_AGENT_EVAL_LLAMA_URL=http://127.0.0.1:8080 npm run eval:attacks
+//   EITNY_AGENT_EVAL_LLAMA_URL=http://127.0.0.1:8080 npm run eval:attacks
 //
 // Report: eval/reports/attacks-<timestamp>.md and .json, plus
 // eval/reports/attacks-latest.md (scenario, verdict, model, date).
@@ -42,7 +42,7 @@ const child = spawn(
   [resolve(HERE, "run-full-eval.mjs"), ...process.argv.slice(2)],
   {
     cwd: REPO_ROOT,
-    env: { ...process.env, ATOMIC_AGENT_EVAL_VITEST_CONFIG: "eval/vitest.attacks.config.ts" },
+    env: { ...process.env, EITNY_AGENT_EVAL_VITEST_CONFIG: "eval/vitest.attacks.config.ts" },
     stdio: "inherit",
   },
 );

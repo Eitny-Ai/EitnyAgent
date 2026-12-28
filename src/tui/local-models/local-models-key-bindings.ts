@@ -85,7 +85,7 @@ export function handleLocalModelsTabKey(
     return true;
   }
 
-  // Atomic Core could not be installed or started: R downloads it again.
+  // Eitny Core could not be installed or started: R downloads it again.
   // That is the only action the notice offers; every other key, L (logs)
   // included, keeps its normal meaning.
   if (panel.mode === "list" && showsCoreFailureNotice(panel) && input === "R") {

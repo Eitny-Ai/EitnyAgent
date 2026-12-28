@@ -1,6 +1,6 @@
 /**
  * ATO-1348: `models update` refused because another process holds the
- * engine operation lock must leave Atomic Core alone. The lock's holder
+ * engine operation lock must leave Eitny Core alone. The lock's holder
  * (Studio putting Core in place, a model load) may have just started a Core
  * it is about to use; a retire right after the refusal pulled it out from
  * under that caller. Any other failure still retires an idle Core.
@@ -42,14 +42,14 @@ describe("runLocalModelsUpdate when the engine is busy (ATO-1348)", () => {
 
   beforeEach(() => {
     stateDir = mkdtempSync(join(tmpdir(), "atomic-models-update-busy-"));
-    process.env.ATOMIC_AGENT_STATE_DIR = stateDir;
+    process.env.EITNY_AGENT_STATE_DIR = stateDir;
     resetConfigCache();
     writeUserConfigFileSync(getUserConfigPath(stateDir), {
       ...USER_CONFIG_DEFAULTS,
       localModels: {
         ...USER_CONFIG_DEFAULTS.localModels,
         mode: "managed",
-        managed: { ...USER_CONFIG_DEFAULTS.localModels.managed, engine: "atomic-core" },
+        managed: { ...USER_CONFIG_DEFAULTS.localModels.managed, engine: "eitny-core" },
       },
     });
     resetConfigCache();
@@ -65,7 +65,7 @@ describe("runLocalModelsUpdate when the engine is busy (ATO-1348)", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     rmSync(stateDir, { recursive: true, force: true });
-    delete process.env.ATOMIC_AGENT_STATE_DIR;
+    delete process.env.EITNY_AGENT_STATE_DIR;
     resetConfigCache();
   });
 

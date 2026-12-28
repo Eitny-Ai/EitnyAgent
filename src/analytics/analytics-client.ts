@@ -50,7 +50,7 @@ export interface AnalyticsClientOptions {
   /**
    * ATO-1247: this is our own machine or test run (see isTeamRun). Every
    * event then carries `test_run: true` and sets the person property
-   * `atomic_team: true`, so PostHog can leave it out of the metrics.
+   * `eitny_team: true`, so PostHog can leave it out of the metrics.
    */
   team?: boolean;
   /**
@@ -75,7 +75,7 @@ export interface AnalyticsClientOptions {
  *   - stamped with the `platform` OS tag (`darwin` / `linux` / `win32`);
  *   - stamped with the `app_version` tag (the running app version);
  *   - stamped with `arch` and `surface` (always; without dimensions the
- *     surface comes from `ATOMIC_AGENT_SURFACE`, else `cli`), and — when
+ *     surface comes from `EITNY_AGENT_SURFACE`, else `cli`), and — when
  *     dimensions are given — `install_channel`, `install_source` and
  *     `desktop_version` (desktop only).
  *
@@ -213,7 +213,7 @@ export class AnalyticsClient {
 
 /**
  * Construct an {@link AnalyticsClient}, or return `null` when analytics is
- * disabled by config, forced off by `ATOMIC_AGENT_ANALYTICS=off`, or the
+ * disabled by config, forced off by `EITNY_AGENT_ANALYTICS=off`, or the
  * project key is the placeholder sentinel. A `null` client is the
  * runtime's "analytics off" signal — callers guard on it before emitting
  * events.
@@ -261,7 +261,7 @@ function personTags(
 ): { $set?: Record<string, true> } {
   if (!team && !automation) return {};
   const set: Record<string, true> = {};
-  if (team) set.atomic_team = true;
+  if (team) set.eitny_team = true;
   if (automation) set.automation = true;
   return { $set: set };
 }

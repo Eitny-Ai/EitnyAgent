@@ -135,7 +135,7 @@ import { activePolicy, installPolicy, loadPolicy, policyRuleMatch } from "../pol
 
 /**
  * One-stop factory that wires the whole agent runtime. Both the CLI
- * (`atomic-agent run`) and the sidecar (`atomic-agent-sidecar`) go
+ * (`eitny-agent run`) and the sidecar (`eitny-agent-sidecar`) go
  * through this function — there is no other way to construct a live
  * AgentLoop. Explicit construction phases share the same root so
  * entry points use the same wiring and lifecycle.
@@ -198,7 +198,7 @@ export async function createAgentRuntime(
     },
   });
 
-  // ATO-2352: tokens and spend per day and model, for `atomic-agent usage`;
+  // ATO-2352: tokens and spend per day and model, for `eitny-agent usage`;
   // ATO-2442: also per project (the session's folder) and per tool.
   const usageHistory = new UsageHistoryStore({
     path: join(config.paths.stateDir, USAGE_HISTORY_FILE_NAME),
@@ -271,7 +271,7 @@ export async function createAgentRuntime(
     warn: (message, fields) => logger.warn(message, fields),
   }));
   // Admin policy (ATO-587): `<stateDir>/policy.json`, the machine-wide
-  // file and `ATOMIC_POLICY_URL` (short timeout, last good copy when
+  // file and `EITNY_POLICY_URL` (short timeout, last good copy when
   // offline; never blocks the start). Its deny / ask reach the gate as
   // rules; the dispatcher, the MCP manager and the skill registry read it too.
   const orgPolicy = await loadPolicy({ stateDir: config.paths.stateDir });
@@ -1106,7 +1106,7 @@ export async function createAgentRuntime(
   const imapTrigger = createRuntimeImapTrigger({
     config, taskRunner, createSession, webhookSessionStore, logger,
   });
-  // ATO-2363: off unless `atomic-agent logbook start`; read per tick. The TUI
+  // ATO-2363: off unless `eitny-agent logbook start`; read per tick. The TUI
   // always shows the recording chip; any other process captures only while its
   // frontend reports its own mark on screen (ATO-2534, POST /api/logbook/indicator).
   const logbook = createRuntimeLogbook({ config, providerRegistry, logger, indicator: options.analyticsSurface === "tui" ? "tui" : "frontend", tasks: { runner: taskRunner, store: taskStore } });

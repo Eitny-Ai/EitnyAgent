@@ -77,7 +77,7 @@ Show HN.
 Look for the brand file in this order and use the first one found:
 
 1. `brand-context.md` in the workspace root (the folder you work in).
-2. `~/.atomic-agent/brand-context.md` (the agent's state folder).
+2. `~/.eitny-agent/brand-context.md` (the agent's state folder).
 
 Do not keep it inside this skill's folder: starter skills are replaced on
 every start, so the file would be lost.

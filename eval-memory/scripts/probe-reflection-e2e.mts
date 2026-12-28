@@ -22,7 +22,7 @@ const PROMPTS = SESSIONS.map(
   (s) => `${s}\n\nStore this conversation context using memory.notes.store and reply OK.`,
 );
 
-const URL_LLM = process.env.ATOMIC_AGENT_EVAL_LLAMA_URL ?? "http://127.0.0.1:19091";
+const URL_LLM = process.env.EITNY_AGENT_EVAL_LLAMA_URL ?? "http://127.0.0.1:19091";
 
 const t0 = Date.now();
 console.log(`[e2e-probe] starting full_v2 scenario with ${PROMPTS.length} prompts`);

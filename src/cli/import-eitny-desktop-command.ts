@@ -3,9 +3,9 @@ import { resolve } from "node:path";
 import { getConfig } from "../config/index.js";
 import {
   ATOMIC_DESKTOP_NOT_IMPORTED,
-  checkAtomicDesktopSource,
-  importAtomicDesktop,
-  type AtomicDesktopImportResult,
+  checkEitnyDesktopSource,
+  importEitnyDesktop,
+  type EitnyDesktopImportResult,
 } from "../import/index.js";
 import { MemoryStore, ProfileStore } from "../memory/index.js";
 import { SessionStore } from "../session/index.js";
@@ -13,14 +13,14 @@ import { TaskStore } from "../tasks/index.js";
 
 export const IMPORT_ATOMIC_DESKTOP_HELP =
   [
-    "atomic-agent import atomic-desktop — merge an old desktop state dir into this one",
+    "eitny-agent import eitny-desktop — merge an old desktop state dir into this one",
     "",
     "Usage:",
-    "  atomic-agent import atomic-desktop --source <dir> [--json]",
+    "  eitny-agent import eitny-desktop --source <dir> [--json]",
     "",
-    "Merges the databases of the Atomic Agent desktop app's former state dir",
-    "(~/.atomic-agent-desktop) into the current one (ATOMIC_AGENT_STATE_DIR,",
-    "default ~/.atomic-agent). Safe to re-run: a second run imports nothing new.",
+    "Merges the databases of the Eitny Agent desktop app's former state dir",
+    "(~/.eitny-agent-desktop) into the current one (EITNY_AGENT_STATE_DIR,",
+    "default ~/.eitny-agent). Safe to re-run: a second run imports nothing new.",
     "The source is only read, through a snapshot; it is never written or removed.",
     "",
     "  sessions        copied by id; an id already here is kept as it is",
@@ -39,7 +39,7 @@ export const IMPORT_ATOMIC_DESKTOP_HELP =
   ].join("\n") + "\n";
 
 /**
- * `atomic-agent import atomic-desktop`: the database half of moving the
+ * `eitny-agent import eitny-desktop`: the database half of moving the
  * desktop app onto the shared state dir (ATO-416). Non-interactive on
  * purpose — the desktop runs it once at startup — and safe beside a TUI
  * or `serve` holding the target databases open: every write is a short
@@ -49,7 +49,7 @@ export const IMPORT_ATOMIC_DESKTOP_HELP =
  * unusable source, or a part that failed; the parts that did not fail
  * are still imported).
  */
-export async function importAtomicDesktopCommand(
+export async function importEitnyDesktopCommand(
   args: string[],
 ): Promise<number> {
   if (args.includes("-h") || args.includes("--help")) {
@@ -71,11 +71,11 @@ export async function importAtomicDesktopCommand(
   }
   const targetStateDir = config.paths.stateDir;
   // Before any target store opens: a refused source creates nothing.
-  const problem = checkAtomicDesktopSource(sourceDir, targetStateDir);
+  const problem = checkEitnyDesktopSource(sourceDir, targetStateDir);
   if (problem !== null) return fail(json, problem);
 
   const opened: Array<{ close(): void }> = [];
-  let result: AtomicDesktopImportResult;
+  let result: EitnyDesktopImportResult;
   try {
     const sessionStore = new SessionStore({
       dbFile: config.paths.sessionsDbFile,
@@ -100,7 +100,7 @@ export async function importAtomicDesktopCommand(
       maxEntries: config.memory.profile.maxEntries,
     });
     opened.push(profileStore);
-    result = await importAtomicDesktop({
+    result = await importEitnyDesktop({
       sourceDir,
       targetStateDir,
       targets: { sessionStore, taskStore, memoryStore, profileStore },
@@ -129,7 +129,7 @@ export async function importAtomicDesktopCommand(
 }
 
 /** The `--json` object: the counts, `warnings`, and `error` only on failure. */
-function toJson(result: AtomicDesktopImportResult): Record<string, unknown> {
+function toJson(result: EitnyDesktopImportResult): Record<string, unknown> {
   return {
     ok: result.ok,
     sessions: result.sessions,
@@ -142,7 +142,7 @@ function toJson(result: AtomicDesktopImportResult): Record<string, unknown> {
 }
 
 function formatSummary(
-  result: AtomicDesktopImportResult,
+  result: EitnyDesktopImportResult,
   sourceDir: string,
   targetStateDir: string,
 ): string {

@@ -5,7 +5,7 @@ import { join } from "node:path";
  * Copy the per-case NDJSON traces out of the ephemeral temp-workspace into a
  * persistent location BEFORE the workspace is deleted by `cleanup()`.
  *
- * atomic-agent writes traces to `<stateDir>/traces/<sessionId>.ndjson`; the
+ * eitny-agent writes traces to `<stateDir>/traces/<sessionId>.ndjson`; the
  * temp-workspace is removed after every case, so without this step the raw
  * traces are gone the moment metrics are harvested. Best-effort: a missing
  * traces dir (e.g. competitor adapters that do not emit NDJSON) or a copy

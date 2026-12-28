@@ -16,7 +16,7 @@ import type { VisionModel } from "../../tools/os/media-text/media-text.js";
  * llama-server link reads `capabilities.vision` from its live `/props`;
  * one whose model has no projector is passed over.
  *
- * Local means: a `llama-server` entry (Atomic Core and the managed or an
+ * Local means: a `llama-server` entry (Eitny Core and the managed or an
  * External llama-server) whose URL, its own or `localModels.url`, is on
  * this machine or the local network; or any other kind whose `baseUrl`
  * is (LM Studio, Ollama, vLLM). An entry config does not list is never

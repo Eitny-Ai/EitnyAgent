@@ -3,8 +3,8 @@
 
 Usage: python3 hermes_mcp_shim.py <plugin dir>
 
-Atomic Agent registers this script as an MCP server per plugin, and only for
-plugins the user trusted by name (`atomic-agent import hermes --trust-plugin`).
+Eitny Agent registers this script as an MCP server per plugin, and only for
+plugins the user trusted by name (`eitny-agent import hermes --trust-plugin`).
 It imports the plugin the way Hermes does (`<dir>/__init__.py` as package
 `hermes_plugins.<slug>`, then `register(ctx)`), but hands it a stand-in `ctx`
 that only records `ctx.register_tool(...)` and `ctx.register_command(...)`.

@@ -54,7 +54,7 @@ describe("SplashBanner fit", () => {
     // bug this file guards against. The splash draws the ASCII stroke,
     // so match `#` runs as well as the wordmark's block glyphs.
     if (size.rows >= 6) {
-      expect(rendered.join("\n")).toMatch(/ATOMIC AGENT|#{4}|[█▀▄]/u);
+      expect(rendered.join("\n")).toMatch(/EITNY AGENT|#{4}|[█▀▄]/u);
     }
   });
 
@@ -66,9 +66,9 @@ describe("SplashBanner fit", () => {
       </Box>,
     );
     const frame = lines(lastFrame() ?? "").join("\n");
-    expect(frame).toContain("#".repeat(45));
+    expect(frame).toContain("#".repeat(20));
     expect(frame).toContain(
-      "\u2584\u2580\u2588 \u2580\u2588\u2580 \u2588\u2580\u2588",
+      "\u2588\u2580\u2580 \u2588 \u2580\u2588\u2580 \u2588\u2584 \u2588 \u2588\u2584\u2588",
     );
     expect(frame).toContain("Local AI-First Agent");
     expect(frame).toContain("/import");
@@ -86,7 +86,7 @@ describe("SplashBanner fit", () => {
     // the ASCII stroke, so it carries no block glyphs at all.
     expect(frame).toMatch(/#{4}/u);
     expect(frame).not.toContain(
-      "\u2584\u2580\u2588 \u2580\u2588\u2580 \u2588\u2580\u2588",
+      "\u2588\u2580\u2580 \u2588 \u2580\u2588\u2580 \u2588\u2584 \u2588 \u2588\u2584\u2588",
     );
     expect(frame).toContain("/help");
     expect(frame).not.toContain("list all slash commands");

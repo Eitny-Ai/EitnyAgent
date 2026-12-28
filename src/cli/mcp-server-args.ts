@@ -1,5 +1,5 @@
 /**
- * Command line surface for `atomic-agent mcp-server` (ATO-549): the
+ * Command line surface for `eitny-agent mcp-server` (ATO-549): the
  * flags, the help text and the parse. The command itself lives in
  * `mcp-server-command.ts`.
  */
@@ -22,10 +22,10 @@ export interface McpServerArgs {
 
 export const MCP_SERVER_HELP =
   [
-    "atomic-agent mcp-server — serve the agent's memory and skills to other MCP clients over stdio",
+    "eitny-agent mcp-server — serve the agent's memory and skills to other MCP clients over stdio",
     "",
     "Usage:",
-    "  atomic-agent mcp-server [options]",
+    "  eitny-agent mcp-server [options]",
     "  atag mcp-server [options]",
     "",
     "Claude Code, Codex, Cursor or any MCP client starts this command and talks to",
@@ -48,7 +48,7 @@ export const MCP_SERVER_HELP =
     "  -h, --help         Show this help",
     "",
     "Example (Claude Code):",
-    "  claude mcp add atomic-agent -- atag mcp-server",
+    "  claude mcp add eitny-agent -- atag mcp-server",
   ].join("\n") + "\n";
 
 export class McpServerUsageError extends Error {

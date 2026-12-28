@@ -8,7 +8,7 @@ Give the agent a long task, a money cap and a time cap, leave it alone, and read
 ## Start a run
 
 ```bash
-atomic-agent overnight "migrate the tests to vitest" --budget 5 --hours 8 --dir /path/to/work
+eitny-agent overnight "migrate the tests to vitest" --budget 5 --hours 8 --dir /path/to/work
 ```
 
 | Flag | What it does |
@@ -17,7 +17,7 @@ atomic-agent overnight "migrate the tests to vitest" --budget 5 --hours 8 --dir 
 | `--hours <h>` | Stop after this many hours. Default 8, from 1 minute (about `0.017`) to 24. |
 | `--dir <path>` | The folder the run works in. Default: the current folder. |
 | `--notify telegram` | Send the report to your paired Telegram chat when the run ends. |
-| `--notify push` | Ping your phone through ntfy when the run ends: a title and the start of the result. Set it up once with `atomic-agent push on`. |
+| `--notify push` | Ping your phone through ntfy when the run ends: a title and the start of the result. Set it up once with `eitny-agent push on`. |
 | `--detach` | Run in the background. Prints the task id, the log path (`<stateDir>/logs/overnight-<id>.log`) and the command to check on it. |
 | `--no-approval` | Allow every action for this run. Use it only in a folder you can throw away. |
 
@@ -25,9 +25,9 @@ atomic-agent overnight "migrate the tests to vitest" --budget 5 --hours 8 --dir 
 
 In the foreground you get one line per step, for example `[step 12 | 14m | $0.42 of $5.00] read src/app.ts`, and a summary at the end. Ctrl+C cancels the run; a second Ctrl+C quits. The summary says `overnight completed` when the agent finished on its own and `overnight stopped (<cause>)` when a limit ended the run. The exit code is 0 when the agent finished, 2 when it stopped at the budget, time or step limit, made no progress, or the provider ran out of credit (including a resume that found the budget or time already used), and 1 when the run failed or was cancelled.
 
-With `--detach`, check on the run with `atomic-agent task show <id>` and stop it with `atomic-agent task cancel <id>`.
+With `--detach`, check on the run with `eitny-agent task show <id>` and stop it with `eitny-agent task cancel <id>`.
 
-For night runs and scheduled tasks, turn on Keep awake (`ATOMIC_AGENT_TASKS_KEEP_AWAKE=while-working`, see [Sleep](#sleep)); it is off by default.
+For night runs and scheduled tasks, turn on Keep awake (`EITNY_AGENT_TASKS_KEEP_AWAKE=while-working`, see [Sleep](#sleep)); it is off by default.
 
 ## Approvals
 
@@ -39,17 +39,17 @@ Nobody is there to answer, so nobody is asked. An action that needs approval is 
 - **Time.** The run stops after `--hours`. If both caps are set, the first one reached ends the run.
 - **Loops.** The loop guard leaves long normal work alone. Re-running the tests after an edit or polling a long build is fine. A poll that keeps getting the same answer is stopped after 20 identical answers, and the guard stops a real loop sooner.
 
-Budgets work outside `overnight` too. `atomic-agent task create --max-cost-usd <n> --max-duration <dur>` sets them for one background task (`--max-duration` takes `90s`, `30m`, `8h` or `1h30m`). `agent.task.maxCostUsd` in `config.json` sets a default cap, and that cap applies to every turn, chats included.
+Budgets work outside `overnight` too. `eitny-agent task create --max-cost-usd <n> --max-duration <dur>` sets them for one background task (`--max-duration` takes `90s`, `30m`, `8h` or `1h30m`). `agent.task.maxCostUsd` in `config.json` sets a default cap, and that cap applies to every turn, chats included.
 
 ## Reports
 
 With `--notify telegram`, the report for a finished task lists **Done**, **Failed** and **Needs you**, with the number of steps, the time taken and why it stopped. `/status` in Telegram shows background tasks that are still running.
 
-A report is sent when the task ends, even at 3 a.m. To hold reports at night, set `ATOMIC_AGENT_TASKS_REPORT_QUIET_HOURS=23:00-08:00` in the agent's environment. Held reports are sent together when the window ends: one held report goes out as a normal report, several come as a morning summary.
+A report is sent when the task ends, even at 3 a.m. To hold reports at night, set `EITNY_AGENT_TASKS_REPORT_QUIET_HOURS=23:00-08:00` in the agent's environment. Held reports are sent together when the window ends: one held report goes out as a normal report, several come as a morning summary.
 
 ## Sleep
 
-If the computer sleeps, a scheduled task that fell due meanwhile runs once when it wakes up (not once for every missed time). To keep the computer from sleeping in the first place, set `ATOMIC_AGENT_TASKS_KEEP_AWAKE` in the agent's environment:
+If the computer sleeps, a scheduled task that fell due meanwhile runs once when it wakes up (not once for every missed time). To keep the computer from sleeping in the first place, set `EITNY_AGENT_TASKS_KEEP_AWAKE` in the agent's environment:
 
 | Value | What it does |
 |---|---|

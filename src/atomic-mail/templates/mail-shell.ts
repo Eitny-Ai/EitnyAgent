@@ -1,7 +1,7 @@
 import { renderPixelText } from "./pixel-font.js";
 
 /**
- * The frame every Atomic Agent mail is drawn in: a CRT bezel, a
+ * The frame every Eitny Agent mail is drawn in: a CRT bezel, a
  * transmission header, a pixel-font banner flanked by two invaders,
  * a readout panel, a footer that says who is speaking.
  *
@@ -120,7 +120,7 @@ export function renderMailShell(input: MailShellInput): string {
   <tr><td style="padding:0;border:3px solid ${SCREEN.bezel};background:${SCREEN.bg};background-color:${SCREEN.bg};background-image:repeating-linear-gradient(0deg,rgba(255,255,255,0.025) 0 1px,transparent 1px 3px)">
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse">
       <tr>
-        <td style="padding:14px 20px 8px;font-family:${MONO};font-size:12px;letter-spacing:2px;color:${SCREEN.muted}">ATOMIC AGENT&nbsp;&nbsp;▮&nbsp;&nbsp;${esc(input.transmission)}</td>
+        <td style="padding:14px 20px 8px;font-family:${MONO};font-size:12px;letter-spacing:2px;color:${SCREEN.muted}">EITNY AGENT&nbsp;&nbsp;▮&nbsp;&nbsp;${esc(input.transmission)}</td>
       </tr>
       <tr>
         <td style="padding:6px 20px 10px">

@@ -207,7 +207,7 @@ function previewOf(args: unknown): string {
 /**
  * The JSON a hook reads on stdin, in Claude Code's shape. `tool_name` is
  * the Claude name when there is one (so `if tool_name == "Bash"` scripts
- * work), and `atomic_tool_name` is always ours. `tool_input` carries our
+ * work), and `eitny_tool_name` is always ours. `tool_input` carries our
  * arguments plus Claude's key names for the common ones (`file_path`,
  * `command`, `old_string`, `new_string`).
  */
@@ -220,7 +220,7 @@ export function hookInput(event: ToolHookEvent, call: ToolHookCall, response?: u
     permission_mode: "default",
     hook_event_name: event,
     tool_name: alias ?? call.tool,
-    atomic_tool_name: call.tool,
+    eitny_tool_name: call.tool,
     claude_tool_name: alias,
     tool_input: claudeShapedInput(call.tool, call.args),
     ...(event === "PostToolUse" ? { tool_response: response ?? null } : {}),

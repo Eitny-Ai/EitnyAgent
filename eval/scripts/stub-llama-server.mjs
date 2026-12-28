@@ -10,7 +10,7 @@
 //
 // Usage:
 //   node eval/scripts/stub-llama-server.mjs [--port 18991]
-//   ATOMIC_AGENT_EVAL_LLAMA_URL=http://127.0.0.1:18991 npm run eval
+//   EITNY_AGENT_EVAL_LLAMA_URL=http://127.0.0.1:18991 npm run eval
 
 import http from "node:http";
 

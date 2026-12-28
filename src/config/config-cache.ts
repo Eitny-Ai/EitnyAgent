@@ -1,9 +1,9 @@
 import { loadConfig } from "./load-config.js";
-import type { AtomicAgentConfig } from "./config-schema.js";
+import type { EitnyAgentConfig } from "./config-schema.js";
 
-let cachedConfig: AtomicAgentConfig | null = null;
+let cachedConfig: EitnyAgentConfig | null = null;
 
-export function getConfig(): AtomicAgentConfig {
+export function getConfig(): EitnyAgentConfig {
   if (!cachedConfig) {
     cachedConfig = loadConfig();
   }

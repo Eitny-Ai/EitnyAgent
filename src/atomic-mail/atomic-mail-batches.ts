@@ -27,7 +27,7 @@ export function buildSendBatch(
         create: {
           d1: {
             mailboxIds: { [draftsMailboxId]: true },
-            from: [{ email: from, name: "Atomic Agent" }],
+            from: [{ email: from, name: "Eitny Agent" }],
             to: [{ email: mail.to }],
             subject: mail.subject,
             textBody: [{ partId: "t", type: "text/plain" }],

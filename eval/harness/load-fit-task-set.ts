@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import type { EvalCase, EvalCategory, JudgeExpectation } from "./case-schema.js";
 
 /**
- * Read a task set written by `atomic-agent models tasks collect`
+ * Read a task set written by `eitny-agent models tasks collect`
  * (`src/fit-test/fit-task.ts`, ATO-1089) as eval cases, so the user's own
  * tasks run through `runCase` like the built-in corpus. The harness keeps
  * its own copy of the file contract instead of importing from `src/`
@@ -23,7 +23,7 @@ const CATEGORIES: ReadonlySet<string> = new Set(["os", "coding"]);
 
 export function loadFitTaskSet(path: string): EvalCase[] {
   const raw = JSON.parse(readFileSync(path, "utf8")) as { kind?: string; version?: number; tasks?: FitTaskJson[] };
-  if (raw.kind !== "atomic-agent.fit-task-set" || raw.version !== 1 || !Array.isArray(raw.tasks)) {
+  if (raw.kind !== "eitny-agent.fit-task-set" || raw.version !== 1 || !Array.isArray(raw.tasks)) {
     throw new Error(`${path} is not a version 1 fit-test task set`);
   }
   return raw.tasks.map((task): EvalCase => {

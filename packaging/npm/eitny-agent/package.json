@@ -1,19 +1,19 @@
 {
-  "name": "atomic-agent",
+  "name": "eitny-agent",
   "version": "0.0.0",
-  "description": "Atomic Agent: a local-first AI agent for your terminal. Installs the atag command.",
+  "description": "Eitny Agent: a local-first AI agent for your terminal. Installs the atag command.",
   "license": "MIT",
-  "homepage": "https://atomicagent.io",
+  "homepage": "https://github.com/EitnyAi/EitnyAgent",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/AtomicBot-ai/atomic-agent.git"
+    "url": "git+https://github.com/EitnyAi/EitnyAgent.git"
   },
-  "bugs": "https://github.com/AtomicBot-ai/atomic-agent/issues",
+  "bugs": "https://github.com/EitnyAi/EitnyAgent/issues",
   "keywords": ["ai", "agent", "local", "llm", "cli", "terminal", "llama.cpp"],
   "type": "module",
   "bin": {
     "atag": "bin/atag.js",
-    "atomic-agent": "bin/atag.js"
+    "eitny-agent": "bin/atag.js"
   },
   "files": ["bin", "lib", "README.md", "LICENSE"],
   "engines": {

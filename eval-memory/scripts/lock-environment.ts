@@ -8,7 +8,7 @@
  *        [--out <path>] [--diff <baseline.json>]
  *
  * Brings up the managed llama daemon (or honours
- * `ATOMIC_AGENT_EVAL_LLAMA_URL`), probes `/props` for chat + embedding
+ * `EITNY_AGENT_EVAL_LLAMA_URL`), probes `/props` for chat + embedding
  * models, captures sampling knobs + agent version + judge config, and
  * writes a JSON snapshot to `eval-memory/reports/environment-lock.json`
  * by default.

@@ -5,35 +5,35 @@
  *
  * Configuration:
  *
- *  - `ATOMIC_AGENT_LOCOMO_PATH` — path to `locomo10.json`.
- *  - `ATOMIC_AGENT_EVAL_LLAMA_URL` — llama-server URL (the orchestrator
+ *  - `EITNY_AGENT_LOCOMO_PATH` — path to `locomo10.json`.
+ *  - `EITNY_AGENT_EVAL_LLAMA_URL` — llama-server URL (the orchestrator
  *    `scripts/run-locomo.mjs` sets this automatically when it brings
  *    the managed daemon up).
- *  - `ATOMIC_AGENT_LOCOMO_PROFILES` — CSV of campaign profile names
+ *  - `EITNY_AGENT_LOCOMO_PROFILES` — CSV of campaign profile names
  *    to run. Defaults to all seven.
- *  - `ATOMIC_AGENT_LOCOMO_MAX_CONVS` — cap on conversations evaluated.
+ *  - `EITNY_AGENT_LOCOMO_MAX_CONVS` — cap on conversations evaluated.
  *    Defaults to `1` so the spec is fast in CI — the full 10-conv run
  *    is unlocked via the orchestrator.
- *  - `ATOMIC_AGENT_LOCOMO_MAX_QUESTIONS_PER_CONV` — cap on QA pairs
+ *  - `EITNY_AGENT_LOCOMO_MAX_QUESTIONS_PER_CONV` — cap on QA pairs
  *    per conversation. Defaults to all.
- *  - `ATOMIC_AGENT_LOCOMO_MAX_SESSIONS_PER_CONV` — cap on
+ *  - `EITNY_AGENT_LOCOMO_MAX_SESSIONS_PER_CONV` — cap on
  *    conversation sessions fed before QA. Defaults to all. Use for
  *    smoke runs where the full ~56-session prefill on `full_v2`
  *    would exceed the vitest timeout.
- *  - `ATOMIC_AGENT_LOCOMO_TEST_TIMEOUT_MS` — per-test vitest
+ *  - `EITNY_AGENT_LOCOMO_TEST_TIMEOUT_MS` — per-test vitest
  *    timeout (default 7200000 = 120 min). Bumped above the vitest
  *    default of 600s because `full_v2` on ~56 sessions × a 35B-A3B
  *    MoE legitimately takes 20–40 min wall-clock; 120 min covers
  *    even N=20 sessions per conv under the per-profile prompt
  *    budgets in `getProfilePromptBudgetMs`.
- *  - `ATOMIC_AGENT_LOCOMO_JUDGE_DISABLED` — set to `1` to skip the
+ *  - `EITNY_AGENT_LOCOMO_JUDGE_DISABLED` — set to `1` to skip the
  *    LLM judge post-pass (useful for CI smoke or when the judge
  *    key is intentionally absent). When the judge resolves to null
- *    (no API key, `ATOMIC_AGENT_JUDGE_DISABLED=1`), the pass is
+ *    (no API key, `EITNY_AGENT_JUDGE_DISABLED=1`), the pass is
  *    also skipped silently and `summary.md` flags it explicitly.
- *  - `ATOMIC_AGENT_LOCOMO_JUDGE_CONCURRENCY` — parallel judge HTTP
+ *  - `EITNY_AGENT_LOCOMO_JUDGE_CONCURRENCY` — parallel judge HTTP
  *    calls. Default 3.
- *  - `ATOMIC_AGENT_LOCOMO_KEEP_STATE` — set to `1` to keep the temp
+ *  - `EITNY_AGENT_LOCOMO_KEEP_STATE` — set to `1` to keep the temp
  *    `<stateDir>` / `<workingDir>` on disk after each conversation.
  *    Use for postmortem when long prefill runs produce empty replies
  *    — the trace at `<stateDir>/traces/<sessionId>.ndjson` reveals
@@ -79,37 +79,37 @@ import {
   dumpKeptStderr,
 } from "./diagnostics-writer.js";
 
-const DATASET_PATH = process.env.ATOMIC_AGENT_LOCOMO_PATH ?? LOCOMO_DEFAULT_PATH;
-const LLAMA_URL = process.env.ATOMIC_AGENT_EVAL_LLAMA_URL ?? null;
-const PROFILES = parseProfiles(process.env.ATOMIC_AGENT_LOCOMO_PROFILES);
+const DATASET_PATH = process.env.EITNY_AGENT_LOCOMO_PATH ?? LOCOMO_DEFAULT_PATH;
+const LLAMA_URL = process.env.EITNY_AGENT_EVAL_LLAMA_URL ?? null;
+const PROFILES = parseProfiles(process.env.EITNY_AGENT_LOCOMO_PROFILES);
 const MAX_CONVS = parseInt(
-  process.env.ATOMIC_AGENT_LOCOMO_MAX_CONVS ?? "1",
+  process.env.EITNY_AGENT_LOCOMO_MAX_CONVS ?? "1",
   10,
 );
 const MAX_QUESTIONS_PER_CONV = process.env
-  .ATOMIC_AGENT_LOCOMO_MAX_QUESTIONS_PER_CONV
-  ? parseInt(process.env.ATOMIC_AGENT_LOCOMO_MAX_QUESTIONS_PER_CONV, 10)
+  .EITNY_AGENT_LOCOMO_MAX_QUESTIONS_PER_CONV
+  ? parseInt(process.env.EITNY_AGENT_LOCOMO_MAX_QUESTIONS_PER_CONV, 10)
   : undefined;
 const MAX_SESSIONS_PER_CONV = process.env
-  .ATOMIC_AGENT_LOCOMO_MAX_SESSIONS_PER_CONV
-  ? parseInt(process.env.ATOMIC_AGENT_LOCOMO_MAX_SESSIONS_PER_CONV, 10)
+  .EITNY_AGENT_LOCOMO_MAX_SESSIONS_PER_CONV
+  ? parseInt(process.env.EITNY_AGENT_LOCOMO_MAX_SESSIONS_PER_CONV, 10)
   : undefined;
 const TEST_TIMEOUT_MS = parseInt(
-  process.env.ATOMIC_AGENT_LOCOMO_TEST_TIMEOUT_MS ?? "7200000",
+  process.env.EITNY_AGENT_LOCOMO_TEST_TIMEOUT_MS ?? "7200000",
   10,
 );
 const JUDGE_DISABLED =
-  process.env.ATOMIC_AGENT_LOCOMO_JUDGE_DISABLED === "1";
+  process.env.EITNY_AGENT_LOCOMO_JUDGE_DISABLED === "1";
 const JUDGE_CONCURRENCY = parseInt(
-  process.env.ATOMIC_AGENT_LOCOMO_JUDGE_CONCURRENCY ?? "3",
+  process.env.EITNY_AGENT_LOCOMO_JUDGE_CONCURRENCY ?? "3",
   10,
 );
-const KEEP_STATE = process.env.ATOMIC_AGENT_LOCOMO_KEEP_STATE === "1";
+const KEEP_STATE = process.env.EITNY_AGENT_LOCOMO_KEEP_STATE === "1";
 // Whitelist by `sample_id` (comma-separated). Applied BEFORE
 // MAX_CONVS slicing so e.g. INCLUDE_IDS=conv-30 + MAX_CONVS=1
 // targets that specific conversation without reshuffling the
 // dataset. Empty / unset = no filter, fall back to dataset order.
-const INCLUDE_IDS = (process.env.ATOMIC_AGENT_LOCOMO_INCLUDE_IDS ?? "")
+const INCLUDE_IDS = (process.env.EITNY_AGENT_LOCOMO_INCLUDE_IDS ?? "")
   .split(",")
   .map((s) => s.trim())
   .filter((s) => s.length > 0);
@@ -366,13 +366,13 @@ function judgeStatusLabel(
   switch (status) {
     case "ran": {
       const model =
-        process.env.ATOMIC_AGENT_JUDGE_MODEL ?? "openai/gpt-5.4-mini";
+        process.env.EITNY_AGENT_JUDGE_MODEL ?? "openai/gpt-5.4-mini";
       return `ran (${model} via OpenRouter)`;
     }
     case "skipped_disabled":
-      return "SKIPPED (ATOMIC_AGENT_LOCOMO_JUDGE_DISABLED=1)";
+      return "SKIPPED (EITNY_AGENT_LOCOMO_JUDGE_DISABLED=1)";
     case "skipped_config":
-      return "SKIPPED (no OPENROUTER_API_KEY / ATOMIC_AGENT_JUDGE_DISABLED)";
+      return "SKIPPED (no OPENROUTER_API_KEY / EITNY_AGENT_JUDGE_DISABLED)";
   }
 }
 

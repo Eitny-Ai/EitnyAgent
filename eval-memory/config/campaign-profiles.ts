@@ -88,7 +88,7 @@ export const CAMPAIGN_PROFILE_LABELS: Record<CampaignProfileName, string> = {
  * Numbers were calibrated against traces of conv-26 prefill turns
  * on the local qwen-3.6-35b-a3b + bge-base-en-v1.5 stack
  * (`durationMs` per `turn_finished` in `traces/<sessionId>.ndjson`,
- * captured with `ATOMIC_AGENT_LOCOMO_KEEP_STATE=1`). Re-tune when
+ * captured with `EITNY_AGENT_LOCOMO_KEEP_STATE=1`). Re-tune when
  * the stack changes; the comment block in PROFILE_PROMPT_BUDGETS_MS
  * is the single source of truth.
  */

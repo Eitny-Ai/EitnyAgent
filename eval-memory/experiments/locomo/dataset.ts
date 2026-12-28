@@ -111,17 +111,17 @@ interface RawConversation {
  *
  * Path resolution:
  *  - `opts.path` override
- *  - `ATOMIC_AGENT_LOCOMO_PATH` env (operator override)
+ *  - `EITNY_AGENT_LOCOMO_PATH` env (operator override)
  *  - `LOCOMO_DEFAULT_PATH`
  */
 export function loadLocomoDataset(opts: { path?: string } = {}): LocomoConversation[] {
   const path =
-    opts.path ?? process.env.ATOMIC_AGENT_LOCOMO_PATH ?? LOCOMO_DEFAULT_PATH;
+    opts.path ?? process.env.EITNY_AGENT_LOCOMO_PATH ?? LOCOMO_DEFAULT_PATH;
   if (!existsSync(path)) {
     throw new LocomoDatasetError(
       `LoCoMo dataset not found at ${path}. Download locomo10.json from ` +
         `https://github.com/snap-research/locomo and place it at the default ` +
-        `path, or set ATOMIC_AGENT_LOCOMO_PATH to point elsewhere.`,
+        `path, or set EITNY_AGENT_LOCOMO_PATH to point elsewhere.`,
     );
   }
   let raw: unknown;

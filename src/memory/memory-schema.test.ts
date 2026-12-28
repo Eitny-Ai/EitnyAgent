@@ -12,7 +12,7 @@ describe("applyMigrations", () => {
   let db: Database.Database;
 
   beforeEach(() => {
-    tmp = mkdtempSync(join(tmpdir(), "atomic-agent-mem-"));
+    tmp = mkdtempSync(join(tmpdir(), "eitny-agent-mem-"));
     db = new DatabaseCtor(join(tmp, "memory.sqlite"));
   });
 

@@ -32,7 +32,7 @@ const LABEL_ALLOWLIST: ReadonlySet<string> = new Set([
 /** Beyond this many label sets a family stops growing (a tool name explosion, say). */
 const MAX_SERIES_PER_FAMILY = 200;
 const MAX_LABEL_VALUE_LENGTH = 120;
-const PREFIX = "atomic_";
+const PREFIX = "eitny_";
 
 /** Help lines for the series an operator reaches for first. */
 const HELP: Readonly<Record<string, string>> = {
@@ -60,7 +60,7 @@ interface SummaryFamily {
 
 type Family = ScalarFamily | SummaryFamily;
 
-/** `agent.turn.completed` + counter → `atomic_agent_turn_completed_total`. */
+/** `agent.turn.completed` + counter → `eitny_agent_turn_completed_total`. */
 export function prometheusNameFor(sampleName: string, kind: MetricKind): string {
   const base = `${PREFIX}${sampleName}`.replace(/[^a-zA-Z0-9_:]/g, "_");
   if (kind !== "counter") return base;

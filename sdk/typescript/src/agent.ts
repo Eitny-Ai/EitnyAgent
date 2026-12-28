@@ -7,9 +7,9 @@ import { SidecarConnection } from "./transport.js";
 import { Thread } from "./thread.js";
 import type { ApprovalHandler } from "./thread.js";
 
-export interface AtomicAgentOptions {
+export interface EitnyAgentOptions {
   /**
-   * The sidecar entry to run. Defaults to `atomic-agent-sidecar`, the bin
+   * The sidecar entry to run. Defaults to `eitny-agent-sidecar`, the bin
    * the npm package installs. A path ending in `.js` / `.mjs` (a source
    * checkout's `dist/sidecar/main.js`) is run with the current Node.
    */
@@ -18,7 +18,7 @@ export interface AtomicAgentOptions {
   args?: string[];
   /** Working directory of the process, and the default for `startThread`. */
   cwd?: string;
-  /** Added on top of `process.env` (for example `ATOMIC_AGENT_STATE_DIR`). */
+  /** Added on top of `process.env` (for example `EITNY_AGENT_STATE_DIR`). */
   env?: Record<string, string | undefined>;
   /**
    * Answers the agent's approval prompts (shell commands, file writes,
@@ -35,13 +35,13 @@ export interface StartThreadOptions {
   metadata?: Record<string, unknown>;
 }
 
-export const DEFAULT_SIDECAR_BINARY = "atomic-agent-sidecar";
+export const DEFAULT_SIDECAR_BINARY = "eitny-agent-sidecar";
 
 /**
- * A typed client for the atomic-agent NDJSON sidecar.
+ * A typed client for the eitny-agent NDJSON sidecar.
  *
  * ```ts
- * const agent = new AtomicAgent();
+ * const agent = new EitnyAgent();
  * const thread = await agent.startThread({ workingDir: "/path/to/repo" });
  * const { finalResponse } = await thread.run("Summarize the README");
  * await agent.close();
@@ -50,12 +50,12 @@ export const DEFAULT_SIDECAR_BINARY = "atomic-agent-sidecar";
  * The process starts on the first call. It hosts one session at a time,
  * so `startThread()` replaces the previous thread.
  */
-export class AtomicAgent {
+export class EitnyAgent {
   private readonly connection: SidecarConnection;
   private current: Thread | null = null;
   private closed = false;
 
-  constructor(private readonly options: AtomicAgentOptions = {}) {
+  constructor(private readonly options: EitnyAgentOptions = {}) {
     this.connection = new SidecarConnection({
       binary: options.binary ?? DEFAULT_SIDECAR_BINARY,
       args: options.args ?? [],
@@ -110,7 +110,7 @@ export class AtomicAgent {
   }
 
   private ensureOpen(): void {
-    if (this.closed) throw new Error("AtomicAgent is closed");
+    if (this.closed) throw new Error("EitnyAgent is closed");
   }
 }
 

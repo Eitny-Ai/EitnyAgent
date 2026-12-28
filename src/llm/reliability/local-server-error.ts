@@ -9,10 +9,10 @@ import {
 } from "../provider/openai/local-bad-request.js";
 import { isLocalProviderUrl } from "../provider/presets/is-local-provider-url.js";
 import {
-  ATOMIC_CHAT_KEY_ADVICE,
-  atomicChatKeyMessage,
-  isAtomicChatKeyRefusal,
-} from "../provider/openai/atomic-chat-key.js";
+  EITNY_CHAT_KEY_ADVICE,
+  eitnyChatKeyMessage,
+  isEitnyChatKeyRefusal,
+} from "../provider/openai/eitny-chat-key.js";
 import {
   LOCAL_PORT_TAKEN_ADVICE,
   LOCAL_PORT_TAKEN_CODE,
@@ -37,7 +37,7 @@ import {
  *    model without tool support), typed body or not (ATO-1209).
  *  - `local_request_invalid`: a local server answered 400 with
  *    `invalid_request_error` for anything else.
- *  - `atomic_chat_key_required`: the `atomic-chat` provider answered
+ *  - `eitny_chat_key_required`: the `eitny-chat` provider answered
  *    401/403: its API key protection is on and the agent sent no key or
  *    another one (ATO-1274). Expected and the person's to fix, so it is
  *    not reported to Sentry (`isUnreportedLocalServerFailure`).
@@ -56,7 +56,7 @@ export const LOCAL_PROVIDER_NOT_FOUND_CODE = "local_provider_not_found";
 export const LOCAL_CONTEXT_EXCEEDED_CODE = "local_context_exceeded";
 export const LOCAL_TOOLS_UNSUPPORTED_CODE = "local_tools_unsupported";
 export const LOCAL_REQUEST_INVALID_CODE = "local_request_invalid";
-export const ATOMIC_CHAT_KEY_REQUIRED_CODE = "atomic_chat_key_required";
+export const EITNY_CHAT_KEY_REQUIRED_CODE = "eitny_chat_key_required";
 
 export type LocalServerErrorCode =
   | typeof LOCAL_SERVER_NOT_FOUND_CODE
@@ -64,7 +64,7 @@ export type LocalServerErrorCode =
   | typeof LOCAL_CONTEXT_EXCEEDED_CODE
   | typeof LOCAL_TOOLS_UNSUPPORTED_CODE
   | typeof LOCAL_REQUEST_INVALID_CODE
-  | typeof ATOMIC_CHAT_KEY_REQUIRED_CODE
+  | typeof EITNY_CHAT_KEY_REQUIRED_CODE
   | typeof LOCAL_PORT_TAKEN_CODE;
 
 /** The sentence every surface shows for `local_server_not_found` (ATO-708). */
@@ -76,7 +76,7 @@ export const LOCAL_SERVER_NOT_FOUND_ADVICE =
   "Check that the model server runs at this address with a model loaded.";
 
 /** The terminal's recheck command (ATO-873, variant B). */
-export const LOCAL_SERVER_RECHECK_COMMAND = "atomic-agent models check";
+export const LOCAL_SERVER_RECHECK_COMMAND = "eitny-agent models check";
 
 /** What a terminal adds under a `local_server_not_found` failure. */
 export const LOCAL_SERVER_RECHECK_HINT = `Recheck the address with: ${LOCAL_SERVER_RECHECK_COMMAND}`;
@@ -190,15 +190,15 @@ function fromPortTaken(err: LocalPortTakenError): LocalServerError {
 
 function fromOpenAiError(err: OpenAiHttpError): LocalServerError | null {
   if (err.timedOut || err.streamError !== undefined) return null;
-  // Read by provider id, before the address check: an Atomic Chat on
+  // Read by provider id, before the address check: an EitnyChat on
   // another machine of the network has the same key protection.
-  if (isAtomicChatKeyRefusal(err)) {
+  if (isEitnyChatKeyRefusal(err)) {
     return {
-      code: ATOMIC_CHAT_KEY_REQUIRED_CODE,
+      code: EITNY_CHAT_KEY_REQUIRED_CODE,
       status: err.status === 403 ? 403 : 401,
       url: err.url,
-      message: atomicChatKeyMessage(err),
-      advice: ATOMIC_CHAT_KEY_ADVICE,
+      message: eitnyChatKeyMessage(err),
+      advice: EITNY_CHAT_KEY_ADVICE,
     };
   }
   if (!isLocalProviderUrl(err.url)) return null;
@@ -235,9 +235,9 @@ export function localServerErrorLines(error: LocalServerError): string[] {
 
 /**
  * A failed turn that is the person's to fix and already told in plain
- * words, so it is not sent to Sentry as an error: Atomic Chat's key
+ * words, so it is not sent to Sentry as an error: EitnyChat's key
  * protection (ATO-1274). Every other local-server code still reports.
  */
 export function isUnreportedLocalServerFailure(err: unknown): boolean {
-  return classifyLocalServerError(err)?.code === ATOMIC_CHAT_KEY_REQUIRED_CODE;
+  return classifyLocalServerError(err)?.code === EITNY_CHAT_KEY_REQUIRED_CODE;
 }

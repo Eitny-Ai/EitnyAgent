@@ -1,12 +1,12 @@
 import { readFileSync } from "node:fs";
 
 /**
- * Who installed this atomic-agent.
+ * Who installed this eitny-agent.
  *
- * A Linux package (the deb, the rpm, the AUR's `atomic-agent-bin`) puts the
+ * A Linux package (the deb, the rpm, the AUR's `eitny-agent-bin`) puts the
  * whole redistributable tree, the binary and the asset directories the
  * runtime resolves next to it, under {@link PACKAGE_DIR}, symlinks
- * `/usr/bin/atomic-agent` and `/usr/bin/atag` into it, and leaves a marker
+ * `/usr/bin/eitny-agent` and `/usr/bin/atag` into it, and leaves a marker
  * naming the package format beside the binary. The package manager owns
  * those files and updates them with the rest of the system, so a self-update
  * must not rename over them: dpkg's or rpm's database would no longer match
@@ -27,8 +27,8 @@ import { readFileSync } from "node:fs";
  * a self-update would swap the binary behind their back and they would go on
  * reporting the old version (ATO-1485).
  */
-export const PACKAGE_DIR = "/usr/lib/atomic-agent";
-export const PACKAGED_BINARY = `${PACKAGE_DIR}/atomic-agent`;
+export const PACKAGE_DIR = "/usr/lib/eitny-agent";
+export const PACKAGED_BINARY = `${PACKAGE_DIR}/eitny-agent`;
 export const PACKAGE_MARKER = `${PACKAGE_DIR}/install-source`;
 
 /** The Linux packages, which leave the marker under {@link PACKAGE_DIR}. */
@@ -55,37 +55,37 @@ type ManagerSource = (typeof MANAGER_SOURCES)[number];
 const LABELS: Record<InstallSource, string> = {
   deb: "the deb package",
   rpm: "the rpm package",
-  aur: "the AUR package atomic-agent-bin",
-  npm: "npm (the atomic-agent package)",
+  aur: "the AUR package eitny-agent-bin",
+  npm: "npm (the eitny-agent package)",
   homebrew: "Homebrew (the atag formula)",
-  scoop: "Scoop (the atomic-agent manifest)",
-  winget: "winget (AtomicBot.AtomicAgent.CLI)",
-  mise: "mise (the github:AtomicBot-ai/atomic-agent tool)",
-  aqua: "aqua (the AtomicBot-ai/atomic-agent package)",
+  scoop: "Scoop (the eitny-agent manifest)",
+  winget: "winget (Eitny.EitnyAgent.CLI)",
+  mise: "mise (the github:EitnyAi/EitnyAgent tool)",
+  aqua: "aqua (the EitnyAi/EitnyAgent package)",
 };
 
 const UPGRADE: Record<InstallSource, string> = {
-  deb: "sudo apt update && sudo apt install --only-upgrade atomic-agent",
-  rpm: "sudo dnf upgrade atomic-agent",
-  aur: "yay -Syu atomic-agent-bin (or your AUR helper)",
-  npm: "npm install -g atomic-agent@latest",
+  deb: "sudo apt update && sudo apt install --only-upgrade eitny-agent",
+  rpm: "sudo dnf upgrade eitny-agent",
+  aur: "yay -Syu eitny-agent-bin (or your AUR helper)",
+  npm: "npm install -g eitny-agent@latest",
   homebrew: "brew update && brew upgrade atag",
-  scoop: "scoop update atomic-agent",
-  winget: "winget upgrade AtomicBot.AtomicAgent.CLI",
+  scoop: "scoop update eitny-agent",
+  winget: "winget upgrade Eitny.EitnyAgent.CLI",
   mise: "mise upgrade",
-  aqua: "raise the AtomicBot-ai/atomic-agent version in aqua.yaml, then run aqua install",
+  aqua: "raise the EitnyAi/EitnyAgent version in aqua.yaml, then run aqua install",
 };
 
 const REMOVE: Record<InstallSource, string> = {
-  deb: "sudo apt remove atomic-agent",
-  rpm: "sudo dnf remove atomic-agent",
-  aur: "sudo pacman -R atomic-agent-bin",
-  npm: "npm uninstall -g atomic-agent",
+  deb: "sudo apt remove eitny-agent",
+  rpm: "sudo dnf remove eitny-agent",
+  aur: "sudo pacman -R eitny-agent-bin",
+  npm: "npm uninstall -g eitny-agent",
   homebrew: "brew uninstall atag",
-  scoop: "scoop uninstall atomic-agent",
-  winget: "winget uninstall AtomicBot.AtomicAgent.CLI",
+  scoop: "scoop uninstall eitny-agent",
+  winget: "winget uninstall Eitny.EitnyAgent.CLI",
   mise: "remove the tool from mise.toml, then run mise prune",
-  aqua: "remove AtomicBot-ai/atomic-agent from aqua.yaml, then run aqua rm AtomicBot-ai/atomic-agent",
+  aqua: "remove EitnyAi/EitnyAgent from aqua.yaml, then run aqua rm EitnyAi/EitnyAgent",
 };
 
 /**
@@ -95,16 +95,16 @@ const REMOVE: Record<InstallSource, string> = {
  * into `/`, case-insensitively on Windows. Every pattern names our own
  * package, so a binary of the same name from anywhere else never matches:
  *
- *   npm      <prefix>/node_modules/@atomicbot/atag-<slug>/atomic-agent[.exe]
+ *   npm      <prefix>/node_modules/@eitnyai/atag-<slug>/eitny-agent[.exe]
  *            (the launcher package's platform dependency; packaging/npm)
- *   homebrew <prefix>/Cellar/atag/<version>/libexec/atomic-agent
- *   scoop    <root>/apps/atomic-agent/<version|current>/atomic-agent.exe
- *   winget   .../WinGet/Packages/AtomicBot.AtomicAgent.CLI_<source>/atomic-agent.exe,
+ *   homebrew <prefix>/Cellar/atag/<version>/libexec/eitny-agent
+ *   scoop    <root>/apps/eitny-agent/<version|current>/eitny-agent.exe
+ *   winget   .../WinGet/Packages/Eitny.EitnyAgent.CLI_<source>/eitny-agent.exe,
  *            or its alias under .../WinGet/Links/
- *   mise     <data dir>/installs/<backend>-atomicbot-ai-atomic-agent/<version>/[<slug>/]atomic-agent[.exe]
- *            (the tool `github:AtomicBot-ai/atomic-agent`, or `ubi:`/`aqua:`;
+ *   mise     <data dir>/installs/<backend>-eitnyai-eitnyagent/<version>/[<slug>/]eitny-agent[.exe]
+ *            (the tool `github:EitnyAi/EitnyAgent`, or `ubi:`/`aqua:`;
  *            the data dir is ~/.local/share/mise, %LOCALAPPDATA%\mise or $MISE_DATA_DIR)
- *   aqua     <root>/pkgs/github_release/github.com/AtomicBot-ai/atomic-agent/<tag>/<asset>/[<slug>/]atomic-agent[.exe]
+ *   aqua     <root>/pkgs/github_release/github.com/EitnyAi/EitnyAgent/<tag>/<asset>/[<slug>/]eitny-agent[.exe]
  *            (the root is ~/.local/share/aquaproj-aqua, %LOCALAPPDATA%\aquaproj-aqua or $AQUA_ROOT_DIR)
  */
 const MANAGED_PATHS: ReadonlyArray<{
@@ -115,35 +115,35 @@ const MANAGED_PATHS: ReadonlyArray<{
   {
     source: "npm",
     platforms: ["darwin", "linux", "win32"],
-    pattern: /\/node_modules\/@atomicbot\/atag-[a-z0-9-]+\/atomic-agent(\.exe)?$/i,
+    pattern: /\/node_modules\/@eitnyai\/atag-[a-z0-9-]+\/eitny-agent(\.exe)?$/i,
   },
   {
     source: "homebrew",
     platforms: ["darwin", "linux"],
-    pattern: /\/Cellar\/atag\/[^/]+\/libexec\/atomic-agent$/,
+    pattern: /\/Cellar\/atag\/[^/]+\/libexec\/eitny-agent$/,
   },
   {
     source: "scoop",
     platforms: ["win32"],
-    pattern: /\/apps\/atomic-agent\/[^/]+\/atomic-agent\.exe$/i,
+    pattern: /\/apps\/eitny-agent\/[^/]+\/eitny-agent\.exe$/i,
   },
   {
     source: "winget",
     platforms: ["win32"],
     pattern:
-      /\/winget\/(packages\/atomicbot\.atomicagent\.cli_[^/]+\/atomic-agent|links\/(atomic-agent|atag))\.exe$/i,
+      /\/winget\/(packages\/eitny\.eitnyagent\.cli_[^/]+\/eitny-agent|links\/(eitny-agent|atag))\.exe$/i,
   },
   {
     source: "mise",
     platforms: ["darwin", "linux", "win32"],
     pattern:
-      /\/installs\/(github|ubi|aqua)-atomicbot-ai-atomic-agent\/[^/]+\/(.+\/)?atomic-agent(\.exe)?$/i,
+      /\/installs\/(github|ubi|aqua)-eitnyai-eitnyagent\/[^/]+\/(.+\/)?eitny-agent(\.exe)?$/i,
   },
   {
     source: "aqua",
     platforms: ["darwin", "linux", "win32"],
     pattern:
-      /\/pkgs\/github_release\/github\.com\/atomicbot-ai\/atomic-agent\/[^/]+\/(.+\/)?atomic-agent(\.exe)?$/i,
+      /\/pkgs\/github_release\/github\.com\/eitnyai\/eitnyagent\/[^/]+\/(.+\/)?eitny-agent(\.exe)?$/i,
   },
 ];
 
@@ -242,12 +242,12 @@ export function installSourceLabel(source: InstallSource): string {
   return LABELS[source];
 }
 
-/** The command that updates a packaged atomic-agent. */
+/** The command that updates a packaged eitny-agent. */
 export function packageUpgradeHint(source: InstallSource): string {
   return UPGRADE[source];
 }
 
-/** The command that removes a packaged atomic-agent. */
+/** The command that removes a packaged eitny-agent. */
 export function packageRemoveHint(source: InstallSource): string {
   return REMOVE[source];
 }
@@ -258,7 +258,7 @@ export function packageRemoveHint(source: InstallSource): string {
  */
 export function packagedUpdateRefusal(source: InstallSource): string {
   return (
-    `this atomic-agent was installed by ${installSourceLabel(source)}; ` +
+    `this eitny-agent was installed by ${installSourceLabel(source)}; ` +
     `update it with the package manager:\n  ${packageUpgradeHint(source)}`
   );
 }
@@ -274,9 +274,9 @@ export function shadowedPackageNotice(
 ): string {
   const dir = execPath.slice(0, execPath.lastIndexOf("/")) || "/";
   return (
-    `note: ${installSourceLabel(source)} also installed atomic-agent ` +
-    `(/usr/bin/atomic-agent); this updates only ${execPath}, which runs ` +
+    `note: ${installSourceLabel(source)} also installed eitny-agent ` +
+    `(/usr/bin/eitny-agent); this updates only ${execPath}, which runs ` +
     `because ${dir} comes first on PATH. To run the package's copy instead, ` +
-    `remove ${dir}/atomic-agent and ${dir}/atag.`
+    `remove ${dir}/eitny-agent and ${dir}/atag.`
   );
 }

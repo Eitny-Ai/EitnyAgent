@@ -47,7 +47,7 @@ export const KEEP_WORDS: readonly string[] = [
   "ооо", "ао", "пао", "зао", "ип",
   // Chat roles and the tools themselves.
   "user", "assistant", "system", "пользователь", "ассистент",
-  "atomic agent", "atomic", "chatgpt", "openai", "anthropic",
+  "eitny agent", "eitny", "chatgpt", "openai", "anthropic",
   "google", "gmail", "microsoft", "apple", "github", "telegram", "discord",
 ];
 

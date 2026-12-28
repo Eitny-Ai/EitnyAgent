@@ -182,9 +182,9 @@ describe("issue #112 — local probe gating at CLI bootstrap", () => {
   beforeEach(() => {
     stateDir = mkdtempSync(join(tmpdir(), "atomic-gate-"));
     workingDir = mkdtempSync(join(tmpdir(), "atomic-gate-cwd-"));
-    mkdirSync(join(workingDir, ".atomic-agent", "skills"), { recursive: true });
-    process.env.ATOMIC_AGENT_STATE_DIR = stateDir;
-    process.env.ATOMIC_AGENT_GRAMMARS_DIR = join(process.cwd(), "grammars");
+    mkdirSync(join(workingDir, ".eitny-agent", "skills"), { recursive: true });
+    process.env.EITNY_AGENT_STATE_DIR = stateDir;
+    process.env.EITNY_AGENT_GRAMMARS_DIR = join(process.cwd(), "grammars");
     resetConfigCache();
     traffic = installCountingFetch();
   });
@@ -193,8 +193,8 @@ describe("issue #112 — local probe gating at CLI bootstrap", () => {
     vi.unstubAllGlobals();
     rmSync(stateDir, { recursive: true, force: true });
     rmSync(workingDir, { recursive: true, force: true });
-    delete process.env.ATOMIC_AGENT_STATE_DIR;
-    delete process.env.ATOMIC_AGENT_GRAMMARS_DIR;
+    delete process.env.EITNY_AGENT_STATE_DIR;
+    delete process.env.EITNY_AGENT_GRAMMARS_DIR;
     resetConfigCache();
   });
 

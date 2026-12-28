@@ -1,6 +1,6 @@
 import { formatLlamaTransportHint } from "../../llm/llama-server-health.js";
 import {
-  ATOMIC_CHAT_NOT_RUNNING_MESSAGE,
+  EITNY_CHAT_NOT_RUNNING_MESSAGE,
   LOCAL_ENGINE_DOWN_MESSAGE,
   LOCAL_CONTEXT_EXCEEDED_CODE,
   LOCAL_ENGINE_START_HINT,
@@ -158,7 +158,7 @@ export function formatAgentErrorForChat(
     // The local arm wins the overlap on purpose, and stays byte-identical
     // to what it has always emitted. A socket that dies on a local route
     // is nearly always llama-server itself going down or restarting, and
-    // "start it with: atomic-agent models start" is a FIX; the drop hint
+    // "start it with: eitny-agent models start" is a FIX; the drop hint
     // below is only an explanation. Stacking both would bury the fix
     // under five lines. The `terminated` case that prompted this — a
     // cloud provider dropping mid-stream — never reaches the local arm.
@@ -205,12 +205,12 @@ export function formatLocalEngineDownForChat(): string {
 }
 
 /**
- * A turn that ended because the Atomic Chat app refused the connection
- * (`AtomicChatNotRunningError`, ATO-1278). The sentence already says what
+ * A turn that ended because the EitnyChat app refused the connection
+ * (`EitnyChatNotRunningError`, ATO-1278). The sentence already says what
  * to do.
  */
-export function formatAtomicChatNotRunningForChat(): string {
-  return `Turn failed. ${ATOMIC_CHAT_NOT_RUNNING_MESSAGE}`;
+export function formatEitnyChatNotRunningForChat(): string {
+  return `Turn failed. ${EITNY_CHAT_NOT_RUNNING_MESSAGE}`;
 }
 
 /** What the TUI adds under a full local context: the two commands that fix it. */
